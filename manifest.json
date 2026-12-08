@@ -1,0 +1,19 @@
+{
+  "name": "SIPENA — Sistem Penomoran Administrasi",
+  "short_name": "SIPENA",
+  "description": "Sistem Penomoran Surat Keluar dan Sertifikat Digital",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F8F9FE",
+  "theme_color": "#6656A6",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
