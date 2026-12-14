@@ -884,33 +884,47 @@
             <form id="formTakeNumber" onsubmit="handleSubmitTakeNumber(event)" class="space-y-4 mt-5">
                 <input type="hidden" id="docTypeInput" value="SURAT" />
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <!-- Pilihan Kode Klasifikasi -->
-                    <div id="klasifikasiFieldWrapper">
-                        <label class="block text-xs font-bold text-ink mb-1.5">Kode Klasifikasi *</label>
-                        <select id="selectKlasifikasiSurat" onchange="updateLiveNumberPreview()" required
-                            class="w-full px-4 py-3 rounded-2xl bg-[#F8F9FE] text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-[#6656A6]">
-                        </select>
+                <!-- Pencarian Cepat Kode Klasifikasi (Ketik min. 2 karakter) -->
+                <div id="klasifikasiFieldWrapper" class="relative">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="searchKlasifikasiSurat" class="block text-xs font-bold text-ink">Kode Klasifikasi *</label>
+                        <span id="takeKlasStatusBadge"
+                            class="hidden px-2 py-0.5 rounded-full bg-[#E6F6F2] text-[#1D7A63] text-[10px] font-bold">Terpilih</span>
                     </div>
+                    <input type="hidden" id="selectKlasifikasiSurat" value="" />
+                    <div class="relative">
+                        <i data-lucide="search"
+                            class="w-4 h-4 text-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input type="text" id="searchKlasifikasiSurat" autocomplete="off"
+                            placeholder="Ketik min. 2 huruf/kode (misal: TM, AK, PMB)..."
+                            class="w-full pl-10 pr-10 py-3 rounded-2xl bg-[#F8F9FE] text-sm font-semibold text-ink placeholder:font-normal placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-[#6656A6]" />
+                        <button type="button" id="btnClearKlasifikasiSurat" title="Hapus pilihan"
+                            class="hidden w-7 h-7 rounded-full text-subtle hover:text-ink hover:bg-[#EFEDF8] items-center justify-center absolute right-2 top-1/2 -translate-y-1/2 transition-colors">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div id="suggestKlasifikasiSurat"
+                        class="hidden absolute left-0 right-0 top-full mt-1.5 z-50 bg-white rounded-2xl shadow-xl border border-[#E1DDF2] max-h-60 overflow-y-auto divide-y divide-[#F3F1FA]">
+                    </div>
+                </div>
 
-                    <!-- Pilihan Jumlah Nomor (1, 5, 10, ..., 50) -->
-                    <div>
-                        <label class="block text-xs font-bold text-ink mb-1.5">Jumlah Nomor *</label>
-                        <select id="inputJumlahNomor" onchange="updateLiveNumberPreview()"
-                            class="w-full px-4 py-3 rounded-2xl bg-[#F8F9FE] text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-[#6656A6]">
-                            <option value="1" selected>1 Nomor (Standar)</option>
-                            <option value="5">5 Nomor (Kelipatan 5)</option>
-                            <option value="10">10 Nomor</option>
-                            <option value="15">15 Nomor</option>
-                            <option value="20">20 Nomor</option>
-                            <option value="25">25 Nomor</option>
-                            <option value="30">30 Nomor</option>
-                            <option value="35">35 Nomor</option>
-                            <option value="40">40 Nomor</option>
-                            <option value="45">45 Nomor</option>
-                            <option value="50">50 Nomor (Maksimal)</option>
-                        </select>
-                    </div>
+                <!-- Pilihan Jumlah Nomor (1, 5, 10, ..., 50) -->
+                <div>
+                    <label class="block text-xs font-bold text-ink mb-1.5">Jumlah Nomor *</label>
+                    <select id="inputJumlahNomor" onchange="updateLiveNumberPreview()"
+                        class="w-full px-4 py-3 rounded-2xl bg-[#F8F9FE] text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-[#6656A6]">
+                        <option value="1" selected>1 Nomor (Standar)</option>
+                        <option value="5">5 Nomor (Kelipatan 5)</option>
+                        <option value="10">10 Nomor</option>
+                        <option value="15">15 Nomor</option>
+                        <option value="20">20 Nomor</option>
+                        <option value="25">25 Nomor</option>
+                        <option value="30">30 Nomor</option>
+                        <option value="35">35 Nomor</option>
+                        <option value="40">40 Nomor</option>
+                        <option value="45">45 Nomor</option>
+                        <option value="50">50 Nomor (Maksimal)</option>
+                    </select>
                 </div>
 
                 <!-- Live Preview Nomor yang Akan Didapat -->
@@ -1195,11 +1209,27 @@
                     <p id="editDocNomorPreview" class="text-sm font-extrabold text-[#6656A6] break-all">-</p>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-ink mb-1.5">Kode Klasifikasi Dokumen *</label>
-                    <select id="editSelectDocKlasifikasi" onchange="updateEditDocNomorPreview()" required
-                        class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F9FE] text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-[#6656A6]">
-                    </select>
+                <div id="editKlasifikasiFieldWrapper" class="relative">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="editSearchKlasifikasi" class="block text-xs font-bold text-ink">Kode Klasifikasi Dokumen *</label>
+                        <span id="editKlasStatusBadge"
+                            class="hidden px-2 py-0.5 rounded-full bg-[#E6F6F2] text-[#1D7A63] text-[10px] font-bold">Terpilih</span>
+                    </div>
+                    <input type="hidden" id="editSelectDocKlasifikasi" value="" />
+                    <div class="relative">
+                        <i data-lucide="search"
+                            class="w-4 h-4 text-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input type="text" id="editSearchKlasifikasi" autocomplete="off"
+                            placeholder="Ketik min. 2 huruf/kode untuk mengganti..."
+                            class="w-full pl-10 pr-10 py-2.5 rounded-2xl bg-[#F8F9FE] text-sm font-semibold text-ink placeholder:font-normal placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-[#6656A6]" />
+                        <button type="button" id="btnClearEditKlasifikasi" title="Hapus pilihan"
+                            class="hidden w-7 h-7 rounded-full text-subtle hover:text-ink hover:bg-[#EFEDF8] items-center justify-center absolute right-2 top-1/2 -translate-y-1/2 transition-colors">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div id="suggestEditKlasifikasi"
+                        class="hidden absolute left-0 right-0 top-full mt-1.5 z-50 bg-white rounded-2xl shadow-xl border border-[#E1DDF2] max-h-60 overflow-y-auto divide-y divide-[#F3F1FA]">
+                    </div>
                 </div>
 
                 <div>
@@ -1604,6 +1634,284 @@
             return `${noStr}/DST/UN21.6/${kode}/${CURRENT_YEAR}`;
         }
 
+        let takeNumberKlasifikasiAC = null;
+        let editDocKlasifikasiAC = null;
+
+        function escapeHtml(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function createKlasifikasiAutocomplete(config) {
+            const {
+                wrapperId,
+                searchInputId,
+                hiddenInputId,
+                listId,
+                clearBtnId,
+                statusBadgeId,
+                minChars = 2,
+                maxResults = 25,
+                onChange
+            } = config;
+
+            const wrapperEl = document.getElementById(wrapperId);
+            const searchInput = document.getElementById(searchInputId);
+            const hiddenInput = document.getElementById(hiddenInputId);
+            const listEl = document.getElementById(listId);
+            const clearBtn = clearBtnId ? document.getElementById(clearBtnId) : null;
+            const statusBadge = statusBadgeId ? document.getElementById(statusBadgeId) : null;
+
+            let selectedCode = '';
+            let selectedLabel = '';
+            let currentMatches = [];
+            let activeIndex = -1;
+
+            function getAllItems() {
+                return (appState.klasifikasi || []).map((k) => {
+                    const code = `${k.kodeHuruf}.${k.kodeAngka}`;
+                    const keterangan = String(k.keterangan || '').trim();
+                    return {
+                        code,
+                        keterangan,
+                        label: keterangan ? `${code} — ${keterangan}` : code
+                    };
+                });
+            }
+
+            function setClearBtnVisible(visible) {
+                if (!clearBtn) return;
+                if (visible) {
+                    clearBtn.classList.remove('hidden');
+                    clearBtn.classList.add('flex');
+                } else {
+                    clearBtn.classList.add('hidden');
+                    clearBtn.classList.remove('flex');
+                }
+            }
+
+            function setStatusBadgeVisible(visible) {
+                if (!statusBadge) return;
+                if (visible) {
+                    statusBadge.classList.remove('hidden');
+                } else {
+                    statusBadge.classList.add('hidden');
+                }
+            }
+
+            function hideList() {
+                if (!listEl) return;
+                listEl.classList.add('hidden');
+                activeIndex = -1;
+            }
+
+            function filterItems(rawQuery) {
+                const q = String(rawQuery || '').trim().toLowerCase();
+                if (q.length < minChars) {
+                    return { tooShort: true, items: [], total: 0 };
+                }
+                const qCompact = q.replace(/[.\s\-_]+/g, '');
+                const scored = [];
+
+                getAllItems().forEach((item) => {
+                    const codeLower = item.code.toLowerCase();
+                    const codeCompact = codeLower.replace(/[.\s\-_]+/g, '');
+                    const ketLower = item.keterangan.toLowerCase();
+
+                    const codeMatch = codeLower.includes(q) || (qCompact && codeCompact.includes(qCompact));
+                    const ketMatch = ketLower.includes(q);
+                    if (!codeMatch && !ketMatch) return;
+
+                    let priority = 3;
+                    if (codeLower.startsWith(q) || (qCompact && codeCompact.startsWith(qCompact))) {
+                        priority = 0;
+                    } else if (codeMatch) {
+                        priority = 1;
+                    } else if (ketLower.split(/\s+/).some((w) => w.startsWith(q))) {
+                        priority = 2;
+                    }
+                    scored.push({ item, priority });
+                });
+
+                scored.sort((a, b) => a.priority - b.priority || a.item.code.localeCompare(b.item.code));
+                const matched = scored.map((entry) => entry.item);
+                return {
+                    tooShort: false,
+                    items: matched.slice(0, maxResults),
+                    total: matched.length
+                };
+            }
+
+            function updateActiveHighlight() {
+                if (!listEl) return;
+                const buttons = listEl.querySelectorAll('button[data-index]');
+                buttons.forEach((btn, idx) => {
+                    if (idx === activeIndex) {
+                        btn.classList.add('bg-[#EFEBF9]');
+                        btn.scrollIntoView({ block: 'nearest' });
+                    } else {
+                        btn.classList.remove('bg-[#EFEBF9]');
+                    }
+                });
+            }
+
+            function selectItem(item) {
+                if (!item) return;
+                selectedCode = item.code;
+                selectedLabel = item.label;
+                hiddenInput.value = item.code;
+                searchInput.value = item.label;
+                setClearBtnVisible(true);
+                setStatusBadgeVisible(true);
+                hideList();
+                if (typeof onChange === 'function') onChange(item.code);
+            }
+
+            function clearSelection(focusInput = false) {
+                selectedCode = '';
+                selectedLabel = '';
+                hiddenInput.value = '';
+                searchInput.value = '';
+                currentMatches = [];
+                setClearBtnVisible(false);
+                setStatusBadgeVisible(false);
+                hideList();
+                if (typeof onChange === 'function') onChange('');
+                if (focusInput && searchInput) searchInput.focus();
+            }
+
+            function renderSuggestions(rawQuery) {
+                const { tooShort, items, total } = filterItems(rawQuery);
+                if (tooShort) {
+                    currentMatches = [];
+                    hideList();
+                    return;
+                }
+
+                currentMatches = items;
+                activeIndex = -1;
+                listEl.classList.remove('hidden');
+
+                if (items.length === 0) {
+                    listEl.innerHTML = `
+                        <div class="px-4 py-3 text-xs text-muted">
+                            Kode klasifikasi tidak ditemukan untuk "<span class="font-bold text-ink">${escapeHtml(String(rawQuery).trim())}</span>"
+                        </div>
+                    `;
+                    return;
+                }
+
+                const rowsHtml = items.map((item, idx) => `
+                    <button type="button" data-index="${idx}"
+                        class="w-full text-left px-4 py-2.5 hover:bg-[#F8F9FE] transition-colors flex items-center gap-2.5 text-xs">
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#EFEBF9] text-[#6656A6] font-extrabold shrink-0">${escapeHtml(item.code)}</span>
+                        <span class="text-ink font-medium truncate">${escapeHtml(item.keterangan)}</span>
+                    </button>
+                `).join('');
+
+                const footerHtml = total > maxResults
+                    ? `<div class="px-4 py-2 bg-[#F8F9FE] text-[11px] text-muted text-center">Menampilkan ${maxResults} dari ${total} hasil &mdash; ketik lebih spesifik</div>`
+                    : '';
+
+                listEl.innerHTML = rowsHtml + footerHtml;
+            }
+
+            function setValue(code, keterangan = '') {
+                const cleanCode = String(code || '').trim();
+                if (!cleanCode) {
+                    clearSelection(false);
+                    return;
+                }
+                const matched = getAllItems().find((it) => it.code === cleanCode);
+                const label = matched
+                    ? matched.label
+                    : (keterangan ? `${cleanCode} — ${keterangan}` : cleanCode);
+
+                selectedCode = cleanCode;
+                selectedLabel = label;
+                hiddenInput.value = cleanCode;
+                searchInput.value = label;
+                setClearBtnVisible(true);
+                setStatusBadgeVisible(true);
+                hideList();
+            }
+
+            if (listEl) {
+                listEl.addEventListener('mousedown', (e) => {
+                    const btn = e.target.closest('button[data-index]');
+                    if (!btn) return;
+                    e.preventDefault();
+                    const idx = parseInt(btn.getAttribute('data-index'), 10);
+                    if (!isNaN(idx) && currentMatches[idx]) {
+                        selectItem(currentMatches[idx]);
+                    }
+                });
+            }
+
+            if (searchInput) {
+                searchInput.addEventListener('input', () => {
+                    if (searchInput.value !== selectedLabel) {
+                        selectedCode = '';
+                        selectedLabel = '';
+                        hiddenInput.value = '';
+                        setStatusBadgeVisible(false);
+                        if (typeof onChange === 'function') onChange('');
+                    }
+                    setClearBtnVisible(searchInput.value.length > 0);
+                    renderSuggestions(searchInput.value);
+                });
+
+                searchInput.addEventListener('focus', () => {
+                    if (!selectedCode && searchInput.value.trim().length >= minChars) {
+                        renderSuggestions(searchInput.value);
+                    }
+                });
+
+                searchInput.addEventListener('keydown', (e) => {
+                    const isVisible = listEl && !listEl.classList.contains('hidden');
+                    if (!isVisible) return;
+
+                    if (e.key === 'ArrowDown' && currentMatches.length > 0) {
+                        e.preventDefault();
+                        activeIndex = (activeIndex + 1) % currentMatches.length;
+                        updateActiveHighlight();
+                    } else if (e.key === 'ArrowUp' && currentMatches.length > 0) {
+                        e.preventDefault();
+                        activeIndex = (activeIndex - 1 + currentMatches.length) % currentMatches.length;
+                        updateActiveHighlight();
+                    } else if (e.key === 'Enter' && currentMatches.length > 0) {
+                        e.preventDefault();
+                        const targetIdx = activeIndex >= 0 ? activeIndex : 0;
+                        selectItem(currentMatches[targetIdx]);
+                    } else if (e.key === 'Escape') {
+                        e.preventDefault();
+                        hideList();
+                    }
+                });
+            }
+
+            if (clearBtn) {
+                clearBtn.addEventListener('click', () => clearSelection(true));
+            }
+
+            document.addEventListener('click', (e) => {
+                if (wrapperEl && !wrapperEl.contains(e.target)) {
+                    hideList();
+                }
+            });
+
+            return {
+                reset: () => clearSelection(false),
+                setValue,
+                close: hideList,
+                getValue: () => (hiddenInput ? hiddenInput.value : '')
+            };
+        }
+
         function openTakeNumberModal(jenis) {
             document.getElementById('docTypeInput').value = jenis;
             const isSurat = jenis === 'SURAT';
@@ -1620,15 +1928,14 @@
                 : 'w-11 h-11 rounded-2xl bg-[#FDECE7] text-[#F37A54] flex items-center justify-center';
             iconBox.innerHTML = `<i data-lucide="${isSurat ? 'file-plus-2' : 'award'}" class="w-5 h-5"></i>`;
 
-            // Keduanya menggunakan Kode Klasifikasi
-            const selectKlas = document.getElementById('selectKlasifikasiSurat');
-            if (appState.klasifikasi.length === 0) {
-                selectKlas.innerHTML = `<option value="UM.01">UM.01 — Umum</option>`;
+            // Mulai dalam keadaan kosong agar user mengetik dan memilih kode yang tepat
+            if (takeNumberKlasifikasiAC) {
+                takeNumberKlasifikasiAC.reset();
             } else {
-                selectKlas.innerHTML = appState.klasifikasi.map((k) => {
-                    const gabungan = `${k.kodeHuruf}.${k.kodeAngka}`;
-                    return `<option value="${gabungan}">${gabungan} — ${k.keterangan}</option>`;
-                }).join('');
+                const hiddenEl = document.getElementById('selectKlasifikasiSurat');
+                const searchEl = document.getElementById('searchKlasifikasiSurat');
+                if (hiddenEl) hiddenEl.value = '';
+                if (searchEl) searchEl.value = '';
             }
 
             const peranWrapper = document.getElementById('peranFieldWrapper');
@@ -1664,6 +1971,7 @@
         function closeTakeNumberModal() {
             document.getElementById('takeNumberModal').classList.add('hidden');
             document.getElementById('formTakeNumber').reset();
+            if (takeNumberKlasifikasiAC) takeNumberKlasifikasiAC.reset();
             document.getElementById('peranFieldWrapper').classList.add('hidden');
             document.getElementById('bulkPenerimaWrapper').classList.add('hidden');
         }
@@ -1679,7 +1987,8 @@
             const jenis = document.getElementById('docTypeInput').value;
             const nextSeq = getNextSequence(jenis);
             const selectEl = document.getElementById('selectKlasifikasiSurat');
-            const selectedKode = (selectEl && selectEl.value) ? selectEl.value : 'AK.01';
+            const selectedKode = (selectEl && selectEl.value) ? selectEl.value.trim() : '';
+            const displayKode = selectedKode || '{Kode}';
             const jumlah = parseInt(document.getElementById('inputJumlahNomor').value, 10) || 1;
 
             const bulkWrapper = document.getElementById('bulkPenerimaWrapper');
@@ -1692,19 +2001,27 @@
             }
 
             if (jumlah === 1) {
-                document.getElementById('liveGeneratedPreview').innerText = buildFormattedNumber(jenis, nextSeq, selectedKode);
+                document.getElementById('liveGeneratedPreview').innerText = buildFormattedNumber(jenis, nextSeq, displayKode);
                 document.getElementById('previewCounterBadge').innerText = 'Otomatis';
             } else {
                 const endSeq = nextSeq + jumlah - 1;
                 const startNo = formatPaddedNumber(nextSeq);
                 const endNo = formatPaddedNumber(endSeq);
-                document.getElementById('liveGeneratedPreview').innerText = `${startNo} s/d ${endNo}/DST/UN21.6/${selectedKode}/${CURRENT_YEAR}`;
+                document.getElementById('liveGeneratedPreview').innerText = `${startNo} s/d ${endNo}/DST/UN21.6/${displayKode}/${CURRENT_YEAR}`;
                 document.getElementById('previewCounterBadge').innerText = `${jumlah} Nomor`;
             }
         }
 
         function handleSubmitTakeNumber(e) {
             e.preventDefault();
+            const selectedKode = (document.getElementById('selectKlasifikasiSurat').value || '').trim();
+            if (!selectedKode) {
+                showToast('Silakan ketik minimal 2 huruf dan pilih Kode Klasifikasi terlebih dahulu.', 'error');
+                const searchInput = document.getElementById('searchKlasifikasiSurat');
+                if (searchInput) searchInput.focus();
+                return;
+            }
+
             const btn = document.getElementById('btnSubmitNumber');
             btn.disabled = true;
             btn.innerHTML = `<span>Memproses Nomor...</span>`;
@@ -1718,7 +2035,7 @@
 
             const payload = {
                 jenis: jenis,
-                kodeKlasifikasi: document.getElementById('selectKlasifikasiSurat').value || 'UM.01',
+                kodeKlasifikasi: selectedKode,
                 jumlah: jumlah,
                 perihal: document.getElementById('inputPerihal').value.trim(),
                 tujuan: document.getElementById('inputTujuan').value.trim(),
@@ -2385,12 +2702,14 @@
             document.getElementById('editDocJenisBadge').innerText = doc.jenis;
             document.getElementById('editDocJenisBadge').className = `px-2 py-0.5 rounded-full text-[10px] font-bold ${doc.jenis === 'SURAT' ? 'bg-[#EFEBF9] text-[#6656A6]' : 'bg-[#FDECE7] text-[#F37A54]'}`;
 
-            const select = document.getElementById('editSelectDocKlasifikasi');
-            select.innerHTML = appState.klasifikasi.map((k) => {
-                const gabungan = `${k.kodeHuruf}.${k.kodeAngka}`;
-                const isSelected = gabungan === doc.kodeKlasifikasi ? 'selected' : '';
-                return `<option value="${gabungan}" ${isSelected}>${gabungan} — ${k.keterangan}</option>`;
-            }).join('');
+            if (editDocKlasifikasiAC) {
+                editDocKlasifikasiAC.setValue(doc.kodeKlasifikasi);
+            } else {
+                const hiddenEl = document.getElementById('editSelectDocKlasifikasi');
+                const searchEl = document.getElementById('editSearchKlasifikasi');
+                if (hiddenEl) hiddenEl.value = doc.kodeKlasifikasi || '';
+                if (searchEl) searchEl.value = doc.kodeKlasifikasi || '';
+            }
 
             const editPeranWrapper = document.getElementById('editPeranFieldWrapper');
             if (doc.jenis === 'SURAT') {
@@ -2416,13 +2735,14 @@
 
         function closeEditDocumentModal() {
             document.getElementById('editDocumentModal').classList.add('hidden');
+            if (editDocKlasifikasiAC) editDocKlasifikasiAC.close();
             currentEditingDoc = null;
         }
 
         function updateEditDocNomorPreview() {
             if (!currentEditingDoc) return;
             const selectEl = document.getElementById('editSelectDocKlasifikasi');
-            const selectedKode = (selectEl && selectEl.value) ? selectEl.value : currentEditingDoc.kodeKlasifikasi;
+            const selectedKode = (selectEl && selectEl.value) ? selectEl.value.trim() : '{Kode}';
             const paddedNo = String(currentEditingDoc.nomorUrut).padStart(3, '0');
             const parts = currentEditingDoc.nomorLengkap.split('/');
             const year = parts.length >= 5 ? parts[parts.length - 1] : CURRENT_YEAR;
@@ -2433,9 +2753,17 @@
             e.preventDefault();
             if (!currentEditingDoc) return;
 
+            const selectedKode = (document.getElementById('editSelectDocKlasifikasi').value || '').trim();
+            if (!selectedKode) {
+                showToast('Silakan ketik minimal 2 huruf dan pilih Kode Klasifikasi yang valid.', 'error');
+                const editSearchInput = document.getElementById('editSearchKlasifikasi');
+                if (editSearchInput) editSearchInput.focus();
+                return;
+            }
+
             const payload = {
                 id: document.getElementById('editDocId').value,
-                kodeKlasifikasi: document.getElementById('editSelectDocKlasifikasi').value,
+                kodeKlasifikasi: selectedKode,
                 perihal: document.getElementById('editInputDocPerihal').value.trim(),
                 tujuan: document.getElementById('editInputDocTujuan').value.trim(),
                 tanggal: document.getElementById('editInputDocTanggal').value,
@@ -2912,6 +3240,28 @@
 
         // --- 13. BOOTSTRAP APPLICATION ---
         window.addEventListener('DOMContentLoaded', () => {
+            takeNumberKlasifikasiAC = createKlasifikasiAutocomplete({
+                wrapperId: 'klasifikasiFieldWrapper',
+                searchInputId: 'searchKlasifikasiSurat',
+                hiddenInputId: 'selectKlasifikasiSurat',
+                listId: 'suggestKlasifikasiSurat',
+                clearBtnId: 'btnClearKlasifikasiSurat',
+                statusBadgeId: 'takeKlasStatusBadge',
+                minChars: 2,
+                maxResults: 25,
+                onChange: () => updateLiveNumberPreview()
+            });
+            editDocKlasifikasiAC = createKlasifikasiAutocomplete({
+                wrapperId: 'editKlasifikasiFieldWrapper',
+                searchInputId: 'editSearchKlasifikasi',
+                hiddenInputId: 'editSelectDocKlasifikasi',
+                listId: 'suggestEditKlasifikasi',
+                clearBtnId: 'btnClearEditKlasifikasi',
+                statusBadgeId: 'editKlasStatusBadge',
+                minChars: 2,
+                maxResults: 25,
+                onChange: () => updateEditDocNomorPreview()
+            });
             initPWA();
             loadInitialData();
             lucide.createIcons();
