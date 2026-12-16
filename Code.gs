@@ -2,7 +2,7 @@
  * ============================================================================
  * BACKEND GOOGLE APPS SCRIPT - SIPENA (SISTEM PENOMORAN ADMINISTRASI)
  * Pola Penomoran : {NO}/DST/UN21.6/{KodeHuruf}.{KodeAngka}/{THN}
- * Counter Surat (001, 002, ...) dan Sertifikat (001, 002, ...) terpisah per tahun.
+ * Counter Surat (001, 002, ...), SK (001, 002, ...), dan Sertifikat (001, 002, ...) terpisah per tahun.
  * Mendukung:
  * 1. Mode Web App langsung (doGet -> Index.html + google.script.run)
  * 2. Mode API Hybrid (doPost JSON) untuk hosting statis (anti error multi-akun)
@@ -101,7 +101,12 @@ function doPost(e) {
  */
 function ensureDatabaseReady() {
   const ss = getDbSpreadsheet();
-  if (!ss.getSheetByName('Users') || !ss.getSheetByName('Klasifikasi_Surat') || !ss.getSheetByName('Transaksi_Nomor')) {
+  if (
+    !ss.getSheetByName('Users') ||
+    !ss.getSheetByName('Klasifikasi_Surat') ||
+    !ss.getSheetByName('Transaksi_Nomor') ||
+    !ss.getSheetByName('Log_SK')
+  ) {
     setupDatabase();
   }
 }
@@ -167,13 +172,21 @@ function setupDatabase() {
     sheetTransaksi.getRange('A:L').setNumberFormat('@');
   }
 
-  // 3B. Sheet Log_Surat & Log_Sertifikat (Tab terpisah otomatis per jenis)
+  // 3B. Sheet Log_Surat, Log_SK & Log_Sertifikat (Tab terpisah otomatis per jenis)
   let sheetLogSurat = ss.getSheetByName('Log_Surat');
   if (!sheetLogSurat) {
     sheetLogSurat = ss.insertSheet('Log_Surat');
     sheetLogSurat.appendRow(['No_Urut', 'Nomor_Surat', 'Kode_Klasifikasi', 'Perihal', 'Tujuan', 'Tanggal', 'Pemohon', 'Status']);
     sheetLogSurat.getRange('A1:H1').setFontWeight('bold').setBackground('#EFEBF9');
     sheetLogSurat.getRange('A:H').setNumberFormat('@');
+  }
+
+  let sheetLogSk = ss.getSheetByName('Log_SK');
+  if (!sheetLogSk) {
+    sheetLogSk = ss.insertSheet('Log_SK');
+    sheetLogSk.appendRow(['No_Urut', 'Nomor_SK', 'Kode_Klasifikasi', 'Perihal', 'Tujuan', 'Tanggal', 'Pemohon', 'Status']);
+    sheetLogSk.getRange('A1:H1').setFontWeight('bold').setBackground('#E6F6F2');
+    sheetLogSk.getRange('A:H').setNumberFormat('@');
   }
 
   let sheetLogSertifikat = ss.getSheetByName('Log_Sertifikat');
@@ -258,9 +271,18 @@ function verifyAdminLogin(username, password) {
 }
 
 /**
- * Generate Nomor Dokumen (Surat / Sertifikat) secara TERPISAH & Atomic menggunakan LockService
- * Keduanya menggunakan format: {NO}/DST/UN21.6/{KodeHuruf}.{KodeAngka}/{THN}
- * Counter SURAT (001, 002, ...) dan Counter SERTIFIKAT (001, 002, ...) berjalan independen.
+ * Mengembalikan nama sheet log terpisah sesuai jenis dokumen
+ */
+function getLogSheetName(jenis) {
+  if (jenis === 'SURAT') return 'Log_Surat';
+  if (jenis === 'SK') return 'Log_SK';
+  return 'Log_Sertifikat';
+}
+
+/**
+ * Generate Nomor Dokumen (Surat / SK / Sertifikat) secara TERPISAH & Atomic menggunakan LockService
+ * Ketiganya menggunakan format: {NO}/DST/UN21.6/{KodeHuruf}.{KodeAngka}/{THN}
+ * Counter SURAT, Counter SK, dan Counter SERTIFIKAT (001, 002, ...) berjalan independen.
  */
 function generateNomorDokumen(payload) {
   const lock = LockService.getScriptLock();
@@ -273,10 +295,10 @@ function generateNomorDokumen(payload) {
     const data = sheet.getDataRange().getValues();
 
     const currentYear = new Date().getFullYear();
-    const jenis = payload.jenis; // 'SURAT' atau 'SERTIFIKAT'
+    const jenis = payload.jenis; // 'SURAT', 'SK', atau 'SERTIFIKAT'
     let maxUrut = 0;
 
-    // Cari nomor urut tertinggi KHUSUS untuk jenis yang dipilih ('SURAT' atau 'SERTIFIKAT') pada tahun berjalan
+    // Cari nomor urut tertinggi KHUSUS untuk jenis yang dipilih ('SURAT', 'SK', atau 'SERTIFIKAT') pada tahun berjalan
     for (let i = 1; i < data.length; i++) {
       const rowNomor = String(data[i][1]);
       const rowUrut = Number(data[i][2]) || 0;
@@ -359,8 +381,8 @@ function generateNomorDokumen(payload) {
     // Batch Write ke Master Transaksi
     sheet.getRange(sheet.getLastRow() + 1, 1, masterRows.length, 12).setValues(masterRows);
 
-    // Batch Write ke Tab Terpisah (Log_Surat atau Log_Sertifikat)
-    const logSheetName = jenis === 'SURAT' ? 'Log_Surat' : 'Log_Sertifikat';
+    // Batch Write ke Tab Terpisah (Log_Surat, Log_SK, atau Log_Sertifikat)
+    const logSheetName = getLogSheetName(jenis);
     const logSheet = ss.getSheetByName(logSheetName);
     if (logSheet) {
       logSheet.getRange(logSheet.getLastRow() + 1, 1, logRows.length, 8).setValues(logRows);
@@ -463,7 +485,7 @@ function deleteKlasifikasiById(id) {
 }
 
 /**
- * Membatalkan Nomor Transaksi oleh Admin (sinkron ke Log_Surat / Log_Sertifikat)
+ * Membatalkan Nomor Transaksi oleh Admin (sinkron ke Log_Surat / Log_SK / Log_Sertifikat)
  */
 function cancelTransaksiNomor(id) {
   try {
@@ -486,7 +508,7 @@ function cancelTransaksiNomor(id) {
     }
 
     if (oldJenis) {
-      const logSheetName = oldJenis === 'SURAT' ? 'Log_Surat' : 'Log_Sertifikat';
+      const logSheetName = getLogSheetName(oldJenis);
       const logSheet = ss.getSheetByName(logSheetName);
       if (logSheet) {
         const paddedNo = String(oldUrut).padStart(3, '0');
@@ -559,7 +581,7 @@ function updateTransaksiNomor(payload) {
     sheet.getRange(targetRow, 12).setValue(updatedPeran);
 
     // Update juga di tab rekap per jenis jika ada
-    const logSheetName = oldJenis === 'SURAT' ? 'Log_Surat' : 'Log_Sertifikat';
+    const logSheetName = getLogSheetName(oldJenis);
     const logSheet = ss.getSheetByName(logSheetName);
     if (logSheet) {
       const logData = logSheet.getDataRange().getValues();
