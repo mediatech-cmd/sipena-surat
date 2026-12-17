@@ -267,10 +267,13 @@ function setupDatabase() {
   }
 
   // Siapkan folder arsip Google Drive otomatis (beserta subfolder tahun berjalan)
+  SpreadsheetApp.flush();
   try {
-    getOrCreateArchiveFolder(ss, new Date().getFullYear());
+    const yearFolder = getOrCreateArchiveFolder(ss, new Date().getFullYear());
+    Logger.log('Folder Arsip Drive siap: ' + yearFolder.getUrl());
   } catch (driveErr) {
-    // Folder akan dibuat otomatis saat upload arsip pertama jika Drive belum diotorisasi
+    Logger.log('GAGAL membuat folder arsip Google Drive: ' + driveErr.toString());
+    return 'Setup Sheet berhasil, namun gagal membuat folder Drive: ' + driveErr.toString();
   }
 
   return 'Setup Database Berhasil!';
@@ -1048,6 +1051,21 @@ function getOrCreateArchiveFolder(ss, yearStr) {
     if (!sf.isTrashed()) return sf;
   }
   return rootFolder.createFolder(targetYear);
+}
+
+/**
+ * Fungsi khusus untuk membuat/memverifikasi folder Google Drive SIPENA_Arsip_Dokumen
+ * Jalankan sekali di Apps Script Editor jika folder belum muncul untuk melihat log/error secara langsung.
+ */
+function setupArchiveFolder() {
+  ensureDatabaseReady();
+  const ss = getDbSpreadsheet();
+  const yearFolder = getOrCreateArchiveFolder(ss, new Date().getFullYear());
+  const parents = yearFolder.getParents();
+  const rootUrl = parents.hasNext() ? parents.next().getUrl() : yearFolder.getUrl();
+  Logger.log('Folder Induk SIPENA_Arsip_Dokumen: ' + rootUrl);
+  Logger.log('Subfolder Tahun Berjalan: ' + yearFolder.getUrl());
+  return 'Folder Drive siap: ' + rootUrl;
 }
 
 function saveArchiveFileToDrive(ss, archiveFile, meta) {
