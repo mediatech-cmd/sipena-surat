@@ -201,7 +201,8 @@
                 <div
                     class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 bg-white rounded-3xl p-4 sm:p-5 shadow-bento shrink-0 w-full lg:w-auto">
                     <div class="flex items-center gap-3">
-                        <div class="w-11 h-11 rounded-2xl bg-[#EFEBF9] text-[#6656A6] flex items-center justify-center shrink-0">
+                        <div
+                            class="w-11 h-11 rounded-2xl bg-[#EFEBF9] text-[#6656A6] flex items-center justify-center shrink-0">
                             <i data-lucide="file-check-2" class="w-5 h-5"></i>
                         </div>
                         <div class="min-w-0">
@@ -212,7 +213,8 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-3 sm:border-l sm:border-[#EFEDF8] sm:pl-4">
-                        <div class="w-11 h-11 rounded-2xl bg-[#E6F6F2] text-[#1D7A63] flex items-center justify-center shrink-0">
+                        <div
+                            class="w-11 h-11 rounded-2xl bg-[#E6F6F2] text-[#1D7A63] flex items-center justify-center shrink-0">
                             <i data-lucide="file-badge" class="w-5 h-5"></i>
                         </div>
                         <div class="min-w-0">
@@ -223,7 +225,8 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-3 sm:border-l sm:border-[#EFEDF8] sm:pl-4">
-                        <div class="w-11 h-11 rounded-2xl bg-[#FDECE7] text-[#F37A54] flex items-center justify-center shrink-0">
+                        <div
+                            class="w-11 h-11 rounded-2xl bg-[#FDECE7] text-[#F37A54] flex items-center justify-center shrink-0">
                             <i data-lucide="award" class="w-5 h-5"></i>
                         </div>
                         <div class="min-w-0">
@@ -440,6 +443,11 @@
                         <i data-lucide="archive" class="w-4 h-4"></i>
                         <span>Data Arsip Nomor</span>
                     </button>
+                    <button onclick="switchAdminTab('operator')" id="nav-operator"
+                        class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-semibold transition-all text-muted hover:bg-white/60 hover:text-ink">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                        <span>Daftar Operator</span>
+                    </button>
                     <button onclick="switchAdminTab('pengaturan')" id="nav-pengaturan"
                         class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-semibold transition-all text-muted hover:bg-white/60 hover:text-ink">
                         <i data-lucide="image" class="w-4 h-4"></i>
@@ -465,34 +473,39 @@
 
         <!-- MOBILE BOTTOM NAVIGATION BAR -->
         <nav
-            class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-[#EFEDF8] px-2 py-2 flex items-center justify-around z-40 rounded-t-3xl shadow-[0_-4px_20px_rgba(30,29,36,0.05)]">
+            class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-[#EFEDF8] px-2 py-2 flex items-center justify-between gap-1 overflow-x-auto z-40 rounded-t-3xl shadow-[0_-4px_20px_rgba(30,29,36,0.05)]">
             <button onclick="switchAdminTab('dashboard')" id="mnav-dashboard"
-                class="m-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl text-[#6656A6] font-bold text-[11px]">
+                class="m-nav-btn shrink-0 flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-2xl text-[#6656A6] font-bold text-[10px]">
                 <i data-lucide="layout-grid" class="w-5 h-5"></i>
                 <span>Dashboard</span>
             </button>
             <button onclick="switchAdminTab('klasifikasi')" id="mnav-klasifikasi"
-                class="m-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl text-muted font-medium text-[11px]">
+                class="m-nav-btn shrink-0 flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-2xl text-muted font-medium text-[10px]">
                 <i data-lucide="tags" class="w-5 h-5"></i>
                 <span>Klasifikasi</span>
             </button>
             <button onclick="switchAdminTab('arsip')" id="mnav-arsip"
-                class="m-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl text-muted font-medium text-[11px]">
+                class="m-nav-btn shrink-0 flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-2xl text-muted font-medium text-[10px]">
                 <i data-lucide="archive" class="w-5 h-5"></i>
                 <span>Arsip</span>
             </button>
+            <button onclick="switchAdminTab('operator')" id="mnav-operator"
+                class="m-nav-btn shrink-0 flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-2xl text-muted font-medium text-[10px]">
+                <i data-lucide="users" class="w-5 h-5"></i>
+                <span>Operator</span>
+            </button>
             <button onclick="switchAdminTab('pengaturan')" id="mnav-pengaturan"
-                class="m-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl text-muted font-medium text-[11px]">
+                class="m-nav-btn shrink-0 flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-2xl text-muted font-medium text-[10px]">
                 <i data-lucide="image" class="w-5 h-5"></i>
                 <span>Logo</span>
             </button>
             <button onclick="showPublicViewWithoutLogout()"
-                class="flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl text-muted font-medium text-[11px]">
+                class="shrink-0 flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-2xl text-muted font-medium text-[10px]">
                 <i data-lucide="eye" class="w-5 h-5"></i>
                 <span>Publik</span>
             </button>
             <button onclick="logoutAdmin()"
-                class="flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl text-[#F37A54] font-medium text-[11px]">
+                class="shrink-0 flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-2xl text-[#F37A54] font-medium text-[10px]">
                 <i data-lucide="log-out" class="w-5 h-5"></i>
                 <span>Keluar</span>
             </button>
@@ -557,12 +570,12 @@
                             <div class="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center">
                                 <i data-lucide="file-badge" class="w-5 h-5 text-white"></i>
                             </div>
-                            <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-semibold">Surat Keputusan</span>
+                            <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-semibold">Surat
+                                Keputusan</span>
                         </div>
                         <div class="my-4">
                             <p class="text-xs text-white/80 font-medium mb-1">Nomor SK Terakhir</p>
-                            <h3 id="cardTealSkNo"
-                                class="text-base sm:text-lg font-extrabold tracking-tight break-all">
+                            <h3 id="cardTealSkNo" class="text-base sm:text-lg font-extrabold tracking-tight break-all">
                                 -
                             </h3>
                         </div>
@@ -588,7 +601,8 @@
                         </div>
                         <div class="my-4">
                             <p class="text-xs text-white/80 font-medium mb-1">Nomor Sertifikat Terakhir</p>
-                            <h3 id="cardCoralSertNo" class="text-base sm:text-lg font-extrabold tracking-tight break-all">
+                            <h3 id="cardCoralSertNo"
+                                class="text-base sm:text-lg font-extrabold tracking-tight break-all">
                                 -
                             </h3>
                         </div>
@@ -603,8 +617,7 @@
                     </div>
 
                     <!-- 4. KARTU JUMLAH BULAN BERJALAN -->
-                    <div
-                        class="bento-card p-6 flex flex-col justify-between relative overflow-hidden min-h-[195px]">
+                    <div class="bento-card p-6 flex flex-col justify-between relative overflow-hidden min-h-[195px]">
                         <div class="flex items-center justify-between">
                             <div
                                 class="w-11 h-11 rounded-2xl bg-[#E6F6F2] text-[#1D7A63] flex items-center justify-center">
@@ -624,7 +637,8 @@
                         </div>
                         <div
                             class="pt-2 border-t border-[#EFEDF8] flex items-center justify-between gap-2 text-xs text-muted">
-                            <span id="monthlyBreakdownText" class="truncate">0 Surat &bull; 0 SK &bull; 0 Sertifikat</span>
+                            <span id="monthlyBreakdownText" class="truncate">0 Surat &bull; 0 SK &bull; 0
+                                Sertifikat</span>
                             <button onclick="switchAdminTab('arsip')"
                                 class="text-[#6656A6] font-bold hover:underline shrink-0">Lihat Arsip &rarr;</button>
                         </div>
@@ -720,17 +734,18 @@
                         </div>
 
                         <!-- Toolbar Pencarian & Jumlah Baris per Halaman -->
-                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 mb-4">
+                        <div
+                            class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 mb-4">
                             <div class="relative flex-1">
                                 <i data-lucide="search"
                                     class="w-4 h-4 text-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                                <input type="text" id="searchKlasifikasiTable"
-                                    oninput="handleKlasifikasiSearchInput()"
+                                <input type="text" id="searchKlasifikasiTable" oninput="handleKlasifikasiSearchInput()"
                                     placeholder="Cari kode atau keterangan klasifikasi..."
                                     class="w-full pl-10 pr-4 py-2 rounded-full bg-[#F8F9FE] text-xs text-ink placeholder-subtle focus:outline-none focus:ring-2 focus:ring-[#6656A6]" />
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
-                                <label for="klasifikasiPageSize" class="text-xs font-medium text-muted">Tampilkan:</label>
+                                <label for="klasifikasiPageSize"
+                                    class="text-xs font-medium text-muted">Tampilkan:</label>
                                 <select id="klasifikasiPageSize" onchange="handleKlasifikasiPageSizeChange()"
                                     class="px-3.5 py-2 rounded-full bg-[#F8F9FE] text-xs font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-[#6656A6]">
                                     <option value="10" selected>10 / hal</option>
@@ -776,7 +791,7 @@
                                 yang telah terbit</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2.5">
-                            <select id="filterJenisArsip" onchange="renderAdminArchiveTable()"
+                            <select id="filterJenisArsip" onchange="handleArchiveFilterChange()"
                                 class="px-4 py-2.5 rounded-full bg-[#F8F9FE] text-xs font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-[#6656A6]">
                                 <option value="ALL">Semua Jenis</option>
                                 <option value="SURAT">Surat Keluar</option>
@@ -786,10 +801,17 @@
                             <div class="relative">
                                 <i data-lucide="search"
                                     class="w-4 h-4 text-subtle absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                                <input type="text" id="searchArsipInput" oninput="renderAdminArchiveTable()"
+                                <input type="text" id="searchArsipInput" oninput="handleArchiveFilterChange()"
                                     placeholder="Cari nomor / pemohon..."
                                     class="pl-10 pr-4 py-2.5 rounded-full bg-[#F8F9FE] text-xs text-ink placeholder-subtle focus:outline-none focus:ring-2 focus:ring-[#6656A6]" />
                             </div>
+                            <select id="arsipPageSize" onchange="handleArchivePageSizeChange()"
+                                class="px-3.5 py-2.5 rounded-full bg-[#F8F9FE] text-xs font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-[#6656A6]">
+                                <option value="15" selected>15 / hal</option>
+                                <option value="30">30 / hal</option>
+                                <option value="50">50 / hal</option>
+                                <option value="100">100 / hal</option>
+                            </select>
                         </div>
                     </div>
 
@@ -809,6 +831,106 @@
                             <tbody id="adminArchiveTableBody" class="divide-y divide-[#EFEDF8] text-sm">
                             </tbody>
                         </table>
+                    </div>
+
+                    <!-- Pagination Footer Arsip -->
+                    <div id="arsipPaginationBar"
+                        class="mt-4 pt-4 border-t border-[#EFEDF8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <p id="arsipRangeInfo" class="text-xs text-muted">Menampilkan 0 arsip</p>
+                        <div id="arsipPaginationControls" class="flex items-center flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- TAB 3B: DAFTAR OPERATOR PENGAMBIL NOMOR -->
+            <main id="tab-operator" class="admin-tab hidden px-4 sm:px-8 py-4 space-y-6 animate-view">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Form Tambah Operator -->
+                    <div class="bento-card p-6 h-fit">
+                        <div class="flex items-center gap-3 mb-5">
+                            <div
+                                class="w-10 h-10 rounded-2xl bg-[#E6F6F2] text-[#1D7A63] flex items-center justify-center">
+                                <i data-lucide="user-plus" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-base font-extrabold text-ink">Tambah Nama Operator</h3>
+                                <p class="text-xs text-muted">Muncul otomatis saat staff mengetik nama di form</p>
+                            </div>
+                        </div>
+
+                        <form id="formAddOperator" onsubmit="handleAddOperator(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-ink mb-1.5">Nama Lengkap Operator *</label>
+                                <input type="text" id="inputOpNama" required placeholder="Misal: Budi Santoso, S.Kom."
+                                    class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#1D7A63]" />
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-ink mb-1.5">Unit / Jabatan (Opsional)</label>
+                                <input type="text" id="inputOpUnit" placeholder="Misal: Staf Akademik / Subbag Umum"
+                                    class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#1D7A63]" />
+                            </div>
+
+                            <button type="submit" id="btnSaveOperator"
+                                class="w-full py-3 rounded-full bg-[#1E1D24] text-white text-sm font-bold hover:bg-[#1D7A63] transition-colors flex items-center justify-center gap-2">
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                                <span>Simpan Operator</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Daftar Operator Tersimpan -->
+                    <div class="bento-card p-6 lg:col-span-2">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                            <div>
+                                <h3 class="text-base font-extrabold text-ink">Daftar Operator Aktif</h3>
+                                <p class="text-xs text-muted">Staff cukup ketik 2 huruf nama saat mengambil nomor</p>
+                            </div>
+                            <span id="totalOperatorBadge"
+                                class="px-3 py-1 rounded-full bg-[#E6F6F2] text-[#1D7A63] text-xs font-bold w-fit">
+                                0 Operator
+                            </span>
+                        </div>
+
+                        <div
+                            class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 mb-4">
+                            <div class="relative flex-1">
+                                <i data-lucide="search"
+                                    class="w-4 h-4 text-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                <input type="text" id="searchOperatorTable" oninput="handleOperatorSearchInput()"
+                                    placeholder="Cari nama atau unit operator..."
+                                    class="w-full pl-10 pr-4 py-2 rounded-full bg-[#F8F9FE] text-xs text-ink placeholder-subtle focus:outline-none focus:ring-2 focus:ring-[#1D7A63]" />
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <label for="operatorPageSize" class="text-xs font-medium text-muted">Tampilkan:</label>
+                                <select id="operatorPageSize" onchange="handleOperatorPageSizeChange()"
+                                    class="px-3.5 py-2 rounded-full bg-[#F8F9FE] text-xs font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-[#1D7A63]">
+                                    <option value="10" selected>10 / hal</option>
+                                    <option value="25">25 / hal</option>
+                                    <option value="50">50 / hal</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-[#EFEDF8] text-[11px] font-bold uppercase text-muted">
+                                        <th class="py-3 px-3">Nama Operator</th>
+                                        <th class="py-3 px-3">Unit / Jabatan</th>
+                                        <th class="py-3 px-3 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="operatorTableBody" class="divide-y divide-[#EFEDF8] text-sm">
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="operatorPaginationBar"
+                            class="mt-4 pt-4 border-t border-[#EFEDF8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <p id="operatorRangeInfo" class="text-xs text-muted">Menampilkan 0 operator</p>
+                            <div id="operatorPaginationControls" class="flex items-center flex-wrap gap-1.5"></div>
+                        </div>
                     </div>
                 </div>
             </main>
@@ -1000,7 +1122,8 @@
                 <!-- Pencarian Cepat Kode Klasifikasi (Ketik min. 2 karakter) -->
                 <div id="klasifikasiFieldWrapper" class="relative">
                     <div class="flex items-center justify-between mb-1.5">
-                        <label for="searchKlasifikasiSurat" class="block text-xs font-bold text-ink">Kode Klasifikasi *</label>
+                        <label for="searchKlasifikasiSurat" class="block text-xs font-bold text-ink">Kode Klasifikasi
+                            *</label>
                         <span id="takeKlasStatusBadge"
                             class="hidden px-2 py-0.5 rounded-full bg-[#E6F6F2] text-[#1D7A63] text-[10px] font-bold">Terpilih</span>
                     </div>
@@ -1096,11 +1219,57 @@
                         class="w-full px-4 py-3 rounded-2xl bg-[#F8F9FE] text-xs text-ink focus:outline-none focus:ring-2 focus:ring-[#F37A54]"></textarea>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-ink mb-1.5">Nama Staff / Operator Pengambil Nomor
-                        *</label>
-                    <input type="text" id="inputPemohon" required placeholder="Masukkan nama lengkap Anda"
-                        class="w-full px-4 py-3 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#6656A6]" />
+                <!-- Pencarian Cepat Nama Staff / Operator (Ketik min. 2 huruf) -->
+                <div id="pemohonFieldWrapper" class="relative">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="inputPemohon" class="block text-xs font-bold text-ink">Nama Staff / Operator
+                            Pengambil Nomor *</label>
+                        <span class="text-[10px] text-muted">Ketik min. 2 huruf untuk cari nama</span>
+                    </div>
+                    <div class="relative">
+                        <i data-lucide="user-search"
+                            class="w-4 h-4 text-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input type="text" id="inputPemohon" required autocomplete="off"
+                            placeholder="Ketik nama Anda (min. 2 huruf)..."
+                            class="w-full pl-10 pr-10 py-3 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#6656A6]" />
+                        <button type="button" id="btnClearPemohon" title="Hapus nama"
+                            class="hidden w-7 h-7 rounded-full text-subtle hover:text-ink hover:bg-[#EFEDF8] items-center justify-center absolute right-2 top-1/2 -translate-y-1/2 transition-colors">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div id="suggestPemohon"
+                        class="hidden absolute left-0 right-0 top-full mt-1.5 z-50 bg-white rounded-2xl shadow-xl border border-[#E1DDF2] max-h-52 overflow-y-auto divide-y divide-[#F3F1FA]">
+                    </div>
+                </div>
+
+                <!-- Upload Dokumen Arsip Opsional (hanya untuk 1 nomor) -->
+                <div id="takeArchiveFieldWrapper" class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-bold text-ink">Upload Dokumen Arsip (Opsional)</label>
+                        <span class="text-[10px] text-[#1D7A63] font-semibold">Kompres Otomatis &bull;
+                            PDF/JPG/PNG</span>
+                    </div>
+                    <div
+                        class="p-3 rounded-2xl bg-[#F8F9FE] border border-dashed border-[#D8D4EA] flex items-center justify-between gap-3">
+                        <label for="inputTakeArchiveFile"
+                            class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white text-xs font-bold text-ink hover:bg-[#EFEBF9] hover:text-[#6656A6] transition-colors border border-[#EFEDF8] shrink-0">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                            <span>Pilih File</span>
+                        </label>
+                        <input type="file" id="inputTakeArchiveFile" accept=".pdf,application/pdf,image/jpeg,image/png"
+                            class="hidden" onchange="handleTakeArchiveFileSelect(event)" />
+                        <div class="min-w-0 flex-1">
+                            <p id="takeArchiveFileLabel" class="text-xs text-muted truncate">Belum ada file dipilih
+                                (bisa diupload nanti)</p>
+                            <p id="takeArchiveStatus" class="hidden text-[11px] font-semibold text-[#1D7A63] mt-0.5">
+                            </p>
+                        </div>
+                        <button type="button" id="btnClearTakeArchive" onclick="clearTakeArchiveFile()"
+                            title="Hapus file"
+                            class="hidden w-7 h-7 rounded-full text-subtle hover:text-[#D9383A] hover:bg-[#FDECE7] items-center justify-center shrink-0 transition-colors">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="pt-3 flex items-center justify-end gap-2.5">
@@ -1149,6 +1318,9 @@
                     class="max-h-40 overflow-y-auto bg-[#F8F9FE] rounded-2xl p-3 space-y-1.5 border border-[#EFEDF8] text-xs font-mono text-ink">
                 </div>
             </div>
+
+            <!-- Info File Arsip jika langsung diunggah -->
+            <div id="resultArchiveLinkWrapper" class="hidden mb-4"></div>
 
             <div class="flex flex-col gap-2.5">
                 <button id="btnDownloadCertPdf" type="button"
@@ -1324,7 +1496,8 @@
 
                 <div id="editKlasifikasiFieldWrapper" class="relative">
                     <div class="flex items-center justify-between mb-1.5">
-                        <label for="editSearchKlasifikasi" class="block text-xs font-bold text-ink">Kode Klasifikasi Dokumen *</label>
+                        <label for="editSearchKlasifikasi" class="block text-xs font-bold text-ink">Kode Klasifikasi
+                            Dokumen *</label>
                         <span id="editKlasStatusBadge"
                             class="hidden px-2 py-0.5 rounded-full bg-[#E6F6F2] text-[#1D7A63] text-[10px] font-bold">Terpilih</span>
                     </div>
@@ -1394,6 +1567,124 @@
     </div>
 
     <!-- ===================================================================== -->
+    <!-- MODAL 6: EDIT DATA OPERATOR                                           -->
+    <!-- ===================================================================== -->
+    <div id="editOperatorModal"
+        class="hidden fixed inset-0 z-50 bg-[#1E1D24]/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl animate-view">
+            <div class="flex items-center justify-between pb-4 border-b border-[#EFEDF8]">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-[#E6F6F2] text-[#1D7A63] flex items-center justify-center">
+                        <i data-lucide="user-cog" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-ink">Edit Data Operator</h3>
+                        <p class="text-xs text-muted">Perbarui nama atau unit operator</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeEditOperatorModal()"
+                    class="w-9 h-9 rounded-full bg-[#F8F9FE] text-muted hover:text-ink flex items-center justify-center">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="formEditOperator" onsubmit="handleUpdateOperator(event)" class="space-y-4 mt-5">
+                <input type="hidden" id="editOpId" />
+                <div>
+                    <label class="block text-xs font-bold text-ink mb-1.5">Nama Lengkap Operator *</label>
+                    <input type="text" id="editInputOpNama" required
+                        class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#1D7A63]" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-ink mb-1.5">Unit / Jabatan (Opsional)</label>
+                    <input type="text" id="editInputOpUnit"
+                        class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#1D7A63]" />
+                </div>
+                <div class="pt-3 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeEditOperatorModal()"
+                        class="px-5 py-2.5 rounded-full bg-[#F8F9FE] text-muted text-xs sm:text-sm font-bold hover:text-ink">
+                        Batal
+                    </button>
+                    <button type="submit" id="btnUpdateOperator"
+                        class="px-6 py-2.5 rounded-full bg-[#1D7A63] text-white text-xs sm:text-sm font-bold hover:bg-[#17624F] transition-colors flex items-center gap-2 shadow-sm">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>Simpan Perubahan</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 7: UPLOAD / GANTI DOKUMEN ARSIP SUSULAN                         -->
+    <!-- ===================================================================== -->
+    <div id="uploadArchiveModal"
+        class="hidden fixed inset-0 z-50 bg-[#1E1D24]/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl animate-view my-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-[#EFEDF8]">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-[#EFEBF9] text-[#6656A6] flex items-center justify-center">
+                        <i data-lucide="file-up" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-ink">Upload Dokumen Arsip</h3>
+                        <p class="text-xs text-muted">Otomatis dikompres agar ringan & tetap jelas</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeUploadArchiveModal()"
+                    class="w-9 h-9 rounded-full bg-[#F8F9FE] text-muted hover:text-ink flex items-center justify-center">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="formUploadArchive" onsubmit="handleSubmitSusulanArchive(event)" class="space-y-4 mt-5">
+                <input type="hidden" id="uploadArchiveDocId" />
+
+                <div class="p-3.5 rounded-2xl bg-[#F8F9FE] border border-[#EFEDF8] space-y-1">
+                    <p id="uploadArchiveNomor" class="text-sm font-extrabold text-[#6656A6] break-all">-</p>
+                    <p id="uploadArchivePerihal" class="text-xs text-muted line-clamp-2">-</p>
+                    <div id="uploadArchiveCurrentLink" class="hidden pt-1.5"></div>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-bold text-ink">Pilih File Dokumen *</label>
+                        <span class="text-[10px] font-semibold text-[#1D7A63]">PDF, JPG, PNG</span>
+                    </div>
+                    <label for="inputSusulanArchiveFile"
+                        class="cursor-pointer p-5 rounded-2xl bg-[#F8F9FE] border-2 border-dashed border-[#D8D4EA] hover:border-[#6656A6] transition-colors flex flex-col items-center text-center gap-2">
+                        <div class="w-10 h-10 rounded-2xl bg-[#EFEBF9] text-[#6656A6] flex items-center justify-center">
+                            <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+                        </div>
+                        <p id="susulanArchiveFileLabel" class="text-xs font-semibold text-ink">Klik untuk memilih file
+                            PDF, JPG, atau PNG</p>
+                        <p id="susulanArchiveStatus" class="text-[11px] text-muted">File besar otomatis dikompres
+                            sebelum diunggah ke Google Drive</p>
+                    </label>
+                    <input type="file" id="inputSusulanArchiveFile" accept=".pdf,application/pdf,image/jpeg,image/png"
+                        class="hidden" onchange="handleSusulanArchiveFileSelect(event)" />
+                    <button type="button" id="btnClearSusulanArchive" onclick="clearSusulanArchiveFile()"
+                        class="hidden text-xs font-semibold text-[#D9383A] hover:underline">
+                        Hapus file terpilih
+                    </button>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeUploadArchiveModal()"
+                        class="px-5 py-2.5 rounded-full bg-[#F8F9FE] text-muted text-xs sm:text-sm font-bold hover:text-ink">
+                        Batal
+                    </button>
+                    <button type="submit" id="btnSubmitSusulanArchive"
+                        class="px-6 py-2.5 rounded-full bg-[#6656A6] text-white text-xs sm:text-sm font-bold hover:bg-[#53448E] transition-colors flex items-center gap-2 shadow-sm">
+                        <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                        <span>Upload & Simpan Arsip</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
     <!-- JAVASCRIPT APPLICATION LOGIC & REAL-TIME DATA SYNC                    -->
     <!-- ===================================================================== -->
     <script>
@@ -1421,13 +1712,19 @@
                 appSubtitle: 'Sistem Penomoran Administrasi',
                 logoDataUrl: '',
                 certTemplateSlideId: '',
-                certOutputFolderId: ''
+                certOutputFolderId: '',
+                docArchiveFolderId: ''
             },
             klasifikasi: [],
             transaksi: [],
+            operators: [],
             isAdminLoggedIn: false,
             adminUser: '',
             tempUploadedLogo: '',
+            pendingTakeArchive: null,
+            pendingSusulanArchive: null,
+            isCompressingTakeArchive: false,
+            isCompressingSusulanArchive: false,
             deferredPrompt: null
         };
 
@@ -1497,6 +1794,18 @@
                             break;
                         case 'generateCertificatePdf':
                             runner.generateCertificatePdf(payload);
+                            break;
+                        case 'uploadDocumentArchive':
+                            runner.uploadDocumentArchive(payload);
+                            break;
+                        case 'saveOperator':
+                            runner.saveOperator(payload);
+                            break;
+                        case 'updateOperator':
+                            runner.updateOperator(payload);
+                            break;
+                        case 'deleteOperatorById':
+                            runner.deleteOperatorById(payload.id);
                             break;
                         default:
                             reject(new Error('Aksi backend tidak dikenal: ' + action));
@@ -1589,6 +1898,7 @@
                         }
                         appState.klasifikasi = parsed.klasifikasi || [];
                         appState.transaksi = parsed.transaksi || [];
+                        appState.operators = parsed.operators || [];
                     } catch (e) {
                         console.error('Gagal membaca local preview state', e);
                     }
@@ -1603,6 +1913,12 @@
                         { id: 'KLS-04', kodeHuruf: 'UM', kodeAngka: '04', keterangan: 'Umum, Perlengkapan & Rumah Tangga' }
                     ];
                 }
+                if (appState.operators.length === 0) {
+                    appState.operators = [
+                        { id: 'OP-01', nama: 'Budi Santoso, S.Kom.', unit: 'Staf Akademik', status: 'Aktif' },
+                        { id: 'OP-02', nama: 'Siti Rahmawati, M.T.', unit: 'Subbag Umum', status: 'Aktif' }
+                    ];
+                }
 
                 applyBrandingAndLogo();
                 renderAllUI();
@@ -1614,6 +1930,7 @@
                             appState.settings = { ...appState.settings, ...(res.settings || {}) };
                             appState.klasifikasi = res.klasifikasi || [];
                             appState.transaksi = res.transaksi || [];
+                            appState.operators = res.operators || [];
                             applyBrandingAndLogo();
                             renderAllUI();
                             checkAndRestoreAdminSession();
@@ -1632,7 +1949,8 @@
                 localStorage.setItem(STORAGE_KEYS.previewState, JSON.stringify({
                     settings: appState.settings,
                     klasifikasi: appState.klasifikasi,
-                    transaksi: appState.transaksi
+                    transaksi: appState.transaksi,
+                    operators: appState.operators
                 }));
             }
         }
@@ -1758,6 +2076,7 @@
             renderPublicRecentList();
             renderAdminDashboardRecentList();
             renderKlasifikasiTable();
+            renderOperatorTable();
             renderAdminArchiveTable();
             lucide.createIcons();
         }
@@ -2061,6 +2380,607 @@
             };
         }
 
+        // --- 6B. KOMPRESI OTOMATIS ARSIP & AUTOCOMPLETE OPERATOR ---
+        let pemohonOperatorAC = null;
+        let pdfCompressionLibsPromise = null;
+
+        function formatFileSize(bytes) {
+            if (!bytes || bytes < 1024) return `${bytes || 0} B`;
+            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+            return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+        }
+
+        function loadExternalScript(src) {
+            return new Promise((resolve, reject) => {
+                const existing = document.querySelector(`script[src="${src}"]`);
+                if (existing && existing.dataset.loaded === 'true') {
+                    resolve();
+                    return;
+                }
+                const s = document.createElement('script');
+                s.src = src;
+                s.async = true;
+                s.onload = () => {
+                    s.dataset.loaded = 'true';
+                    resolve();
+                };
+                s.onerror = () => reject(new Error('Gagal memuat pustaka kompresi PDF.'));
+                document.head.appendChild(s);
+            });
+        }
+
+        function ensurePdfCompressionLibs() {
+            if (window.pdfjsLib && window.jspdf && window.jspdf.jsPDF) {
+                window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+                    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                return Promise.resolve();
+            }
+            if (!pdfCompressionLibsPromise) {
+                pdfCompressionLibsPromise = Promise.all([
+                    loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'),
+                    loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
+                ]).then(() => {
+                    if (window.pdfjsLib) {
+                        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+                            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                    }
+                }).catch((err) => {
+                    pdfCompressionLibsPromise = null;
+                    throw err;
+                });
+            }
+            return pdfCompressionLibsPromise;
+        }
+
+        function readFileAsBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const dataUrl = String(ev.target.result || '');
+                    const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+                    resolve(base64);
+                };
+                reader.onerror = () => reject(new Error('Gagal membaca file.'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function compressImageToJpeg(file, maxDim = 1600, quality = 0.80) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > h && w > maxDim) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else if (h >= w && h > maxDim) {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.fillRect(0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, w, h);
+
+                        const outDataUrl = canvas.toDataURL('image/jpeg', quality);
+                        const base64 = outDataUrl.split(',')[1];
+                        const approxBytes = Math.round((base64.length * 3) / 4);
+                        canvas.width = 0;
+                        canvas.height = 0;
+
+                        if (String(file.type || '').toLowerCase() === 'image/jpeg' && w === img.width && h === img.height && approxBytes >= file.size) {
+                            readFileAsBase64(file)
+                                .then((origBase64) => resolve({
+                                    fileName: file.name,
+                                    mimeType: 'image/jpeg',
+                                    base64: origBase64,
+                                    originalSize: file.size,
+                                    compressedSize: file.size,
+                                    wasCompressed: false
+                                }))
+                                .catch(reject);
+                            return;
+                        }
+
+                        const newName = String(file.name || 'arsip.jpg').replace(/\.(png|jpeg|jpg|webp)$/i, '') + '.jpg';
+
+                        resolve({
+                            fileName: newName,
+                            mimeType: 'image/jpeg',
+                            base64: base64,
+                            originalSize: file.size,
+                            compressedSize: approxBytes,
+                            wasCompressed: true
+                        });
+                    };
+                    img.onerror = () => reject(new Error('Gagal memuat gambar untuk kompresi.'));
+                    img.src = ev.target.result;
+                };
+                reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function compressPdfSmart(file, onProgress) {
+            const SMART_THRESHOLD = 600 * 1024; // <= 600 KB kirim langsung agar teks vektor tetap 100% tajam
+            if (file.size <= SMART_THRESHOLD) {
+                const base64 = await readFileAsBase64(file);
+                return {
+                    fileName: file.name,
+                    mimeType: 'application/pdf',
+                    base64: base64,
+                    originalSize: file.size,
+                    compressedSize: file.size,
+                    wasCompressed: false
+                };
+            }
+
+            try {
+                if (onProgress) onProgress('Memuat mesin kompresi PDF...');
+                await ensurePdfCompressionLibs();
+
+                const arrayBuf = await file.arrayBuffer();
+                const pdfDoc = await window.pdfjsLib.getDocument({ data: arrayBuf }).promise;
+                const numPages = pdfDoc.numPages;
+
+                if (numPages > 25) {
+                    throw new Error('PDF terlalu banyak halaman untuk rasterisasi.');
+                }
+
+                let jsPdfDoc = null;
+                for (let p = 1; p <= numPages; p++) {
+                    if (onProgress) onProgress(`Mengompres PDF (halaman ${p}/${numPages})...`);
+                    const page = await pdfDoc.getPage(p);
+                    const baseVp = page.getViewport({ scale: 1 });
+                    const maxSide = Math.max(baseVp.width, baseVp.height) || 842;
+                    const scale = Math.min(1.6, 1600 / maxSide);
+                    const vp = page.getViewport({ scale: Math.max(0.8, scale) });
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(vp.width);
+                    canvas.height = Math.round(vp.height);
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+                    const imgData = canvas.toDataURL('image/jpeg', 0.78);
+                    canvas.width = 0;
+                    canvas.height = 0;
+
+                    const ptW = baseVp.width;
+                    const ptH = baseVp.height;
+                    const orient = ptW > ptH ? 'l' : 'p';
+
+                    if (!jsPdfDoc) {
+                        jsPdfDoc = new window.jspdf.jsPDF({ orientation: orient, unit: 'pt', format: [ptW, ptH], compress: true });
+                    } else {
+                        jsPdfDoc.addPage([ptW, ptH], orient);
+                    }
+                    jsPdfDoc.addImage(imgData, 'JPEG', 0, 0, ptW, ptH, undefined, 'MEDIUM');
+                }
+
+                const outDataUri = jsPdfDoc.output('datauristring');
+                const base64 = outDataUri.includes(',') ? outDataUri.split(',')[1] : '';
+                if (!base64) throw new Error('Output PDF kosong.');
+                const compressedBytes = Math.round((base64.length * 3) / 4);
+
+                // Jika hasil kompres ternyata lebih besar atau sama, pakai file asli
+                if (compressedBytes < file.size) {
+                    return {
+                        fileName: file.name,
+                        mimeType: 'application/pdf',
+                        base64: base64,
+                        originalSize: file.size,
+                        compressedSize: compressedBytes,
+                        wasCompressed: true
+                    };
+                }
+            } catch (pdfErr) {
+                console.warn('Fallback ke PDF asli:', pdfErr);
+            }
+
+            const fallbackBase64 = await readFileAsBase64(file);
+            return {
+                fileName: file.name,
+                mimeType: 'application/pdf',
+                base64: fallbackBase64,
+                originalSize: file.size,
+                compressedSize: file.size,
+                wasCompressed: false
+            };
+        }
+
+        async function compressArchiveFile(file, onProgress) {
+            if (!file) throw new Error('File tidak valid.');
+            if (file.size > 20 * 1024 * 1024) {
+                throw new Error('Ukuran file mentah maksimal 20 MB.');
+            }
+
+            const type = String(file.type || '').toLowerCase();
+            const nameLower = String(file.name || '').toLowerCase();
+            const isPdf = type === 'application/pdf' || nameLower.endsWith('.pdf');
+            const isImg = type === 'image/jpeg' || type === 'image/jpg' || type === 'image/png' ||
+                nameLower.endsWith('.jpg') || nameLower.endsWith('.jpeg') || nameLower.endsWith('.png');
+
+            if (!isPdf && !isImg) {
+                throw new Error('Format file harus PDF, JPG, atau PNG.');
+            }
+
+            let result;
+            if (isImg) {
+                if (onProgress) onProgress('Mengompres gambar...');
+                result = await compressImageToJpeg(file, 1600, 0.80);
+            } else {
+                result = await compressPdfSmart(file, onProgress);
+            }
+
+            if (result.compressedSize > 5 * 1024 * 1024) {
+                throw new Error(`Ukuran file setelah kompresi (${formatFileSize(result.compressedSize)}) masih melebihi batas 5 MB.`);
+            }
+            return result;
+        }
+
+        function createOperatorAutocomplete(config) {
+            const { wrapperId, searchInputId, listId, clearBtnId, minChars = 2, maxResults = 20 } = config;
+            const wrapperEl = document.getElementById(wrapperId);
+            const searchInput = document.getElementById(searchInputId);
+            const listEl = document.getElementById(listId);
+            const clearBtn = clearBtnId ? document.getElementById(clearBtnId) : null;
+
+            let currentMatches = [];
+            let activeIndex = -1;
+
+            function setClearVisible(visible) {
+                if (!clearBtn) return;
+                if (visible) {
+                    clearBtn.classList.remove('hidden');
+                    clearBtn.classList.add('flex');
+                } else {
+                    clearBtn.classList.add('hidden');
+                    clearBtn.classList.remove('flex');
+                }
+            }
+
+            function hideList() {
+                if (!listEl) return;
+                listEl.classList.add('hidden');
+                activeIndex = -1;
+            }
+
+            function selectOperator(op) {
+                if (!op || !searchInput) return;
+                searchInput.value = op.nama;
+                setClearVisible(true);
+                hideList();
+            }
+
+            function updateActiveHighlight() {
+                if (!listEl) return;
+                listEl.querySelectorAll('button[data-index]').forEach((btn, idx) => {
+                    if (idx === activeIndex) {
+                        btn.classList.add('bg-[#E6F6F2]');
+                        btn.scrollIntoView({ block: 'nearest' });
+                    } else {
+                        btn.classList.remove('bg-[#E6F6F2]');
+                    }
+                });
+            }
+
+            function renderSuggestions(rawQuery) {
+                const q = String(rawQuery || '').trim().toLowerCase();
+                if (q.length < minChars) {
+                    currentMatches = [];
+                    hideList();
+                    return;
+                }
+
+                const matched = (appState.operators || []).filter((op) => {
+                    const nama = String(op.nama || '').toLowerCase();
+                    const unit = String(op.unit || '').toLowerCase();
+                    return nama.includes(q) || unit.includes(q);
+                });
+
+                currentMatches = matched.slice(0, maxResults);
+                activeIndex = -1;
+
+                if (currentMatches.length === 0) {
+                    hideList();
+                    return;
+                }
+
+                listEl.classList.remove('hidden');
+                listEl.innerHTML = currentMatches.map((op, idx) => `
+                    <button type="button" data-index="${idx}"
+                        class="w-full text-left px-4 py-2.5 hover:bg-[#F8F9FE] transition-colors flex items-center justify-between gap-2 text-xs">
+                        <span class="font-bold text-ink truncate">${escapeHtml(op.nama)}</span>
+                        ${op.unit ? `<span class="px-2 py-0.5 rounded-full bg-[#E6F6F2] text-[#1D7A63] text-[10px] font-semibold shrink-0">${escapeHtml(op.unit)}</span>` : ''}
+                    </button>
+                `).join('');
+            }
+
+            if (listEl) {
+                listEl.addEventListener('mousedown', (e) => {
+                    const btn = e.target.closest('button[data-index]');
+                    if (!btn) return;
+                    e.preventDefault();
+                    const idx = parseInt(btn.getAttribute('data-index'), 10);
+                    if (!isNaN(idx) && currentMatches[idx]) {
+                        selectOperator(currentMatches[idx]);
+                    }
+                });
+            }
+
+            if (searchInput) {
+                searchInput.addEventListener('input', () => {
+                    setClearVisible(searchInput.value.length > 0);
+                    renderSuggestions(searchInput.value);
+                });
+
+                searchInput.addEventListener('focus', () => {
+                    if (searchInput.value.trim().length >= minChars) {
+                        renderSuggestions(searchInput.value);
+                    }
+                });
+
+                searchInput.addEventListener('keydown', (e) => {
+                    const isVisible = listEl && !listEl.classList.contains('hidden');
+                    if (!isVisible) return;
+                    if (e.key === 'ArrowDown' && currentMatches.length > 0) {
+                        e.preventDefault();
+                        activeIndex = (activeIndex + 1) % currentMatches.length;
+                        updateActiveHighlight();
+                    } else if (e.key === 'ArrowUp' && currentMatches.length > 0) {
+                        e.preventDefault();
+                        activeIndex = (activeIndex - 1 + currentMatches.length) % currentMatches.length;
+                        updateActiveHighlight();
+                    } else if (e.key === 'Enter' && currentMatches.length > 0) {
+                        e.preventDefault();
+                        const targetIdx = activeIndex >= 0 ? activeIndex : 0;
+                        selectOperator(currentMatches[targetIdx]);
+                    } else if (e.key === 'Escape') {
+                        e.preventDefault();
+                        hideList();
+                    }
+                });
+            }
+
+            if (clearBtn) {
+                clearBtn.addEventListener('click', () => {
+                    searchInput.value = '';
+                    setClearVisible(false);
+                    hideList();
+                    searchInput.focus();
+                });
+            }
+
+            document.addEventListener('click', (e) => {
+                if (wrapperEl && !wrapperEl.contains(e.target)) {
+                    hideList();
+                }
+            });
+
+            return {
+                reset: () => {
+                    if (searchInput) searchInput.value = '';
+                    setClearVisible(false);
+                    hideList();
+                },
+                close: hideList
+            };
+        }
+
+        async function handleTakeArchiveFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const labelEl = document.getElementById('takeArchiveFileLabel');
+            const statusEl = document.getElementById('takeArchiveStatus');
+            const clearBtn = document.getElementById('btnClearTakeArchive');
+
+            appState.isCompressingTakeArchive = true;
+            if (labelEl) labelEl.innerText = file.name;
+            if (statusEl) {
+                statusEl.className = 'text-[11px] font-semibold text-[#6656A6] mt-0.5';
+                statusEl.innerText = 'Memproses & mengompres file...';
+                statusEl.classList.remove('hidden');
+            }
+
+            try {
+                const compressed = await compressArchiveFile(file, (msg) => {
+                    if (statusEl) statusEl.innerText = msg;
+                });
+                appState.pendingTakeArchive = compressed;
+                if (labelEl) labelEl.innerText = compressed.fileName;
+                if (statusEl) {
+                    statusEl.className = 'text-[11px] font-semibold text-[#1D7A63] mt-0.5';
+                    statusEl.innerText = compressed.wasCompressed
+                        ? `Siap (${formatFileSize(compressed.originalSize)} → ${formatFileSize(compressed.compressedSize)})`
+                        : `Siap (${formatFileSize(compressed.compressedSize)})`;
+                }
+                if (clearBtn) {
+                    clearBtn.classList.remove('hidden');
+                    clearBtn.classList.add('flex');
+                }
+            } catch (err) {
+                clearTakeArchiveFile();
+                showToast(err.message || 'Gagal memproses file arsip.', 'error');
+            } finally {
+                appState.isCompressingTakeArchive = false;
+            }
+        }
+
+        function clearTakeArchiveFile() {
+            appState.pendingTakeArchive = null;
+            const inputEl = document.getElementById('inputTakeArchiveFile');
+            const labelEl = document.getElementById('takeArchiveFileLabel');
+            const statusEl = document.getElementById('takeArchiveStatus');
+            const clearBtn = document.getElementById('btnClearTakeArchive');
+            if (inputEl) inputEl.value = '';
+            if (labelEl) labelEl.innerText = 'Belum ada file dipilih (bisa diupload nanti)';
+            if (statusEl) {
+                statusEl.innerText = '';
+                statusEl.classList.add('hidden');
+            }
+            if (clearBtn) {
+                clearBtn.classList.add('hidden');
+                clearBtn.classList.remove('flex');
+            }
+        }
+
+        function openUploadArchiveModal(docId) {
+            const doc = appState.transaksi.find((t) => String(t.id) === String(docId));
+            if (!doc) {
+                showToast('Data dokumen tidak ditemukan.', 'error');
+                return;
+            }
+            clearSusulanArchiveFile();
+            document.getElementById('uploadArchiveDocId').value = doc.id;
+            document.getElementById('uploadArchiveNomor').innerText = doc.nomorLengkap;
+            document.getElementById('uploadArchivePerihal').innerText = doc.perihal;
+
+            const currentLinkBox = document.getElementById('uploadArchiveCurrentLink');
+            if (doc.fileUrl) {
+                currentLinkBox.classList.remove('hidden');
+                currentLinkBox.innerHTML = `<a href="${escapeHtml(doc.fileUrl)}" target="_blank" rel="noopener"
+                    class="inline-flex items-center gap-1.5 text-xs font-bold text-[#1D7A63] hover:underline">
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    <span>Lihat arsip saat ini (${escapeHtml(doc.fileName || 'File Drive')})</span>
+                </a>`;
+            } else {
+                currentLinkBox.classList.add('hidden');
+                currentLinkBox.innerHTML = '';
+            }
+
+            document.getElementById('uploadArchiveModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeUploadArchiveModal() {
+            document.getElementById('uploadArchiveModal').classList.add('hidden');
+            clearSusulanArchiveFile();
+        }
+
+        function clearSusulanArchiveFile() {
+            appState.pendingSusulanArchive = null;
+            const inputEl = document.getElementById('inputSusulanArchiveFile');
+            const labelEl = document.getElementById('susulanArchiveFileLabel');
+            const statusEl = document.getElementById('susulanArchiveStatus');
+            const clearBtn = document.getElementById('btnClearSusulanArchive');
+            if (inputEl) inputEl.value = '';
+            if (labelEl) labelEl.innerText = 'Klik untuk memilih file PDF, JPG, atau PNG';
+            if (statusEl) {
+                statusEl.className = 'text-[11px] text-muted';
+                statusEl.innerText = 'File besar otomatis dikompres sebelum diunggah ke Google Drive';
+            }
+            if (clearBtn) clearBtn.classList.add('hidden');
+        }
+
+        async function handleSusulanArchiveFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const labelEl = document.getElementById('susulanArchiveFileLabel');
+            const statusEl = document.getElementById('susulanArchiveStatus');
+            const clearBtn = document.getElementById('btnClearSusulanArchive');
+
+            appState.isCompressingSusulanArchive = true;
+            if (labelEl) labelEl.innerText = file.name;
+            if (statusEl) {
+                statusEl.className = 'text-[11px] font-semibold text-[#6656A6]';
+                statusEl.innerText = 'Memproses & mengompres file...';
+            }
+
+            try {
+                const compressed = await compressArchiveFile(file, (msg) => {
+                    if (statusEl) statusEl.innerText = msg;
+                });
+                appState.pendingSusulanArchive = compressed;
+                if (labelEl) labelEl.innerText = compressed.fileName;
+                if (statusEl) {
+                    statusEl.className = 'text-[11px] font-semibold text-[#1D7A63]';
+                    statusEl.innerText = compressed.wasCompressed
+                        ? `Siap diunggah (${formatFileSize(compressed.originalSize)} → ${formatFileSize(compressed.compressedSize)})`
+                        : `Siap diunggah (${formatFileSize(compressed.compressedSize)})`;
+                }
+                if (clearBtn) clearBtn.classList.remove('hidden');
+            } catch (err) {
+                clearSusulanArchiveFile();
+                showToast(err.message || 'Gagal memproses file arsip.', 'error');
+            } finally {
+                appState.isCompressingSusulanArchive = false;
+            }
+        }
+
+        function handleSubmitSusulanArchive(e) {
+            e.preventDefault();
+            if (appState.isCompressingSusulanArchive) {
+                showToast('Mohon tunggu, file arsip masih dikompres...', 'info');
+                return;
+            }
+            if (!appState.pendingSusulanArchive) {
+                showToast('Silakan pilih file arsip PDF, JPG, atau PNG terlebih dahulu.', 'error');
+                return;
+            }
+
+            const docId = document.getElementById('uploadArchiveDocId').value;
+            const btn = document.getElementById('btnSubmitSusulanArchive');
+            btn.disabled = true;
+            btn.innerHTML = `<span>Mengunggah ke Drive...</span>`;
+
+            if (IS_PREVIEW) {
+                setTimeout(() => {
+                    const idx = appState.transaksi.findIndex((t) => String(t.id) === String(docId));
+                    if (idx !== -1) {
+                        appState.transaksi[idx].fileName = appState.pendingSusulanArchive.fileName;
+                        appState.transaksi[idx].fileUrl = '#preview-archive-' + docId;
+                    }
+                    persistPreviewState();
+                    renderAllUI();
+                    btn.disabled = false;
+                    btn.innerHTML = `<i data-lucide="cloud-upload" class="w-4 h-4"></i><span>Upload & Simpan Arsip</span>`;
+                    lucide.createIcons();
+                    closeUploadArchiveModal();
+                    showToast('Mode Preview: File arsip tercatat secara lokal (koneksi GAS diperlukan untuk simpan ke Google Drive).', 'info');
+                }, 300);
+                return;
+            }
+
+            callBackend('uploadDocumentArchive', {
+                id: docId,
+                archiveFile: appState.pendingSusulanArchive
+            })
+                .then((res) => {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i data-lucide="cloud-upload" class="w-4 h-4"></i><span>Upload & Simpan Arsip</span>`;
+                    lucide.createIcons();
+                    if (res && res.success) {
+                        const idx = appState.transaksi.findIndex((t) => String(t.id) === String(docId));
+                        if (idx !== -1) {
+                            appState.transaksi[idx].fileUrl = res.fileUrl;
+                            appState.transaksi[idx].fileName = res.fileName;
+                        }
+                        renderAllUI();
+                        closeUploadArchiveModal();
+                        showToast('Dokumen arsip berhasil disimpan ke Google Drive!', 'success');
+                    } else {
+                        showToast(res ? res.message : 'Gagal mengunggah dokumen arsip.', 'error');
+                    }
+                })
+                .catch((err) => {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i data-lucide="cloud-upload" class="w-4 h-4"></i><span>Upload & Simpan Arsip</span>`;
+                    lucide.createIcons();
+                    showToast('Error upload arsip: ' + (err.message || err), 'error');
+                });
+        }
+
         function openTakeNumberModal(jenis) {
             document.getElementById('docTypeInput').value = jenis;
             const isSurat = jenis === 'SURAT';
@@ -2088,6 +3008,8 @@
                 if (hiddenEl) hiddenEl.value = '';
                 if (searchEl) searchEl.value = '';
             }
+            if (pemohonOperatorAC) pemohonOperatorAC.reset();
+            clearTakeArchiveFile();
 
             const peranWrapper = document.getElementById('peranFieldWrapper');
             const bulkWrapper = document.getElementById('bulkPenerimaWrapper');
@@ -2130,6 +3052,8 @@
             document.getElementById('takeNumberModal').classList.add('hidden');
             document.getElementById('formTakeNumber').reset();
             if (takeNumberKlasifikasiAC) takeNumberKlasifikasiAC.reset();
+            if (pemohonOperatorAC) pemohonOperatorAC.reset();
+            clearTakeArchiveFile();
             document.getElementById('peranFieldWrapper').classList.add('hidden');
             document.getElementById('bulkPenerimaWrapper').classList.add('hidden');
         }
@@ -2158,6 +3082,15 @@
                 }
             }
 
+            const archiveWrapper = document.getElementById('takeArchiveFieldWrapper');
+            if (archiveWrapper) {
+                if (jumlah === 1) {
+                    archiveWrapper.classList.remove('hidden');
+                } else {
+                    archiveWrapper.classList.add('hidden');
+                }
+            }
+
             if (jumlah === 1) {
                 document.getElementById('liveGeneratedPreview').innerText = buildFormattedNumber(jenis, nextSeq, displayKode);
                 document.getElementById('previewCounterBadge').innerText = 'Otomatis';
@@ -2177,6 +3110,10 @@
                 showToast('Silakan ketik minimal 2 huruf dan pilih Kode Klasifikasi terlebih dahulu.', 'error');
                 const searchInput = document.getElementById('searchKlasifikasiSurat');
                 if (searchInput) searchInput.focus();
+                return;
+            }
+            if (appState.isCompressingTakeArchive) {
+                showToast('Mohon tunggu, file arsip sedang dikompres...', 'info');
                 return;
             }
 
@@ -2200,7 +3137,8 @@
                 tanggal: document.getElementById('inputTanggalDoc').value,
                 pemohon: document.getElementById('inputPemohon').value.trim(),
                 peran: jenis === 'SERTIFIKAT' ? document.getElementById('inputPeran').value.trim() : '',
-                penerimaList: (jenis === 'SERTIFIKAT' && jumlah > 1 && rawBulkNames.length > 0) ? rawBulkNames : []
+                penerimaList: (jenis === 'SERTIFIKAT' && jumlah > 1 && rawBulkNames.length > 0) ? rawBulkNames : [],
+                archiveFile: (jumlah === 1 && appState.pendingTakeArchive) ? appState.pendingTakeArchive : null
             };
 
             if (IS_PREVIEW) {
@@ -2229,7 +3167,9 @@
                             tanggal: payload.tanggal,
                             pemohon: payload.pemohon,
                             status: 'Aktif',
-                            peran: payload.peran
+                            peran: payload.peran,
+                            fileUrl: '',
+                            fileName: (k === 0 && payload.archiveFile) ? payload.archiveFile.fileName : ''
                         };
                         appState.transaksi.push(newRecord);
                         createdRecords.push(newRecord);
@@ -2240,6 +3180,7 @@
 
                     btn.disabled = false;
                     btn.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Generate & Ambil Nomor</span>`;
+                    lucide.createIcons();
                     closeTakeNumberModal();
                     openResultModal(createdRecords, payload.perihal);
                 }, 350);
@@ -2248,6 +3189,7 @@
                     .then((res) => {
                         btn.disabled = false;
                         btn.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Generate & Ambil Nomor</span>`;
+                        lucide.createIcons();
                         if (res && res.success) {
                             const records = res.records || (res.record ? [res.record] : []);
                             records.forEach((r) => appState.transaksi.push(r));
@@ -2267,6 +3209,7 @@
                     .catch((err) => {
                         btn.disabled = false;
                         btn.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Generate & Ambil Nomor</span>`;
+                        lucide.createIcons();
                         showToast('Error backend: ' + (err.message || err), 'error');
                     });
             }
@@ -2294,6 +3237,23 @@
             const btnCopyMainText = document.getElementById('btnCopyMainText');
             const badgeCount = document.getElementById('resultBadgeCount');
             const btnDownloadPdf = document.getElementById('btnDownloadCertPdf');
+            const archiveLinkWrapper = document.getElementById('resultArchiveLinkWrapper');
+
+            if (archiveLinkWrapper) {
+                if (!isBulk && records[0] && records[0].fileUrl) {
+                    archiveLinkWrapper.classList.remove('hidden');
+                    archiveLinkWrapper.innerHTML = `
+                        <a href="${escapeHtml(records[0].fileUrl)}" target="_blank" rel="noopener"
+                            class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-[#E6F6F2] text-[#1D7A63] text-xs font-bold hover:bg-[#1D7A63] hover:text-white transition-colors">
+                            <i data-lucide="paperclip" class="w-3.5 h-3.5"></i>
+                            <span>Arsip tersimpan &mdash; Lihat di Google Drive</span>
+                        </a>
+                    `;
+                } else {
+                    archiveLinkWrapper.classList.add('hidden');
+                    archiveLinkWrapper.innerHTML = '';
+                }
+            }
 
             if (btnDownloadPdf) {
                 if (isSertifikat) {
@@ -2375,9 +3335,9 @@
             const activeDocs = [...appState.transaksi].filter(t => t.status === 'Aktif');
 
             const filtered = activeDocs.reverse().filter(item => {
-                return item.nomorLengkap.toLowerCase().includes(keyword) ||
-                    item.perihal.toLowerCase().includes(keyword) ||
-                    item.pemohon.toLowerCase().includes(keyword);
+                return String(item.nomorLengkap || '').toLowerCase().includes(keyword) ||
+                    String(item.perihal || '').toLowerCase().includes(keyword) ||
+                    String(item.pemohon || '').toLowerCase().includes(keyword);
             });
 
             if (filtered.length === 0) {
@@ -2403,16 +3363,36 @@
                             </div>
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="text-xs sm:text-sm font-extrabold text-ink">${item.nomorLengkap}</span>
+                                    <span class="text-xs sm:text-sm font-extrabold text-ink">${escapeHtml(item.nomorLengkap)}</span>
                                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${meta.badgeClass}">
-                                        ${item.jenis}
+                                        ${escapeHtml(item.jenis)}
                                     </span>
                                 </div>
-                                <p class="text-xs text-muted truncate mt-0.5" title="${item.perihal}">${item.perihal}</p>
-                                <p class="text-[11px] text-subtle mt-0.5">Oleh: ${item.pemohon} &bull; ${item.tanggal}${isSertifikat && item.tujuan ? ` &bull; ${item.tujuan}` : ''}</p>
+                                <p class="text-xs text-muted truncate mt-0.5" title="${escapeHtml(item.perihal)}">${escapeHtml(item.perihal)}</p>
+                                <p class="text-[11px] text-subtle mt-0.5">Oleh: ${escapeHtml(item.pemohon)} &bull; ${escapeHtml(item.tanggal)}${isSertifikat && item.tujuan ? ` &bull; ${escapeHtml(item.tujuan)}` : ''}</p>
                             </div>
                         </div>
-                        <div class="self-start sm:self-center flex items-center gap-2 shrink-0">
+                        <div class="self-start sm:self-center flex items-center flex-wrap gap-1.5 shrink-0">
+                            ${item.fileUrl ? `
+                                <a href="${escapeHtml(item.fileUrl)}" target="_blank" rel="noopener"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E6F6F2] hover:bg-[#1D7A63] text-[#1D7A63] hover:text-white text-xs font-semibold transition-colors"
+                                    title="Lihat Arsip (${escapeHtml(item.fileName || 'Drive')})">
+                                    <i data-lucide="paperclip" class="w-3.5 h-3.5"></i>
+                                    <span>Lihat Arsip</span>
+                                </a>
+                                <button onclick="openUploadArchiveModal('${item.id}')"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#F8F9FE] hover:bg-[#EFEBF9] text-muted hover:text-[#6656A6] text-xs font-semibold transition-colors"
+                                    title="Ganti File Arsip">
+                                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                </button>
+                            ` : `
+                                <button onclick="openUploadArchiveModal('${item.id}')"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EFEBF9] hover:bg-[#6656A6] text-[#6656A6] hover:text-white text-xs font-semibold transition-colors"
+                                    title="Upload Dokumen Arsip">
+                                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                    <span>Upload Arsip</span>
+                                </button>
+                            `}
                             ${isSertifikat ? `
                                 <button onclick="downloadCertificatePdf(['${item.id}'], this)"
                                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FDECE7] hover:bg-[#F37A54] text-[#F37A54] hover:text-white text-xs font-semibold transition-colors"
@@ -2450,14 +3430,14 @@
                     <div class="py-3 flex items-center justify-between gap-3 text-xs">
                         <div class="flex items-center gap-3 min-w-0">
                             <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${meta.badgeClass}">
-                                ${item.jenis}
+                                ${escapeHtml(item.jenis)}
                             </span>
                             <div class="min-w-0">
-                                <p class="font-extrabold text-ink truncate">${item.nomorLengkap}</p>
-                                <p class="text-muted truncate text-[11px]">${item.perihal}</p>
+                                <p class="font-extrabold text-ink truncate">${escapeHtml(item.nomorLengkap)}</p>
+                                <p class="text-muted truncate text-[11px]">${escapeHtml(item.perihal)}</p>
                             </div>
                         </div>
-                        <span class="text-subtle text-[11px] shrink-0">${item.pemohon}</span>
+                        <span class="text-subtle text-[11px] shrink-0">${escapeHtml(item.pemohon)}</span>
                     </div>
                 `;
             }).join('');
@@ -2626,6 +3606,7 @@
                 dashboard: 'Dashboard Admin',
                 klasifikasi: 'Kode Klasifikasi Surat',
                 arsip: 'Data Arsip Nomor',
+                operator: 'Daftar Operator',
                 pengaturan: 'Logo & Pengaturan Sistem'
             };
             document.getElementById('adminPageTitle').innerText = titles[tabName] || 'Dashboard Admin';
@@ -2639,11 +3620,11 @@
             }
 
             document.querySelectorAll('.m-nav-btn').forEach((btn) => {
-                btn.className = 'm-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl text-muted font-medium text-[11px]';
+                btn.className = 'm-nav-btn shrink-0 flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-2xl text-muted font-medium text-[10px]';
             });
             const activeMobile = document.getElementById(`mnav-${tabName}`);
             if (activeMobile) {
-                activeMobile.className = 'm-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl text-[#6656A6] font-bold text-[11px]';
+                activeMobile.className = 'm-nav-btn shrink-0 flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-2xl text-[#6656A6] font-bold text-[10px]';
             }
 
             lucide.createIcons();
@@ -3075,6 +4056,7 @@
                     .then((res) => {
                         btn.disabled = false;
                         btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>Simpan Perubahan</span>`;
+                        lucide.createIcons();
                         if (res && res.success) {
                             const idx = appState.transaksi.findIndex(t => String(t.id) === String(payload.id));
                             if (idx !== -1 && res.record) {
@@ -3093,9 +4075,270 @@
                     .catch((err) => {
                         btn.disabled = false;
                         btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>Simpan Perubahan</span>`;
+                        lucide.createIcons();
                         showToast('Error backend: ' + (err.message || err), 'error');
                     });
             }
+        }
+
+        // --- 10B. ADMIN FEATURE: DAFTAR OPERATOR (CRUD + PAGINATION) ---
+        let operatorTableState = {
+            page: 1,
+            pageSize: 10,
+            search: ''
+        };
+
+        function handleOperatorSearchInput() {
+            const input = document.getElementById('searchOperatorTable');
+            operatorTableState.search = input ? input.value : '';
+            operatorTableState.page = 1;
+            renderOperatorTable();
+        }
+
+        function handleOperatorPageSizeChange() {
+            const select = document.getElementById('operatorPageSize');
+            operatorTableState.pageSize = select ? (parseInt(select.value, 10) || 10) : 10;
+            operatorTableState.page = 1;
+            renderOperatorTable();
+        }
+
+        function goToOperatorPage(pageNum) {
+            operatorTableState.page = pageNum;
+            renderOperatorTable();
+        }
+
+        function renderOperatorTable() {
+            const tbody = document.getElementById('operatorTableBody');
+            if (!tbody) return;
+
+            const totalAll = appState.operators.length;
+            const q = String(operatorTableState.search || '').trim().toLowerCase();
+            const filtered = q
+                ? appState.operators.filter((op) =>
+                    String(op.nama || '').toLowerCase().includes(q) ||
+                    String(op.unit || '').toLowerCase().includes(q)
+                )
+                : appState.operators;
+
+            const totalFiltered = filtered.length;
+            const badgeEl = document.getElementById('totalOperatorBadge');
+            if (badgeEl) {
+                badgeEl.innerText = q ? `${totalFiltered} / ${totalAll} Operator` : `${totalAll} Operator`;
+            }
+
+            const rangeEl = document.getElementById('operatorRangeInfo');
+            const controlsEl = document.getElementById('operatorPaginationControls');
+
+            if (totalFiltered === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-xs text-muted">${q ? 'Tidak ada nama operator yang cocok.' : 'Belum ada data operator terdaftar.'}</td></tr>`;
+                if (rangeEl) rangeEl.innerText = 'Menampilkan 0 operator';
+                if (controlsEl) controlsEl.innerHTML = '';
+                return;
+            }
+
+            const pageSize = operatorTableState.pageSize || 10;
+            const totalPages = Math.max(1, Math.ceil(totalFiltered / pageSize));
+            if (operatorTableState.page > totalPages) operatorTableState.page = totalPages;
+            if (operatorTableState.page < 1) operatorTableState.page = 1;
+
+            const currentPage = operatorTableState.page;
+            const startIdx = (currentPage - 1) * pageSize;
+            const endIdx = Math.min(startIdx + pageSize, totalFiltered);
+            const pageItems = filtered.slice(startIdx, endIdx);
+
+            tbody.innerHTML = pageItems.map((op) => `
+                <tr class="hover:bg-[#F8F9FE] transition-colors">
+                    <td class="py-3.5 px-3 text-xs sm:text-sm font-bold text-ink">${escapeHtml(op.nama)}</td>
+                    <td class="py-3.5 px-3 text-xs text-muted">${op.unit ? `<span class="px-2.5 py-1 rounded-full bg-[#E6F6F2] text-[#1D7A63] font-semibold">${escapeHtml(op.unit)}</span>` : '-'}</td>
+                    <td class="py-3.5 px-3 text-right whitespace-nowrap">
+                        <button onclick="openEditOperatorModal('${op.id}')" class="p-2 rounded-xl text-[#1D7A63] hover:bg-[#E6F6F2] transition-colors inline-flex items-center justify-center" title="Edit Operator">
+                            <i data-lucide="edit-3" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="deleteOperator('${op.id}')" class="p-2 rounded-xl text-[#F37A54] hover:bg-[#FDECE7] transition-colors inline-flex items-center justify-center" title="Hapus Operator">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            if (rangeEl) {
+                rangeEl.innerText = `Menampilkan ${startIdx + 1}–${endIdx} dari ${totalFiltered} operator`;
+            }
+
+            if (controlsEl) {
+                if (totalPages <= 1) {
+                    controlsEl.innerHTML = '';
+                } else {
+                    const pages = buildPaginationPages(currentPage, totalPages);
+                    const prevDisabled = currentPage <= 1;
+                    const nextDisabled = currentPage >= totalPages;
+
+                    const prevBtn = `<button type="button" ${prevDisabled ? 'disabled' : `onclick="goToOperatorPage(${currentPage - 1})"`}
+                        class="px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${prevDisabled ? 'bg-[#F8F9FE] text-subtle cursor-not-allowed' : 'bg-[#F8F9FE] text-ink hover:bg-[#E6F6F2] hover:text-[#1D7A63]'}">Prev</button>`;
+                    const pageButtons = pages.map((p) => {
+                        if (p === '...') return `<span class="px-1.5 text-xs text-subtle select-none">...</span>`;
+                        const isActive = p === currentPage;
+                        return `<button type="button" onclick="goToOperatorPage(${p})"
+                            class="min-w-[30px] h-[30px] px-2 rounded-full text-xs font-bold transition-colors ${isActive ? 'bg-[#1D7A63] text-white shadow-sm' : 'bg-[#F8F9FE] text-muted hover:bg-[#E6F6F2] hover:text-[#1D7A63]'}">${p}</button>`;
+                    }).join('');
+                    const nextBtn = `<button type="button" ${nextDisabled ? 'disabled' : `onclick="goToOperatorPage(${currentPage + 1})"`}
+                        class="px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${nextDisabled ? 'bg-[#F8F9FE] text-subtle cursor-not-allowed' : 'bg-[#F8F9FE] text-ink hover:bg-[#E6F6F2] hover:text-[#1D7A63]'}">Next</button>`;
+                    controlsEl.innerHTML = prevBtn + pageButtons + nextBtn;
+                }
+            }
+            lucide.createIcons();
+        }
+
+        function handleAddOperator(e) {
+            e.preventDefault();
+            const nama = document.getElementById('inputOpNama').value.trim();
+            const unit = document.getElementById('inputOpUnit').value.trim();
+            if (!nama) return;
+
+            const exists = appState.operators.some((op) => op.nama.toLowerCase() === nama.toLowerCase());
+            if (exists) {
+                showToast(`Operator "${nama}" sudah terdaftar!`, 'error');
+                return;
+            }
+
+            const newOp = { id: 'OP-' + Date.now(), nama, unit, status: 'Aktif' };
+
+            if (IS_PREVIEW) {
+                appState.operators.push(newOp);
+                persistPreviewState();
+                renderOperatorTable();
+                document.getElementById('formAddOperator').reset();
+                showToast(`Operator "${nama}" berhasil ditambahkan!`, 'success');
+            } else {
+                const btn = document.getElementById('btnSaveOperator');
+                btn.disabled = true;
+                callBackend('saveOperator', newOp)
+                    .then((res) => {
+                        btn.disabled = false;
+                        if (res && res.success) {
+                            appState.operators = res.operators || [];
+                            renderOperatorTable();
+                            document.getElementById('formAddOperator').reset();
+                            showToast('Nama operator tersimpan ke Google Sheets!', 'success');
+                        } else {
+                            showToast(res ? res.message : 'Gagal menyimpan operator.', 'error');
+                        }
+                    })
+                    .catch((err) => {
+                        btn.disabled = false;
+                        showToast('Error backend: ' + (err.message || err), 'error');
+                    });
+            }
+        }
+
+        function openEditOperatorModal(id) {
+            const op = appState.operators.find((o) => String(o.id) === String(id));
+            if (!op) {
+                showToast('Data operator tidak ditemukan.', 'error');
+                return;
+            }
+            document.getElementById('editOpId').value = op.id;
+            document.getElementById('editInputOpNama').value = op.nama;
+            document.getElementById('editInputOpUnit').value = op.unit || '';
+            document.getElementById('editOperatorModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeEditOperatorModal() {
+            document.getElementById('editOperatorModal').classList.add('hidden');
+        }
+
+        function handleUpdateOperator(e) {
+            e.preventDefault();
+            const id = document.getElementById('editOpId').value;
+            const nama = document.getElementById('editInputOpNama').value.trim();
+            const unit = document.getElementById('editInputOpUnit').value.trim();
+            if (!nama) return;
+
+            const duplicate = appState.operators.some(
+                (o) => String(o.id) !== String(id) && o.nama.toLowerCase() === nama.toLowerCase()
+            );
+            if (duplicate) {
+                showToast(`Nama "${nama}" sudah digunakan oleh operator lain!`, 'error');
+                return;
+            }
+
+            const updated = { id, nama, unit };
+            if (IS_PREVIEW) {
+                const idx = appState.operators.findIndex((o) => String(o.id) === String(id));
+                if (idx !== -1) {
+                    appState.operators[idx] = { ...appState.operators[idx], ...updated };
+                }
+                persistPreviewState();
+                renderOperatorTable();
+                closeEditOperatorModal();
+                showToast('Data operator berhasil diperbarui!', 'success');
+            } else {
+                const btn = document.getElementById('btnUpdateOperator');
+                btn.disabled = true;
+                callBackend('updateOperator', updated)
+                    .then((res) => {
+                        btn.disabled = false;
+                        if (res && res.success) {
+                            appState.operators = res.operators || [];
+                            renderOperatorTable();
+                            closeEditOperatorModal();
+                            showToast('Data operator diperbarui di Google Sheets!', 'success');
+                        } else {
+                            showToast(res ? res.message : 'Gagal memperbarui operator.', 'error');
+                        }
+                    })
+                    .catch((err) => {
+                        btn.disabled = false;
+                        showToast('Error backend: ' + (err.message || err), 'error');
+                    });
+            }
+        }
+
+        function deleteOperator(id) {
+            if (IS_PREVIEW) {
+                appState.operators = appState.operators.filter((o) => String(o.id) !== String(id));
+                persistPreviewState();
+                renderOperatorTable();
+                showToast('Operator dihapus.', 'info');
+            } else {
+                callBackend('deleteOperatorById', { id })
+                    .then((res) => {
+                        if (res && res.success) {
+                            appState.operators = res.operators || [];
+                            renderOperatorTable();
+                            showToast('Operator dihapus dari Google Sheets.', 'info');
+                        } else {
+                            showToast(res ? res.message : 'Gagal menghapus operator.', 'error');
+                        }
+                    })
+                    .catch((err) => {
+                        showToast('Error backend: ' + (err.message || err), 'error');
+                    });
+            }
+        }
+
+        // --- 10C. PAGINATION TABEL ARSIP ADMIN ---
+        let archiveTableState = {
+            page: 1,
+            pageSize: 15
+        };
+
+        function handleArchiveFilterChange() {
+            archiveTableState.page = 1;
+            renderAdminArchiveTable();
+        }
+
+        function handleArchivePageSizeChange() {
+            const select = document.getElementById('arsipPageSize');
+            archiveTableState.pageSize = select ? (parseInt(select.value, 10) || 15) : 15;
+            archiveTableState.page = 1;
+            renderAdminArchiveTable();
+        }
+
+        function goToArchivePage(pageNum) {
+            archiveTableState.page = pageNum;
+            renderAdminArchiveTable();
         }
 
         function renderAdminArchiveTable() {
@@ -3108,38 +4351,73 @@
             const filtered = [...appState.transaksi].reverse().filter((item) => {
                 const matchJenis = filterJenis === 'ALL' || item.jenis === filterJenis;
                 const matchKey =
-                    item.nomorLengkap.toLowerCase().includes(keyword) ||
-                    item.perihal.toLowerCase().includes(keyword) ||
-                    item.pemohon.toLowerCase().includes(keyword);
+                    String(item.nomorLengkap || '').toLowerCase().includes(keyword) ||
+                    String(item.perihal || '').toLowerCase().includes(keyword) ||
+                    String(item.pemohon || '').toLowerCase().includes(keyword);
                 return matchJenis && matchKey;
             });
 
+            const rangeEl = document.getElementById('arsipRangeInfo');
+            const controlsEl = document.getElementById('arsipPaginationControls');
+
             if (filtered.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-xs text-muted">Tidak ada data arsip ditemukan.</td></tr>`;
+                if (rangeEl) rangeEl.innerText = 'Menampilkan 0 arsip';
+                if (controlsEl) controlsEl.innerHTML = '';
                 return;
             }
 
-            tbody.innerHTML = filtered.map((item) => {
+            const totalFiltered = filtered.length;
+            const pageSize = archiveTableState.pageSize || 15;
+            const totalPages = Math.max(1, Math.ceil(totalFiltered / pageSize));
+            if (archiveTableState.page > totalPages) archiveTableState.page = totalPages;
+            if (archiveTableState.page < 1) archiveTableState.page = 1;
+
+            const currentPage = archiveTableState.page;
+            const startIdx = (currentPage - 1) * pageSize;
+            const endIdx = Math.min(startIdx + pageSize, totalFiltered);
+            const pageItems = filtered.slice(startIdx, endIdx);
+
+            tbody.innerHTML = pageItems.map((item) => {
                 const isSertifikat = item.jenis === 'SERTIFIKAT';
                 const meta = getDocTypeMeta(item.jenis);
                 const isAktif = item.status === 'Aktif';
                 return `
                     <tr class="hover:bg-[#F8F9FE] transition-colors ${!isAktif ? 'opacity-50' : ''}">
-                        <td class="py-3.5 px-3 font-extrabold text-xs text-ink whitespace-nowrap">${item.nomorLengkap}</td>
+                        <td class="py-3.5 px-3 font-extrabold text-xs text-ink whitespace-nowrap">${escapeHtml(item.nomorLengkap)}</td>
                         <td class="py-3.5 px-3">
                             <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${meta.badgeClass}">
-                                ${item.jenis}
+                                ${escapeHtml(item.jenis)}
                             </span>
                         </td>
-                        <td class="py-3.5 px-3 text-xs text-ink max-w-xs truncate" title="${item.perihal}">${item.perihal}</td>
-                        <td class="py-3.5 px-3 text-xs text-muted whitespace-nowrap">${item.pemohon}</td>
-                        <td class="py-3.5 px-3 text-xs text-muted whitespace-nowrap">${item.tanggal}</td>
+                        <td class="py-3.5 px-3 text-xs text-ink max-w-xs">
+                            <p class="truncate" title="${escapeHtml(item.perihal)}">${escapeHtml(item.perihal)}</p>
+                            ${item.fileUrl ? `
+                                <a href="${escapeHtml(item.fileUrl)}" target="_blank" rel="noopener"
+                                    class="inline-flex items-center gap-1 text-[10px] font-bold text-[#1D7A63] hover:underline mt-0.5">
+                                    <i data-lucide="paperclip" class="w-3 h-3"></i>
+                                    <span class="truncate max-w-[180px]">${escapeHtml(item.fileName || 'Lihat Arsip')}</span>
+                                </a>
+                            ` : ''}
+                        </td>
+                        <td class="py-3.5 px-3 text-xs text-muted whitespace-nowrap">${escapeHtml(item.pemohon)}</td>
+                        <td class="py-3.5 px-3 text-xs text-muted whitespace-nowrap">${escapeHtml(item.tanggal)}</td>
                         <td class="py-3.5 px-3">
                             <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${isAktif ? 'bg-[#E6F6F2] text-[#1D7A63]' : 'bg-[#FDECE7] text-[#F37A54]'}">
-                                ${item.status}
+                                ${escapeHtml(item.status)}
                             </span>
                         </td>
                         <td class="py-3.5 px-3 text-right whitespace-nowrap">
+                            ${item.fileUrl ? `
+                                <a href="${escapeHtml(item.fileUrl)}" target="_blank" rel="noopener" class="p-2 rounded-xl text-[#1D7A63] hover:bg-[#E6F6F2] transition-colors inline-flex items-center justify-center" title="Lihat File Arsip">
+                                    <i data-lucide="paperclip" class="w-4 h-4"></i>
+                                </a>
+                            ` : ''}
+                            ${isAktif ? `
+                                <button onclick="openUploadArchiveModal('${item.id}')" class="p-2 rounded-xl text-[#6656A6] hover:bg-[#EFEBF9] transition-colors inline-flex items-center justify-center" title="${item.fileUrl ? 'Ganti File Arsip' : 'Upload Dokumen Arsip'}">
+                                    <i data-lucide="upload" class="w-4 h-4"></i>
+                                </button>
+                            ` : ''}
                             ${isSertifikat && isAktif ? `
                                 <button onclick="downloadCertificatePdf(['${item.id}'], this)" class="p-2 rounded-xl text-[#F37A54] hover:bg-[#FDECE7] transition-colors inline-flex items-center justify-center" title="Download Sertifikat PDF">
                                     <i data-lucide="file-down" class="w-4 h-4"></i>
@@ -3160,6 +4438,32 @@
                     </tr>
                 `;
             }).join('');
+
+            if (rangeEl) {
+                rangeEl.innerText = `Menampilkan ${startIdx + 1}–${endIdx} dari ${totalFiltered} arsip`;
+            }
+
+            if (controlsEl) {
+                if (totalPages <= 1) {
+                    controlsEl.innerHTML = '';
+                } else {
+                    const pages = buildPaginationPages(currentPage, totalPages);
+                    const prevDisabled = currentPage <= 1;
+                    const nextDisabled = currentPage >= totalPages;
+
+                    const prevBtn = `<button type="button" ${prevDisabled ? 'disabled' : `onclick="goToArchivePage(${currentPage - 1})"`}
+                        class="px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${prevDisabled ? 'bg-[#F8F9FE] text-subtle cursor-not-allowed' : 'bg-[#F8F9FE] text-ink hover:bg-[#EFEBF9] hover:text-[#6656A6]'}">Prev</button>`;
+                    const pageButtons = pages.map((p) => {
+                        if (p === '...') return `<span class="px-1.5 text-xs text-subtle select-none">...</span>`;
+                        const isActive = p === currentPage;
+                        return `<button type="button" onclick="goToArchivePage(${p})"
+                            class="min-w-[30px] h-[30px] px-2 rounded-full text-xs font-bold transition-colors ${isActive ? 'bg-[#6656A6] text-white shadow-sm' : 'bg-[#F8F9FE] text-muted hover:bg-[#EFEBF9] hover:text-[#6656A6]'}">${p}</button>`;
+                    }).join('');
+                    const nextBtn = `<button type="button" ${nextDisabled ? 'disabled' : `onclick="goToArchivePage(${currentPage + 1})"`}
+                        class="px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${nextDisabled ? 'bg-[#F8F9FE] text-subtle cursor-not-allowed' : 'bg-[#F8F9FE] text-ink hover:bg-[#EFEBF9] hover:text-[#6656A6]'}">Next</button>`;
+                    controlsEl.innerHTML = prevBtn + pageButtons + nextBtn;
+                }
+            }
             lucide.createIcons();
         }
 
@@ -3275,7 +4579,8 @@
                 appSubtitle: newSubtitle || 'Sistem Penomoran Administrasi',
                 logoDataUrl: finalLogo,
                 certTemplateSlideId: appState.settings.certTemplateSlideId || '',
-                certOutputFolderId: appState.settings.certOutputFolderId || ''
+                certOutputFolderId: appState.settings.certOutputFolderId || '',
+                docArchiveFolderId: appState.settings.docArchiveFolderId || ''
             };
 
             if (IS_PREVIEW) {
@@ -3293,6 +4598,7 @@
                     .then((res) => {
                         btn.disabled = false;
                         btn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>Simpan Perubahan Identitas & Logo</span>`;
+                        lucide.createIcons();
                         if (res && res.success) {
                             appState.settings = res.settings ? { ...appState.settings, ...res.settings } : updatedSettings;
                             appState.tempUploadedLogo = '';
@@ -3305,6 +4611,7 @@
                     .catch((err) => {
                         btn.disabled = false;
                         btn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>Simpan Perubahan Identitas & Logo</span>`;
+                        lucide.createIcons();
                         showToast('Error: ' + (err.message || err), 'error');
                     });
             }
@@ -3538,6 +4845,14 @@
                 minChars: 2,
                 maxResults: 25,
                 onChange: () => updateEditDocNomorPreview()
+            });
+            pemohonOperatorAC = createOperatorAutocomplete({
+                wrapperId: 'pemohonFieldWrapper',
+                searchInputId: 'inputPemohon',
+                listId: 'suggestPemohon',
+                clearBtnId: 'btnClearPemohon',
+                minChars: 2,
+                maxResults: 20
             });
             initPWA();
             loadInitialData();

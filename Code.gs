@@ -84,6 +84,18 @@ function doPost(e) {
       case 'generateCertificatePdf':
         result = generateCertificatePdf(payload);
         break;
+      case 'uploadDocumentArchive':
+        result = uploadDocumentArchive(payload);
+        break;
+      case 'saveOperator':
+        result = saveOperator(payload);
+        break;
+      case 'updateOperator':
+        result = updateOperator(payload);
+        break;
+      case 'deleteOperatorById':
+        result = deleteOperatorById(payload.id);
+        break;
       default:
         result = { success: false, message: 'Aksi API tidak dikenali: ' + action };
     }
@@ -105,9 +117,18 @@ function ensureDatabaseReady() {
     !ss.getSheetByName('Users') ||
     !ss.getSheetByName('Klasifikasi_Surat') ||
     !ss.getSheetByName('Transaksi_Nomor') ||
-    !ss.getSheetByName('Log_SK')
+    !ss.getSheetByName('Log_SK') ||
+    !ss.getSheetByName('Daftar_Operator')
   ) {
     setupDatabase();
+  }
+}
+
+function ensureSheetMinColumns(sheet, minCols) {
+  if (!sheet) return;
+  const currentCols = sheet.getMaxColumns();
+  if (currentCols < minCols) {
+    sheet.insertColumnsAfter(currentCols, minCols - currentCols);
   }
 }
 
@@ -161,15 +182,26 @@ function setupDatabase() {
       'Pemohon',
       'Status',
       'Timestamp',
-      'Peran'
+      'Peran',
+      'File_Arsip_Url',
+      'File_Arsip_Name'
     ]);
-    sheetTransaksi.getRange('A1:L1').setFontWeight('bold').setBackground('#EFEDF8');
-    sheetTransaksi.getRange('A:L').setNumberFormat('@');
+    sheetTransaksi.getRange('A1:N1').setFontWeight('bold').setBackground('#EFEDF8');
+    sheetTransaksi.getRange('A:N').setNumberFormat('@');
   } else {
-    if (sheetTransaksi.getLastRow() >= 1 && !String(sheetTransaksi.getRange('L1').getValue()).trim()) {
-      sheetTransaksi.getRange('L1').setValue('Peran').setFontWeight('bold').setBackground('#EFEDF8');
+    ensureSheetMinColumns(sheetTransaksi, 14);
+    if (sheetTransaksi.getLastRow() >= 1) {
+      if (!String(sheetTransaksi.getRange('L1').getValue()).trim()) {
+        sheetTransaksi.getRange('L1').setValue('Peran').setFontWeight('bold').setBackground('#EFEDF8');
+      }
+      if (!String(sheetTransaksi.getRange('M1').getValue()).trim()) {
+        sheetTransaksi.getRange('M1').setValue('File_Arsip_Url').setFontWeight('bold').setBackground('#EFEDF8');
+      }
+      if (!String(sheetTransaksi.getRange('N1').getValue()).trim()) {
+        sheetTransaksi.getRange('N1').setValue('File_Arsip_Name').setFontWeight('bold').setBackground('#EFEDF8');
+      }
     }
-    sheetTransaksi.getRange('A:L').setNumberFormat('@');
+    sheetTransaksi.getRange('A:N').setNumberFormat('@');
   }
 
   // 3B. Sheet Log_Surat, Log_SK & Log_Sertifikat (Tab terpisah otomatis per jenis)
@@ -197,7 +229,7 @@ function setupDatabase() {
     sheetLogSertifikat.getRange('A:H').setNumberFormat('@');
   }
 
-  // 4. Sheet Pengaturan_Sistem (Nama Aplikasi, Subjudul, Logo Base64, Template Sertifikat)
+  // 4. Sheet Pengaturan_Sistem (Nama Aplikasi, Subjudul, Logo Base64, Template Sertifikat, Folder Arsip)
   let sheetSettings = ss.getSheetByName('Pengaturan_Sistem');
   if (!sheetSettings) {
     sheetSettings = ss.insertSheet('Pengaturan_Sistem');
@@ -208,12 +240,37 @@ function setupDatabase() {
     sheetSettings.appendRow(['logoDataUrl', '']);
     sheetSettings.appendRow(['certTemplateSlideId', '']);
     sheetSettings.appendRow(['certOutputFolderId', '']);
+    sheetSettings.appendRow(['docArchiveFolderId', '']);
+  } else {
+    const sData = sheetSettings.getDataRange().getValues();
+    const hasDocArchiveKey = sData.some((r, idx) => idx >= 1 && String(r[0]) === 'docArchiveFolderId');
+    if (!hasDocArchiveKey) {
+      sheetSettings.appendRow(['docArchiveFolderId', '']);
+    }
+  }
+
+  // 5. Sheet Daftar_Operator (Daftar nama staff/operator pengambil nomor)
+  let sheetOperators = ss.getSheetByName('Daftar_Operator');
+  if (!sheetOperators) {
+    sheetOperators = ss.insertSheet('Daftar_Operator');
+    sheetOperators.appendRow(['ID_Operator', 'Nama_Operator', 'Unit_Jabatan', 'Status']);
+    sheetOperators.getRange('A1:D1').setFontWeight('bold').setBackground('#EFEDF8');
+    sheetOperators.getRange('A:D').setNumberFormat('@');
+  } else {
+    sheetOperators.getRange('A:D').setNumberFormat('@');
   }
 
   // Hapus Sheet1 default jika masih kosong dan ada sheet lain
   const defaultSheet = ss.getSheetByName('Sheet1');
   if (defaultSheet && ss.getSheets().length > 1 && defaultSheet.getLastRow() === 0) {
     ss.deleteSheet(defaultSheet);
+  }
+
+  // Siapkan folder arsip Google Drive otomatis (beserta subfolder tahun berjalan)
+  try {
+    getOrCreateArchiveFolder(ss, new Date().getFullYear());
+  } catch (driveErr) {
+    // Folder akan dibuat otomatis saat upload arsip pertama jika Drive belum diotorisasi
   }
 
   return 'Setup Database Berhasil!';
@@ -229,12 +286,14 @@ function getInitialAppData() {
     const settings = readSystemSettings(ss);
     const klasifikasi = readKlasifikasiList(ss);
     const transaksi = readTransaksiList(ss);
+    const operators = readOperatorList(ss);
 
     return {
       success: true,
       settings: settings,
       klasifikasi: klasifikasi,
-      transaksi: transaksi
+      transaksi: transaksi,
+      operators: operators
     };
   } catch (e) {
     return { success: false, message: e.toString() };
@@ -320,6 +379,17 @@ function generateNomorDokumen(payload) {
     const peran = String(payload.peran || '').trim();
     const penerimaList = Array.isArray(payload.penerimaList) ? payload.penerimaList : [];
 
+    let uploadedArchive = null;
+    if (jumlah === 1 && payload.archiveFile && payload.archiveFile.base64) {
+      uploadedArchive = saveArchiveFileToDrive(ss, payload.archiveFile, {
+        nomorUrut: startUrut,
+        jenis: jenis,
+        kodeKlasifikasi: kodeKlas,
+        perihal: payload.perihal,
+        year: currentYear
+      });
+    }
+
     const masterRows = [];
     const logRows = [];
     const createdRecords = [];
@@ -329,6 +399,8 @@ function generateNomorDokumen(payload) {
       const paddedNo = String(currentUrut).padStart(3, '0');
       const nomorLengkap = `${paddedNo}/DST/UN21.6/${kodeKlas}/${currentYear}`;
       const idTransaksi = `TRX-${baseTime}-${k}`;
+      const fileUrlItem = (k === 0 && uploadedArchive) ? uploadedArchive.url : '';
+      const fileNameItem = (k === 0 && uploadedArchive) ? uploadedArchive.name : '';
 
       let tujuanItem = String(payload.tujuan || '').trim();
       if (jenis === 'SERTIFIKAT' && penerimaList.length > 0) {
@@ -349,7 +421,9 @@ function generateNomorDokumen(payload) {
         payload.pemohon,
         'Aktif',
         timestamp,
-        peran
+        peran,
+        fileUrlItem,
+        fileNameItem
       ]);
 
       logRows.push([
@@ -374,12 +448,25 @@ function generateNomorDokumen(payload) {
         tanggal: payload.tanggal,
         pemohon: payload.pemohon,
         status: 'Aktif',
-        peran: peran
+        peran: peran,
+        fileUrl: fileUrlItem,
+        fileName: fileNameItem
       });
     }
 
+    // Pastikan sheet Transaksi_Nomor memiliki minimal 14 kolom & header M/N tersedia
+    ensureSheetMinColumns(sheet, 14);
+    if (sheet.getLastRow() >= 1) {
+      if (!String(sheet.getRange('M1').getValue()).trim()) {
+        sheet.getRange('M1').setValue('File_Arsip_Url').setFontWeight('bold').setBackground('#EFEDF8');
+      }
+      if (!String(sheet.getRange('N1').getValue()).trim()) {
+        sheet.getRange('N1').setValue('File_Arsip_Name').setFontWeight('bold').setBackground('#EFEDF8');
+      }
+    }
+
     // Batch Write ke Master Transaksi
-    sheet.getRange(sheet.getLastRow() + 1, 1, masterRows.length, 12).setValues(masterRows);
+    sheet.getRange(sheet.getLastRow() + 1, 1, masterRows.length, 14).setValues(masterRows);
 
     // Batch Write ke Tab Terpisah (Log_Surat, Log_SK, atau Log_Sertifikat)
     const logSheetName = getLogSheetName(jenis);
@@ -536,7 +623,8 @@ function updateTransaksiNomor(payload) {
     ensureDatabaseReady();
     const ss = getDbSpreadsheet();
     const sheet = ss.getSheetByName('Transaksi_Nomor');
-    sheet.getRange('A:L').setNumberFormat('@');
+    ensureSheetMinColumns(sheet, 14);
+    sheet.getRange('A:N').setNumberFormat('@');
     const data = sheet.getDataRange().getValues();
 
     let targetRow = -1;
@@ -545,6 +633,8 @@ function updateTransaksiNomor(payload) {
     let oldJenis = '';
     let oldStatus = 'Aktif';
     let oldPeran = '';
+    let oldFileUrl = '';
+    let oldFileName = '';
 
     for (let i = 1; i < data.length; i++) {
       if (String(data[i][0]) === String(payload.id)) {
@@ -554,6 +644,8 @@ function updateTransaksiNomor(payload) {
         oldJenis = String(data[i][3]);
         oldStatus = String(data[i][9]);
         oldPeran = String(data[i][11] != null ? data[i][11] : '').trim();
+        oldFileUrl = String(data[i][12] != null ? data[i][12] : '').trim();
+        oldFileName = String(data[i][13] != null ? data[i][13] : '').trim();
         break;
       }
     }
@@ -612,7 +704,9 @@ function updateTransaksiNomor(payload) {
         tanggal: payload.tanggal,
         pemohon: payload.pemohon,
         status: oldStatus,
-        peran: updatedPeran
+        peran: updatedPeran,
+        fileUrl: oldFileUrl,
+        fileName: oldFileName
       },
       transaksi: readTransaksiList(ss)
     };
@@ -646,6 +740,9 @@ function saveSystemSettings(settingsObj) {
     }
     if (settingsObj.certOutputFolderId !== undefined) {
       dataToSave.certOutputFolderId = extractGoogleDriveId(settingsObj.certOutputFolderId);
+    }
+    if (settingsObj.docArchiveFolderId !== undefined) {
+      dataToSave.docArchiveFolderId = extractGoogleDriveId(settingsObj.docArchiveFolderId);
     }
 
     if (settingsObj.logoDataUrl !== undefined) {
@@ -705,7 +802,8 @@ function readSystemSettings(ss) {
     appSubtitle: 'Sistem Penomoran Administrasi',
     logoDataUrl: '',
     certTemplateSlideId: '',
-    certOutputFolderId: ''
+    certOutputFolderId: '',
+    docArchiveFolderId: ''
   };
   if (!sheet) return result;
   const data = sheet.getDataRange().getValues();
@@ -724,6 +822,7 @@ function readSystemSettings(ss) {
   }
   if ('certTemplateSlideId' in map) result.certTemplateSlideId = map['certTemplateSlideId'];
   if ('certOutputFolderId' in map) result.certOutputFolderId = map['certOutputFolderId'];
+  if ('docArchiveFolderId' in map) result.docArchiveFolderId = map['docArchiveFolderId'];
 
   if (map['logoDataUrl']) {
     if (map['logoDataUrl'].startsWith('CHUNKED:')) {
@@ -792,10 +891,263 @@ function readTransaksiList(ss) {
       tanggal: String(tgl),
       pemohon: String(data[i][8]),
       status: String(data[i][9]),
-      peran: String(data[i][11] != null ? data[i][11] : '').trim()
+      peran: String(data[i][11] != null ? data[i][11] : '').trim(),
+      fileUrl: String(data[i][12] != null ? data[i][12] : '').trim(),
+      fileName: String(data[i][13] != null ? data[i][13] : '').trim()
     });
   }
   return list;
+}
+
+// --- HELPER DAFTAR OPERATOR ---
+
+function readOperatorList(ss) {
+  const sheet = ss.getSheetByName('Daftar_Operator');
+  if (!sheet) return [];
+  const data = sheet.getDataRange().getValues();
+  const list = [];
+  for (let i = 1; i < data.length; i++) {
+    const nama = String(data[i][1] != null ? data[i][1] : '').trim();
+    if (!nama) continue;
+    list.push({
+      id: String(data[i][0]),
+      nama: nama,
+      unit: String(data[i][2] != null ? data[i][2] : '').trim(),
+      status: String(data[i][3] != null ? data[i][3] : 'Aktif').trim()
+    });
+  }
+  return list;
+}
+
+function saveOperator(item) {
+  try {
+    ensureDatabaseReady();
+    const ss = getDbSpreadsheet();
+    const sheet = ss.getSheetByName('Daftar_Operator');
+    sheet.getRange('A:D').setNumberFormat('@');
+
+    const cleanNama = String(item.nama || '').trim();
+    const cleanUnit = String(item.unit || '').trim();
+    if (!cleanNama) {
+      return { success: false, message: 'Nama operator tidak boleh kosong.' };
+    }
+
+    const opId = item.id || ('OP-' + new Date().getTime());
+    sheet.appendRow([opId, cleanNama, cleanUnit, 'Aktif']);
+    return { success: true, operators: readOperatorList(ss) };
+  } catch (e) {
+    return { success: false, message: e.toString() };
+  }
+}
+
+function updateOperator(item) {
+  try {
+    ensureDatabaseReady();
+    const ss = getDbSpreadsheet();
+    const sheet = ss.getSheetByName('Daftar_Operator');
+    sheet.getRange('A:D').setNumberFormat('@');
+    const data = sheet.getDataRange().getValues();
+
+    const cleanNama = String(item.nama || '').trim();
+    const cleanUnit = String(item.unit || '').trim();
+    if (!cleanNama) {
+      return { success: false, message: 'Nama operator tidak boleh kosong.' };
+    }
+
+    let found = false;
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]) === String(item.id)) {
+        sheet.getRange(i + 1, 2).setValue(cleanNama);
+        sheet.getRange(i + 1, 3).setValue(cleanUnit);
+        found = true;
+        break;
+      }
+    }
+
+    if (!found) {
+      return { success: false, message: 'Data operator tidak ditemukan.' };
+    }
+
+    return { success: true, operators: readOperatorList(ss) };
+  } catch (e) {
+    return { success: false, message: e.toString() };
+  }
+}
+
+function deleteOperatorById(id) {
+  try {
+    ensureDatabaseReady();
+    const ss = getDbSpreadsheet();
+    const sheet = ss.getSheetByName('Daftar_Operator');
+    const data = sheet.getDataRange().getValues();
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]) === String(id)) {
+        sheet.deleteRow(i + 1);
+        break;
+      }
+    }
+    return { success: true, operators: readOperatorList(ss) };
+  } catch (e) {
+    return { success: false, message: e.toString() };
+  }
+}
+
+// --- HELPER ARSIP DOKUMEN GOOGLE DRIVE ---
+
+function getOrCreateArchiveFolder(ss, yearStr) {
+  const settings = readSystemSettings(ss);
+  let rootFolder = null;
+  const configuredId = extractGoogleDriveId(settings.docArchiveFolderId);
+
+  if (configuredId) {
+    try {
+      const candidate = DriveApp.getFolderById(configuredId);
+      if (candidate && !candidate.isTrashed()) {
+        rootFolder = candidate;
+      }
+    } catch (err) {
+      rootFolder = null;
+    }
+  }
+
+  if (!rootFolder) {
+    const matches = DriveApp.getFoldersByName('SIPENA_Arsip_Dokumen');
+    while (matches.hasNext()) {
+      const f = matches.next();
+      if (!f.isTrashed()) {
+        rootFolder = f;
+        break;
+      }
+    }
+    if (!rootFolder) {
+      rootFolder = DriveApp.createFolder('SIPENA_Arsip_Dokumen');
+    }
+
+    // Simpan ID folder agar dipakai langsung pada upload berikutnya
+    const settingsSheet = ss.getSheetByName('Pengaturan_Sistem');
+    if (settingsSheet) {
+      const sData = settingsSheet.getDataRange().getValues();
+      let foundRow = false;
+      for (let i = 1; i < sData.length; i++) {
+        if (String(sData[i][0]) === 'docArchiveFolderId') {
+          settingsSheet.getRange(i + 1, 2).setValue(rootFolder.getId());
+          foundRow = true;
+          break;
+        }
+      }
+      if (!foundRow) {
+        settingsSheet.appendRow(['docArchiveFolderId', rootFolder.getId()]);
+      }
+    }
+  }
+
+  const targetYear = String(yearStr || new Date().getFullYear());
+  const subMatches = rootFolder.getFoldersByName(targetYear);
+  while (subMatches.hasNext()) {
+    const sf = subMatches.next();
+    if (!sf.isTrashed()) return sf;
+  }
+  return rootFolder.createFolder(targetYear);
+}
+
+function saveArchiveFileToDrive(ss, archiveFile, meta) {
+  if (!archiveFile || !archiveFile.base64) {
+    throw new Error('Data file arsip tidak valid.');
+  }
+
+  const rawBytes = Utilities.base64Decode(archiveFile.base64);
+  if (rawBytes.length > 6 * 1024 * 1024) {
+    throw new Error('Ukuran file arsip melebihi batas maksimal 6 MB.');
+  }
+
+  const mime = String(archiveFile.mimeType || 'application/pdf').toLowerCase();
+  let ext = 'pdf';
+  if (mime.indexOf('jpeg') !== -1 || mime.indexOf('jpg') !== -1) {
+    ext = 'jpg';
+  } else if (mime.indexOf('png') !== -1) {
+    ext = 'png';
+  }
+
+  const paddedNo = String(meta.nomorUrut || 0).padStart(3, '0');
+  const jenis = String(meta.jenis || 'DOKUMEN').toUpperCase();
+  const safeKode = String(meta.kodeKlasifikasi || 'UM').replace(/[^a-zA-Z0-9._-]/g, '');
+  const slugPerihal = String(meta.perihal || 'Dokumen')
+    .replace(/[^a-zA-Z0-9\s_-]/g, '')
+    .trim()
+    .replace(/\s+/g, '_')
+    .substring(0, 35) || 'Dokumen';
+
+  const fileName = `${paddedNo}_${jenis}_${safeKode}_${slugPerihal}.${ext}`;
+  const blob = Utilities.newBlob(rawBytes, archiveFile.mimeType || 'application/pdf', fileName);
+  const yearFolder = getOrCreateArchiveFolder(ss, meta.year);
+  const savedFile = yearFolder.createFile(blob);
+  savedFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+
+  return {
+    id: savedFile.getId(),
+    url: savedFile.getUrl(),
+    name: savedFile.getName()
+  };
+}
+
+function uploadDocumentArchive(payload) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
+    ensureDatabaseReady();
+    const ss = getDbSpreadsheet();
+    const sheet = ss.getSheetByName('Transaksi_Nomor');
+    ensureSheetMinColumns(sheet, 14);
+    const data = sheet.getDataRange().getValues();
+
+    let targetRow = -1;
+    let rec = null;
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]) === String(payload.id)) {
+        targetRow = i + 1;
+        const nomorStr = String(data[i][1] || '');
+        const parts = nomorStr.split('/');
+        const yearStr = parts.length >= 5 ? parts[parts.length - 1] : String(new Date().getFullYear());
+        rec = {
+          nomorUrut: Number(data[i][2]) || 0,
+          jenis: String(data[i][3] || ''),
+          kodeKlasifikasi: String(data[i][4] != null ? data[i][4] : '').replace(/^'+/, '').trim(),
+          perihal: String(data[i][5] || ''),
+          year: yearStr
+        };
+        break;
+      }
+    }
+
+    if (targetRow === -1 || !rec) {
+      return { success: false, message: 'Data dokumen tidak ditemukan.' };
+    }
+
+    const saved = saveArchiveFileToDrive(ss, payload.archiveFile, rec);
+
+    if (sheet.getLastRow() >= 1) {
+      if (!String(sheet.getRange('M1').getValue()).trim()) {
+        sheet.getRange('M1').setValue('File_Arsip_Url').setFontWeight('bold').setBackground('#EFEDF8');
+      }
+      if (!String(sheet.getRange('N1').getValue()).trim()) {
+        sheet.getRange('N1').setValue('File_Arsip_Name').setFontWeight('bold').setBackground('#EFEDF8');
+      }
+    }
+
+    sheet.getRange(targetRow, 13).setValue(saved.url);
+    sheet.getRange(targetRow, 14).setValue(saved.name);
+
+    return {
+      success: true,
+      id: payload.id,
+      fileUrl: saved.url,
+      fileName: saved.name
+    };
+  } catch (e) {
+    return { success: false, message: 'Gagal mengunggah arsip: ' + e.toString() };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /**
