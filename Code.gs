@@ -110,9 +110,14 @@ function doPost(e) {
 
 /**
  * Memastikan semua sheet database sudah dibuat (Auto Self-Healing)
+ * Di-cache selama 6 jam via CacheService agar request CRUD & generate nomor tidak lambat.
  */
-function ensureDatabaseReady() {
-  const ss = getDbSpreadsheet();
+function ensureDatabaseReady(ssOpt) {
+  const ss = ssOpt || getDbSpreadsheet();
+  const cache = CacheService.getScriptCache();
+  if (cache && cache.get('SIPENA_DB_READY_V3') === '1') {
+    return ss;
+  }
   if (
     !ss.getSheetByName('Users') ||
     !ss.getSheetByName('Klasifikasi_Surat') ||
@@ -122,6 +127,26 @@ function ensureDatabaseReady() {
   ) {
     setupDatabase();
   }
+  if (cache) {
+    try { cache.put('SIPENA_DB_READY_V3', '1', 21600); } catch (e) {}
+  }
+  return ss;
+}
+
+/**
+ * Mencari nomor baris (1-based) berdasarkan ID di kolom A saja (jauh lebih cepat dari getDataRange)
+ */
+function findRowIndexById(sheet, targetId) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return -1;
+  const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+  const needle = String(targetId);
+  for (let i = 0; i < ids.length; i++) {
+    if (String(ids[i][0]) === needle) {
+      return i + 2;
+    }
+  }
+  return -1;
 }
 
 function ensureSheetMinColumns(sheet, minCols) {
@@ -276,6 +301,11 @@ function setupDatabase() {
     return 'Setup Sheet berhasil, namun gagal membuat folder Drive: ' + driveErr.toString();
   }
 
+  // Tandai database siap di cache selama 6 jam
+  try {
+    CacheService.getScriptCache().put('SIPENA_DB_READY_V3', '1', 21600);
+  } catch (e) {}
+
   return 'Setup Database Berhasil!';
 }
 
@@ -351,22 +381,24 @@ function generateNomorDokumen(payload) {
   try {
     lock.waitLock(15000); // Tunggu maksimal 15 detik jika antrean padat
 
-    ensureDatabaseReady();
-    const ss = getDbSpreadsheet();
+    const ss = ensureDatabaseReady();
     const sheet = ss.getSheetByName('Transaksi_Nomor');
-    const data = sheet.getDataRange().getValues();
+    const lastRow = sheet.getLastRow();
+    // Hanya baca kolom B-D (Nomor_Lengkap, Nomor_Urut, Jenis) agar jauh lebih cepat
+    const colBD = lastRow > 1 ? sheet.getRange(2, 2, lastRow - 1, 3).getValues() : [];
 
     const currentYear = new Date().getFullYear();
+    const yearSuffix = '/' + currentYear;
     const jenis = payload.jenis; // 'SURAT', 'SK', atau 'SERTIFIKAT'
     let maxUrut = 0;
 
     // Cari nomor urut tertinggi KHUSUS untuk jenis yang dipilih ('SURAT', 'SK', atau 'SERTIFIKAT') pada tahun berjalan
-    for (let i = 1; i < data.length; i++) {
-      const rowNomor = String(data[i][1]);
-      const rowUrut = Number(data[i][2]) || 0;
-      const rowJenis = String(data[i][3]);
+    for (let i = 0; i < colBD.length; i++) {
+      const rowNomor = String(colBD[i][0]);
+      const rowUrut = Number(colBD[i][1]) || 0;
+      const rowJenis = String(colBD[i][2]);
 
-      if (rowJenis === jenis && rowNomor.endsWith('/' + currentYear)) {
+      if (rowJenis === jenis && rowNomor.endsWith(yearSuffix)) {
         if (rowUrut > maxUrut) {
           maxUrut = rowUrut;
         }
@@ -457,19 +489,13 @@ function generateNomorDokumen(payload) {
       });
     }
 
-    // Pastikan sheet Transaksi_Nomor memiliki minimal 14 kolom & header M/N tersedia
-    ensureSheetMinColumns(sheet, 14);
-    if (sheet.getLastRow() >= 1) {
-      if (!String(sheet.getRange('M1').getValue()).trim()) {
-        sheet.getRange('M1').setValue('File_Arsip_Url').setFontWeight('bold').setBackground('#EFEDF8');
-      }
-      if (!String(sheet.getRange('N1').getValue()).trim()) {
-        sheet.getRange('N1').setValue('File_Arsip_Name').setFontWeight('bold').setBackground('#EFEDF8');
-      }
+    // Batch Write ke Master Transaksi (1 panggilan RPC; fallback expand kolom hanya bila gagal)
+    try {
+      sheet.getRange(lastRow + 1, 1, masterRows.length, 14).setValues(masterRows);
+    } catch (writeErr) {
+      ensureSheetMinColumns(sheet, 14);
+      sheet.getRange(lastRow + 1, 1, masterRows.length, 14).setValues(masterRows);
     }
-
-    // Batch Write ke Master Transaksi
-    sheet.getRange(sheet.getLastRow() + 1, 1, masterRows.length, 14).setValues(masterRows);
 
     // Batch Write ke Tab Terpisah (Log_Surat, Log_SK, atau Log_Sertifikat)
     const logSheetName = getLogSheetName(jenis);
@@ -499,18 +525,20 @@ function generateNomorDokumen(payload) {
  */
 function saveKlasifikasi(item) {
   try {
-    ensureDatabaseReady();
-    const ss = getDbSpreadsheet();
+    const ss = ensureDatabaseReady();
     const sheet = ss.getSheetByName('Klasifikasi_Surat');
-    sheet.getRange('A:D').setNumberFormat('@');
 
+    const newId = String(item.id || ('KLS-' + new Date().getTime()));
     const cleanHuruf = String(item.kodeHuruf || '').trim().toUpperCase();
     const cleanAngka = String(item.kodeAngka || '').replace(/^'+/, '').trim();
     const safeKodeAngka = "'" + cleanAngka;
     const cleanKet = String(item.keterangan || '').trim();
 
-    sheet.appendRow([item.id, cleanHuruf, safeKodeAngka, cleanKet]);
-    return { success: true, klasifikasi: readKlasifikasiList(ss) };
+    sheet.getRange(sheet.getLastRow() + 1, 1, 1, 4).setValues([[newId, cleanHuruf, safeKodeAngka, cleanKet]]);
+    return {
+      success: true,
+      item: { id: newId, kodeHuruf: cleanHuruf, kodeAngka: cleanAngka, keterangan: cleanKet }
+    };
   } catch (e) {
     return { success: false, message: e.toString() };
   }
@@ -521,33 +549,23 @@ function saveKlasifikasi(item) {
  */
 function updateKlasifikasi(item) {
   try {
-    ensureDatabaseReady();
-    const ss = getDbSpreadsheet();
+    const ss = ensureDatabaseReady();
     const sheet = ss.getSheetByName('Klasifikasi_Surat');
-    sheet.getRange('A:D').setNumberFormat('@');
-    const data = sheet.getDataRange().getValues();
+    const rowNum = findRowIndexById(sheet, item.id);
+    if (rowNum === -1) {
+      return { success: false, message: 'ID Klasifikasi tidak ditemukan.' };
+    }
 
     const cleanHuruf = String(item.kodeHuruf || '').trim().toUpperCase();
     const cleanAngka = String(item.kodeAngka || '').replace(/^'+/, '').trim();
     const safeKodeAngka = "'" + cleanAngka;
     const cleanKet = String(item.keterangan || '').trim();
 
-    let found = false;
-    for (let i = 1; i < data.length; i++) {
-      if (String(data[i][0]) === String(item.id)) {
-        sheet.getRange(i + 1, 2).setValue(cleanHuruf);
-        sheet.getRange(i + 1, 3).setValue(safeKodeAngka);
-        sheet.getRange(i + 1, 4).setValue(cleanKet);
-        found = true;
-        break;
-      }
-    }
-
-    if (!found) {
-      return { success: false, message: 'ID Klasifikasi tidak ditemukan.' };
-    }
-
-    return { success: true, klasifikasi: readKlasifikasiList(ss) };
+    sheet.getRange(rowNum, 2, 1, 3).setValues([[cleanHuruf, safeKodeAngka, cleanKet]]);
+    return {
+      success: true,
+      item: { id: String(item.id), kodeHuruf: cleanHuruf, kodeAngka: cleanAngka, keterangan: cleanKet }
+    };
   } catch (e) {
     return { success: false, message: e.toString() };
   }
@@ -558,17 +576,13 @@ function updateKlasifikasi(item) {
  */
 function deleteKlasifikasiById(id) {
   try {
-    ensureDatabaseReady();
-    const ss = getDbSpreadsheet();
+    const ss = ensureDatabaseReady();
     const sheet = ss.getSheetByName('Klasifikasi_Surat');
-    const data = sheet.getDataRange().getValues();
-    for (let i = 1; i < data.length; i++) {
-      if (String(data[i][0]) === String(id)) {
-        sheet.deleteRow(i + 1);
-        break;
-      }
+    const rowNum = findRowIndexById(sheet, id);
+    if (rowNum !== -1) {
+      sheet.deleteRow(rowNum);
     }
-    return { success: true, klasifikasi: readKlasifikasiList(ss) };
+    return { success: true, id: String(id) };
   } catch (e) {
     return { success: false, message: e.toString() };
   }
@@ -579,34 +593,32 @@ function deleteKlasifikasiById(id) {
  */
 function cancelTransaksiNomor(id) {
   try {
-    ensureDatabaseReady();
-    const ss = getDbSpreadsheet();
+    const ss = ensureDatabaseReady();
     const sheet = ss.getSheetByName('Transaksi_Nomor');
-    const data = sheet.getDataRange().getValues();
-    let oldNomor = '';
-    let oldUrut = 0;
-    let oldJenis = '';
-
-    for (let i = 1; i < data.length; i++) {
-      if (String(data[i][0]) === String(id)) {
-        oldNomor = String(data[i][1]);
-        oldUrut = Number(data[i][2]) || 0;
-        oldJenis = String(data[i][3]);
-        sheet.getRange(i + 1, 10).setValue('Batal');
-        break;
-      }
+    const rowNum = findRowIndexById(sheet, id);
+    if (rowNum === -1) {
+      return { success: false, message: 'Data dokumen tidak ditemukan.' };
     }
+
+    const metaRow = sheet.getRange(rowNum, 2, 1, 3).getValues()[0];
+    const oldNomor = String(metaRow[0]);
+    const oldUrut = Number(metaRow[1]) || 0;
+    const oldJenis = String(metaRow[2]);
+    sheet.getRange(rowNum, 10).setValue('Batal');
 
     if (oldJenis) {
       const logSheetName = getLogSheetName(oldJenis);
       const logSheet = ss.getSheetByName(logSheetName);
       if (logSheet) {
-        const paddedNo = String(oldUrut).padStart(3, '0');
-        const logData = logSheet.getDataRange().getValues();
-        for (let j = 1; j < logData.length; j++) {
-          if (String(logData[j][1]) === oldNomor || String(logData[j][0]).replace(/^'+/, '') === paddedNo) {
-            logSheet.getRange(j + 1, 8).setValue('Batal');
-            break;
+        const logLastRow = logSheet.getLastRow();
+        if (logLastRow > 1) {
+          const paddedNo = String(oldUrut).padStart(3, '0');
+          const logCols = logSheet.getRange(2, 1, logLastRow - 1, 2).getValues();
+          for (let j = 0; j < logCols.length; j++) {
+            if (String(logCols[j][1]) === oldNomor || String(logCols[j][0]).replace(/^'+/, '') === paddedNo) {
+              logSheet.getRange(j + 2, 8).setValue('Batal');
+              break;
+            }
           }
         }
       }
@@ -623,39 +635,22 @@ function cancelTransaksiNomor(id) {
  */
 function updateTransaksiNomor(payload) {
   try {
-    ensureDatabaseReady();
-    const ss = getDbSpreadsheet();
+    const ss = ensureDatabaseReady();
     const sheet = ss.getSheetByName('Transaksi_Nomor');
-    ensureSheetMinColumns(sheet, 14);
-    sheet.getRange('A:N').setNumberFormat('@');
-    const data = sheet.getDataRange().getValues();
-
-    let targetRow = -1;
-    let oldNomor = '';
-    let oldUrut = 0;
-    let oldJenis = '';
-    let oldStatus = 'Aktif';
-    let oldPeran = '';
-    let oldFileUrl = '';
-    let oldFileName = '';
-
-    for (let i = 1; i < data.length; i++) {
-      if (String(data[i][0]) === String(payload.id)) {
-        targetRow = i + 1;
-        oldNomor = String(data[i][1]);
-        oldUrut = Number(data[i][2]) || 0;
-        oldJenis = String(data[i][3]);
-        oldStatus = String(data[i][9]);
-        oldPeran = String(data[i][11] != null ? data[i][11] : '').trim();
-        oldFileUrl = String(data[i][12] != null ? data[i][12] : '').trim();
-        oldFileName = String(data[i][13] != null ? data[i][13] : '').trim();
-        break;
-      }
-    }
-
+    const targetRow = findRowIndexById(sheet, payload.id);
     if (targetRow === -1) {
       return { success: false, message: 'Data dokumen tidak ditemukan.' };
     }
+
+    const row = sheet.getRange(targetRow, 1, 1, 14).getValues()[0];
+    const oldNomor = String(row[1]);
+    const oldUrut = Number(row[2]) || 0;
+    const oldJenis = String(row[3]);
+    const oldStatus = String(row[9]);
+    const oldTimestamp = row[10];
+    const oldPeran = String(row[11] != null ? row[11] : '').trim();
+    const oldFileUrl = String(row[12] != null ? row[12] : '').trim();
+    const oldFileName = String(row[13] != null ? row[13] : '').trim();
 
     const cleanKode = String(payload.kodeKlasifikasi || '').replace(/^'+/, '').trim();
     const safeKode = "'" + cleanKode;
@@ -665,31 +660,55 @@ function updateTransaksiNomor(payload) {
     const parts = oldNomor.split('/');
     const year = parts.length >= 5 ? parts[parts.length - 1] : new Date().getFullYear();
     const updatedNomorLengkap = `${paddedNo}/DST/UN21.6/${cleanKode}/${year}`;
+    const cleanPerihal = String(payload.perihal || '').trim();
+    const cleanTujuan = String(payload.tujuan || '').trim();
+    const cleanTanggal = String(payload.tanggal || '').trim();
+    const cleanPemohon = String(payload.pemohon || '').trim();
     const updatedPeran = payload.peran !== undefined ? String(payload.peran || '').trim() : oldPeran;
 
-    sheet.getRange(targetRow, 2).setValue(updatedNomorLengkap);
-    sheet.getRange(targetRow, 5).setValue(safeKode);
-    sheet.getRange(targetRow, 6).setValue(String(payload.perihal || '').trim());
-    sheet.getRange(targetRow, 7).setValue(String(payload.tujuan || '').trim());
-    sheet.getRange(targetRow, 8).setValue(String(payload.tanggal || '').trim());
-    sheet.getRange(targetRow, 9).setValue(String(payload.pemohon || '').trim());
-    sheet.getRange(targetRow, 12).setValue(updatedPeran);
+    // 1x batch write ke Transaksi_Nomor
+    const updatedRow = [
+      row[0],
+      updatedNomorLengkap,
+      oldUrut,
+      oldJenis,
+      safeKode,
+      cleanPerihal,
+      cleanTujuan,
+      cleanTanggal,
+      cleanPemohon,
+      oldStatus,
+      oldTimestamp,
+      updatedPeran,
+      oldFileUrl,
+      oldFileName
+    ];
+    try {
+      sheet.getRange(targetRow, 1, 1, 14).setValues([updatedRow]);
+    } catch (writeErr) {
+      ensureSheetMinColumns(sheet, 14);
+      sheet.getRange(targetRow, 1, 1, 14).setValues([updatedRow]);
+    }
 
-    // Update juga di tab rekap per jenis jika ada
+    // Update juga di tab rekap per jenis jika ada (1x batch write)
     const logSheetName = getLogSheetName(oldJenis);
     const logSheet = ss.getSheetByName(logSheetName);
     if (logSheet) {
-      const logData = logSheet.getDataRange().getValues();
-      for (let j = 1; j < logData.length; j++) {
-        if (String(logData[j][1]) === oldNomor || String(logData[j][0]).replace(/^'+/, '') === paddedNo) {
-          const r = j + 1;
-          logSheet.getRange(r, 2).setValue(updatedNomorLengkap);
-          logSheet.getRange(r, 3).setValue(safeKode);
-          logSheet.getRange(r, 4).setValue(String(payload.perihal || '').trim());
-          logSheet.getRange(r, 5).setValue(String(payload.tujuan || '').trim());
-          logSheet.getRange(r, 6).setValue(String(payload.tanggal || '').trim());
-          logSheet.getRange(r, 7).setValue(String(payload.pemohon || '').trim());
-          break;
+      const logLastRow = logSheet.getLastRow();
+      if (logLastRow > 1) {
+        const logCols = logSheet.getRange(2, 1, logLastRow - 1, 2).getValues();
+        for (let j = 0; j < logCols.length; j++) {
+          if (String(logCols[j][1]) === oldNomor || String(logCols[j][0]).replace(/^'+/, '') === paddedNo) {
+            logSheet.getRange(j + 2, 2, 1, 6).setValues([[
+              updatedNomorLengkap,
+              safeKode,
+              cleanPerihal,
+              cleanTujuan,
+              cleanTanggal,
+              cleanPemohon
+            ]]);
+            break;
+          }
         }
       }
     }
@@ -697,21 +716,20 @@ function updateTransaksiNomor(payload) {
     return {
       success: true,
       record: {
-        id: payload.id,
+        id: String(payload.id),
         nomorLengkap: updatedNomorLengkap,
         nomorUrut: oldUrut,
         jenis: oldJenis,
         kodeKlasifikasi: cleanKode,
-        perihal: payload.perihal,
-        tujuan: payload.tujuan,
-        tanggal: payload.tanggal,
-        pemohon: payload.pemohon,
+        perihal: cleanPerihal,
+        tujuan: cleanTujuan,
+        tanggal: cleanTanggal,
+        pemohon: cleanPemohon,
         status: oldStatus,
         peran: updatedPeran,
         fileUrl: oldFileUrl,
         fileName: oldFileName
-      },
-      transaksi: readTransaksiList(ss)
+      }
     };
   } catch (e) {
     return { success: false, message: e.toString() };
@@ -924,10 +942,8 @@ function readOperatorList(ss) {
 
 function saveOperator(item) {
   try {
-    ensureDatabaseReady();
-    const ss = getDbSpreadsheet();
+    const ss = ensureDatabaseReady();
     const sheet = ss.getSheetByName('Daftar_Operator');
-    sheet.getRange('A:D').setNumberFormat('@');
 
     const cleanNama = String(item.nama || '').trim();
     const cleanUnit = String(item.unit || '').trim();
@@ -935,9 +951,12 @@ function saveOperator(item) {
       return { success: false, message: 'Nama operator tidak boleh kosong.' };
     }
 
-    const opId = item.id || ('OP-' + new Date().getTime());
-    sheet.appendRow([opId, cleanNama, cleanUnit, 'Aktif']);
-    return { success: true, operators: readOperatorList(ss) };
+    const opId = String(item.id || ('OP-' + new Date().getTime()));
+    sheet.getRange(sheet.getLastRow() + 1, 1, 1, 4).setValues([[opId, cleanNama, cleanUnit, 'Aktif']]);
+    return {
+      success: true,
+      item: { id: opId, nama: cleanNama, unit: cleanUnit, status: 'Aktif' }
+    };
   } catch (e) {
     return { success: false, message: e.toString() };
   }
@@ -945,11 +964,12 @@ function saveOperator(item) {
 
 function updateOperator(item) {
   try {
-    ensureDatabaseReady();
-    const ss = getDbSpreadsheet();
+    const ss = ensureDatabaseReady();
     const sheet = ss.getSheetByName('Daftar_Operator');
-    sheet.getRange('A:D').setNumberFormat('@');
-    const data = sheet.getDataRange().getValues();
+    const rowNum = findRowIndexById(sheet, item.id);
+    if (rowNum === -1) {
+      return { success: false, message: 'Data operator tidak ditemukan.' };
+    }
 
     const cleanNama = String(item.nama || '').trim();
     const cleanUnit = String(item.unit || '').trim();
@@ -957,21 +977,11 @@ function updateOperator(item) {
       return { success: false, message: 'Nama operator tidak boleh kosong.' };
     }
 
-    let found = false;
-    for (let i = 1; i < data.length; i++) {
-      if (String(data[i][0]) === String(item.id)) {
-        sheet.getRange(i + 1, 2).setValue(cleanNama);
-        sheet.getRange(i + 1, 3).setValue(cleanUnit);
-        found = true;
-        break;
-      }
-    }
-
-    if (!found) {
-      return { success: false, message: 'Data operator tidak ditemukan.' };
-    }
-
-    return { success: true, operators: readOperatorList(ss) };
+    sheet.getRange(rowNum, 2, 1, 2).setValues([[cleanNama, cleanUnit]]);
+    return {
+      success: true,
+      item: { id: String(item.id), nama: cleanNama, unit: cleanUnit, status: 'Aktif' }
+    };
   } catch (e) {
     return { success: false, message: e.toString() };
   }
@@ -979,17 +989,13 @@ function updateOperator(item) {
 
 function deleteOperatorById(id) {
   try {
-    ensureDatabaseReady();
-    const ss = getDbSpreadsheet();
+    const ss = ensureDatabaseReady();
     const sheet = ss.getSheetByName('Daftar_Operator');
-    const data = sheet.getDataRange().getValues();
-    for (let i = 1; i < data.length; i++) {
-      if (String(data[i][0]) === String(id)) {
-        sheet.deleteRow(i + 1);
-        break;
-      }
+    const rowNum = findRowIndexById(sheet, id);
+    if (rowNum !== -1) {
+      sheet.deleteRow(rowNum);
     }
-    return { success: true, operators: readOperatorList(ss) };
+    return { success: true, id: String(id) };
   } catch (e) {
     return { success: false, message: e.toString() };
   }
@@ -998,6 +1004,23 @@ function deleteOperatorById(id) {
 // --- HELPER ARSIP DOKUMEN GOOGLE DRIVE ---
 
 function getOrCreateArchiveFolder(ss, yearStr) {
+  const targetYear = String(yearStr || new Date().getFullYear());
+  const cache = CacheService.getScriptCache();
+  const cacheKey = 'SIPENA_ARCHIVE_SUB_' + targetYear;
+  if (cache) {
+    const cachedSubId = cache.get(cacheKey);
+    if (cachedSubId) {
+      try {
+        const cachedFolder = DriveApp.getFolderById(cachedSubId);
+        if (cachedFolder && !cachedFolder.isTrashed()) {
+          return cachedFolder;
+        }
+      } catch (err) {
+        // Lanjut cari/buat ulang jika cache usang
+      }
+    }
+  }
+
   const settings = readSystemSettings(ss);
   let rootFolder = null;
   const configuredId = extractGoogleDriveId(settings.docArchiveFolderId);
@@ -1044,13 +1067,22 @@ function getOrCreateArchiveFolder(ss, yearStr) {
     }
   }
 
-  const targetYear = String(yearStr || new Date().getFullYear());
+  let yearFolder = null;
   const subMatches = rootFolder.getFoldersByName(targetYear);
   while (subMatches.hasNext()) {
     const sf = subMatches.next();
-    if (!sf.isTrashed()) return sf;
+    if (!sf.isTrashed()) {
+      yearFolder = sf;
+      break;
+    }
   }
-  return rootFolder.createFolder(targetYear);
+  if (!yearFolder) {
+    yearFolder = rootFolder.createFolder(targetYear);
+  }
+  if (cache) {
+    try { cache.put(cacheKey, yearFolder.getId(), 21600); } catch (e) {}
+  }
+  return yearFolder;
 }
 
 /**
@@ -1112,52 +1144,37 @@ function uploadDocumentArchive(payload) {
   const lock = LockService.getScriptLock();
   try {
     lock.waitLock(15000);
-    ensureDatabaseReady();
-    const ss = getDbSpreadsheet();
+    const ss = ensureDatabaseReady();
     const sheet = ss.getSheetByName('Transaksi_Nomor');
-    ensureSheetMinColumns(sheet, 14);
-    const data = sheet.getDataRange().getValues();
-
-    let targetRow = -1;
-    let rec = null;
-    for (let i = 1; i < data.length; i++) {
-      if (String(data[i][0]) === String(payload.id)) {
-        targetRow = i + 1;
-        const nomorStr = String(data[i][1] || '');
-        const parts = nomorStr.split('/');
-        const yearStr = parts.length >= 5 ? parts[parts.length - 1] : String(new Date().getFullYear());
-        rec = {
-          nomorUrut: Number(data[i][2]) || 0,
-          jenis: String(data[i][3] || ''),
-          kodeKlasifikasi: String(data[i][4] != null ? data[i][4] : '').replace(/^'+/, '').trim(),
-          perihal: String(data[i][5] || ''),
-          year: yearStr
-        };
-        break;
-      }
-    }
-
-    if (targetRow === -1 || !rec) {
+    const targetRow = findRowIndexById(sheet, payload.id);
+    if (targetRow === -1) {
       return { success: false, message: 'Data dokumen tidak ditemukan.' };
     }
 
+    const row = sheet.getRange(targetRow, 1, 1, 6).getValues()[0];
+    const nomorStr = String(row[1] || '');
+    const parts = nomorStr.split('/');
+    const yearStr = parts.length >= 5 ? parts[parts.length - 1] : String(new Date().getFullYear());
+    const rec = {
+      nomorUrut: Number(row[2]) || 0,
+      jenis: String(row[3] || ''),
+      kodeKlasifikasi: String(row[4] != null ? row[4] : '').replace(/^'+/, '').trim(),
+      perihal: String(row[5] || ''),
+      year: yearStr
+    };
+
     const saved = saveArchiveFileToDrive(ss, payload.archiveFile, rec);
 
-    if (sheet.getLastRow() >= 1) {
-      if (!String(sheet.getRange('M1').getValue()).trim()) {
-        sheet.getRange('M1').setValue('File_Arsip_Url').setFontWeight('bold').setBackground('#EFEDF8');
-      }
-      if (!String(sheet.getRange('N1').getValue()).trim()) {
-        sheet.getRange('N1').setValue('File_Arsip_Name').setFontWeight('bold').setBackground('#EFEDF8');
-      }
+    try {
+      sheet.getRange(targetRow, 13, 1, 2).setValues([[saved.url, saved.name]]);
+    } catch (writeErr) {
+      ensureSheetMinColumns(sheet, 14);
+      sheet.getRange(targetRow, 13, 1, 2).setValues([[saved.url, saved.name]]);
     }
-
-    sheet.getRange(targetRow, 13).setValue(saved.url);
-    sheet.getRange(targetRow, 14).setValue(saved.name);
 
     return {
       success: true,
-      id: payload.id,
+      id: String(payload.id),
       fileUrl: saved.url,
       fileName: saved.name
     };

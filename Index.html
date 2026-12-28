@@ -180,11 +180,10 @@
         <!-- Main Public Content -->
         <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8">
             <!-- Welcome Hero Banner -->
-            <section
-                class="rounded-3xl bg-[#FDF4F0] p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 relative overflow-hidden">
-                <div class="space-y-2 max-w-xl relative z-10">
+            <section class="rounded-3xl bg-[#FDF4F0] p-6 sm:p-8 space-y-6 relative overflow-hidden">
+                <div class="space-y-2.5 max-w-3xl relative z-10">
                     <div
-                        class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 text-[#F37A54] text-xs font-bold">
+                        class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 text-[#F37A54] text-xs font-bold shadow-sm">
                         <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
                         <span>Layanan Mandiri Staff & Operator</span>
                     </div>
@@ -197,41 +196,40 @@
                     </p>
                 </div>
 
-                <!-- Live Counter Pill (Real-Time) -->
-                <div
-                    class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 bg-white rounded-3xl p-4 sm:p-5 shadow-bento shrink-0 w-full lg:w-auto">
-                    <div class="flex items-center gap-3">
+                <!-- Live Counter Row (Simetris 3 Kolom Sejajar Kartu Utama) -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 relative z-10">
+                    <div class="bg-white rounded-2xl p-4 shadow-bento flex items-center gap-3.5 min-w-0">
                         <div
                             class="w-11 h-11 rounded-2xl bg-[#EFEBF9] text-[#6656A6] flex items-center justify-center shrink-0">
                             <i data-lucide="file-check-2" class="w-5 h-5"></i>
                         </div>
-                        <div class="min-w-0">
-                            <p class="text-[11px] font-medium text-muted">Nomor Surat Terakhir</p>
-                            <p id="heroLastSuratNo" class="text-xs sm:text-sm font-extrabold text-ink truncate">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[11px] font-semibold text-muted">Nomor Surat Terakhir</p>
+                            <p id="heroLastSuratNo" class="text-xs sm:text-sm font-extrabold text-ink break-all mt-0.5">
                                 <span class="text-subtle font-normal text-xs">Memuat data...</span>
                             </p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-3 sm:border-l sm:border-[#EFEDF8] sm:pl-4">
+                    <div class="bg-white rounded-2xl p-4 shadow-bento flex items-center gap-3.5 min-w-0">
                         <div
                             class="w-11 h-11 rounded-2xl bg-[#E6F6F2] text-[#1D7A63] flex items-center justify-center shrink-0">
                             <i data-lucide="file-badge" class="w-5 h-5"></i>
                         </div>
-                        <div class="min-w-0">
-                            <p class="text-[11px] font-medium text-muted">Nomor SK Terakhir</p>
-                            <p id="heroLastSkNo" class="text-xs sm:text-sm font-extrabold text-ink truncate">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[11px] font-semibold text-muted">Nomor SK Terakhir</p>
+                            <p id="heroLastSkNo" class="text-xs sm:text-sm font-extrabold text-ink break-all mt-0.5">
                                 <span class="text-subtle font-normal text-xs">Memuat data...</span>
                             </p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-3 sm:border-l sm:border-[#EFEDF8] sm:pl-4">
+                    <div class="bg-white rounded-2xl p-4 shadow-bento flex items-center gap-3.5 min-w-0">
                         <div
                             class="w-11 h-11 rounded-2xl bg-[#FDECE7] text-[#F37A54] flex items-center justify-center shrink-0">
                             <i data-lucide="award" class="w-5 h-5"></i>
                         </div>
-                        <div class="min-w-0">
-                            <p class="text-[11px] font-medium text-muted">Sertifikat Terakhir</p>
-                            <p id="heroLastSertNo" class="text-xs sm:text-sm font-extrabold text-ink truncate">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[11px] font-semibold text-muted">Sertifikat Terakhir</p>
+                            <p id="heroLastSertNo" class="text-xs sm:text-sm font-extrabold text-ink break-all mt-0.5">
                                 <span class="text-subtle font-normal text-xs">Memuat data...</span>
                             </p>
                         </div>
@@ -243,7 +241,7 @@
             <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <!-- CARD 1: PENGAMBILAN NOMOR SURAT -->
                 <div onclick="openTakeNumberModal('SURAT')" role="button" tabindex="0"
-                    class="bento-card bento-interactive cursor-pointer p-6 sm:p-8 flex flex-col items-center text-center group border-2 border-transparent hover:border-[#6656A6]/30">
+                    class="bento-card bento-interactive cursor-pointer p-6 sm:p-7 flex flex-col items-center text-center group border-2 border-transparent hover:border-[#6656A6]/30">
                     <div
                         class="w-full max-w-[240px] h-44 rounded-3xl bg-[#EFEBF9] flex items-center justify-center p-5 mb-6 group-hover:scale-105 transition-transform duration-300 relative overflow-hidden">
                         <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-[#6656A6]/10"></div>
@@ -267,11 +265,11 @@
                         </svg>
                     </div>
 
-                    <span class="px-3.5 py-1 rounded-full bg-[#EFEBF9] text-[#6656A6] text-xs font-bold mb-2">
+                    <span class="px-3 py-1 rounded-full bg-[#EFEBF9] text-[#6656A6] text-[11px] font-bold mb-2.5">
                         Format: {NO}/DST/UN21.6/{Kode}/{THN}
                     </span>
                     <h3
-                        class="text-xl sm:text-2xl font-extrabold text-ink mb-2 group-hover:text-[#6656A6] transition-colors">
+                        class="text-lg sm:text-xl font-extrabold text-ink mb-2 group-hover:text-[#6656A6] transition-colors">
                         Pengambilan Nomor Surat
                     </h3>
                     <p class="text-sm text-muted max-w-md mb-6 leading-relaxed">
@@ -288,7 +286,7 @@
 
                 <!-- CARD 2: PENGAMBILAN NOMOR SK -->
                 <div onclick="openTakeNumberModal('SK')" role="button" tabindex="0"
-                    class="bento-card bento-interactive cursor-pointer p-6 sm:p-8 flex flex-col items-center text-center group border-2 border-transparent hover:border-[#1D7A63]/35">
+                    class="bento-card bento-interactive cursor-pointer p-6 sm:p-7 flex flex-col items-center text-center group border-2 border-transparent hover:border-[#1D7A63]/35">
                     <div
                         class="w-full max-w-[240px] h-44 rounded-3xl bg-[#E6F6F2] flex items-center justify-center p-5 mb-6 group-hover:scale-105 transition-transform duration-300 relative overflow-hidden">
                         <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-[#1D7A63]/10"></div>
@@ -313,11 +311,11 @@
                         </svg>
                     </div>
 
-                    <span class="px-3.5 py-1 rounded-full bg-[#E6F6F2] text-[#1D7A63] text-xs font-bold mb-2">
+                    <span class="px-3 py-1 rounded-full bg-[#E6F6F2] text-[#1D7A63] text-[11px] font-bold mb-2.5">
                         Format: {NO}/DST/UN21.6/{Kode}/{THN}
                     </span>
                     <h3
-                        class="text-xl sm:text-2xl font-extrabold text-ink mb-2 group-hover:text-[#1D7A63] transition-colors">
+                        class="text-lg sm:text-xl font-extrabold text-ink mb-2 group-hover:text-[#1D7A63] transition-colors">
                         Pengambilan Nomor SK
                     </h3>
                     <p class="text-sm text-muted max-w-md mb-6 leading-relaxed">
@@ -334,7 +332,7 @@
 
                 <!-- CARD 3: PENGAMBILAN NOMOR SERTIFIKAT -->
                 <div onclick="openTakeNumberModal('SERTIFIKAT')" role="button" tabindex="0"
-                    class="bento-card bento-interactive cursor-pointer p-6 sm:p-8 flex flex-col items-center text-center group border-2 border-transparent hover:border-[#F37A54]/40">
+                    class="bento-card bento-interactive cursor-pointer p-6 sm:p-7 flex flex-col items-center text-center group border-2 border-transparent hover:border-[#F37A54]/40">
                     <div
                         class="w-full max-w-[240px] h-44 rounded-3xl bg-[#FDECE7] flex items-center justify-center p-5 mb-6 group-hover:scale-105 transition-transform duration-300 relative overflow-hidden">
                         <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-[#F37A54]/10"></div>
@@ -354,11 +352,11 @@
                         </svg>
                     </div>
 
-                    <span class="px-3.5 py-1 rounded-full bg-[#FDECE7] text-[#F37A54] text-xs font-bold mb-2">
+                    <span class="px-3 py-1 rounded-full bg-[#FDECE7] text-[#F37A54] text-[11px] font-bold mb-2.5">
                         Format: {NO}/DST/UN21.6/{Kode}/{THN}
                     </span>
                     <h3
-                        class="text-xl sm:text-2xl font-extrabold text-ink mb-2 group-hover:text-[#F37A54] transition-colors">
+                        class="text-lg sm:text-xl font-extrabold text-ink mb-2 group-hover:text-[#F37A54] transition-colors">
                         Pengambilan Nomor Sertifikat
                     </h3>
                     <p class="text-sm text-muted max-w-md mb-6 leading-relaxed">
@@ -1703,7 +1701,8 @@
         const STORAGE_KEYS = {
             previewState: 'sipena_previewState',
             adminSession: 'sipena_adminSession',
-            activeTab: 'sipena_activeTab'
+            activeTab: 'sipena_activeTab',
+            liveCache: 'sipena_liveCache_v1'
         };
 
         let appState = {
@@ -1879,6 +1878,31 @@
             textArea.remove();
         }
 
+        function saveLiveCache() {
+            if (IS_PREVIEW) return;
+            try {
+                localStorage.setItem(STORAGE_KEYS.liveCache, JSON.stringify({
+                    ts: Date.now(),
+                    settings: appState.settings,
+                    klasifikasi: appState.klasifikasi,
+                    transaksi: appState.transaksi,
+                    operators: appState.operators
+                }));
+            } catch (e) {
+                // Abaikan jika kuota localStorage penuh
+            }
+        }
+
+        function loadLiveCache() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.liveCache);
+                if (!raw) return null;
+                return JSON.parse(raw);
+            } catch (e) {
+                return null;
+            }
+        }
+
         // --- 4. DATA INITIALIZATION & REAL-TIME SYNC ---
         function loadInitialData() {
             document.getElementById('currentYearSpan').innerText = CURRENT_YEAR;
@@ -1924,6 +1948,20 @@
                 renderAllUI();
                 checkAndRestoreAdminSession();
             } else {
+                // Stale-While-Revalidate: tampilkan data cache instan (<50ms) sambil menyegarkan dari GAS di latar belakang
+                let restoredFromCache = false;
+                const cached = loadLiveCache();
+                if (cached && cached.klasifikasi) {
+                    appState.settings = { ...appState.settings, ...(cached.settings || {}) };
+                    appState.klasifikasi = cached.klasifikasi || [];
+                    appState.transaksi = cached.transaksi || [];
+                    appState.operators = cached.operators || [];
+                    applyBrandingAndLogo();
+                    renderAllUI();
+                    checkAndRestoreAdminSession();
+                    restoredFromCache = true;
+                }
+
                 callBackend('getInitialAppData')
                     .then((res) => {
                         if (res && res.success) {
@@ -1931,15 +1969,20 @@
                             appState.klasifikasi = res.klasifikasi || [];
                             appState.transaksi = res.transaksi || [];
                             appState.operators = res.operators || [];
+                            saveLiveCache();
                             applyBrandingAndLogo();
                             renderAllUI();
-                            checkAndRestoreAdminSession();
-                        } else {
+                            if (!restoredFromCache) {
+                                checkAndRestoreAdminSession();
+                            }
+                        } else if (!restoredFromCache) {
                             showToast(res ? res.message : 'Gagal mengambil data dari Google Sheets.', 'error');
                         }
                     })
                     .catch((err) => {
-                        showToast('Error koneksi backend: ' + (err.message || err), 'error');
+                        if (!restoredFromCache) {
+                            showToast('Error koneksi backend: ' + (err.message || err), 'error');
+                        }
                     });
             }
         }
@@ -2072,12 +2115,12 @@
             document.getElementById('cardMonthlyCount').innerText = thisMonthDocs.length;
             document.getElementById('monthlyBreakdownText').innerHTML = `${monthSurat} Surat &bull; ${monthSk} SK &bull; ${monthSert} Sertifikat`;
 
-            // Render tables
-            renderPublicRecentList();
-            renderAdminDashboardRecentList();
-            renderKlasifikasiTable();
-            renderOperatorTable();
-            renderAdminArchiveTable();
+            // Render tables (skip duplicate icon scans; panggil lucide.createIcons() 1x saja di akhir)
+            renderPublicRecentList(true);
+            renderAdminDashboardRecentList(true);
+            renderKlasifikasiTable(true);
+            renderOperatorTable(true);
+            renderAdminArchiveTable(true);
             lucide.createIcons();
         }
 
@@ -2966,6 +3009,7 @@
                             appState.transaksi[idx].fileUrl = res.fileUrl;
                             appState.transaksi[idx].fileName = res.fileName;
                         }
+                        saveLiveCache();
                         renderAllUI();
                         closeUploadArchiveModal();
                         showToast('Dokumen arsip berhasil disimpan ke Google Drive!', 'success');
@@ -3193,9 +3237,10 @@
                         if (res && res.success) {
                             const records = res.records || (res.record ? [res.record] : []);
                             records.forEach((r) => appState.transaksi.push(r));
-                            renderAllUI();
+                            saveLiveCache();
                             closeTakeNumberModal();
                             openResultModal(records, payload.perihal);
+                            renderAllUI();
                             showToast(
                                 records.length > 1
                                     ? `${records.length} nomor berhasil diterbitkan!`
@@ -3327,7 +3372,7 @@
         }
 
         // --- 7. PUBLIC RECENT LIST RENDERING ---
-        function renderPublicRecentList() {
+        function renderPublicRecentList(skipIcons = false) {
             const container = document.getElementById('publicRecentList');
             if (!container) return;
 
@@ -3410,10 +3455,10 @@
                     </div>
                 `;
             }).join('');
-            lucide.createIcons();
+            if (!skipIcons) lucide.createIcons();
         }
 
-        function renderAdminDashboardRecentList() {
+        function renderAdminDashboardRecentList(skipIcons = false) {
             const container = document.getElementById('adminDashboardRecentList');
             if (!container) return;
 
@@ -3441,7 +3486,7 @@
                     </div>
                 `;
             }).join('');
-            lucide.createIcons();
+            if (!skipIcons) lucide.createIcons();
         }
 
         // --- 8. ADMIN AUTHENTICATION, SESSION & NAVIGATION ---
@@ -3674,7 +3719,12 @@
                     .then((res) => {
                         btn.disabled = false;
                         if (res && res.success) {
-                            appState.klasifikasi = res.klasifikasi;
+                            if (Array.isArray(res.klasifikasi)) {
+                                appState.klasifikasi = res.klasifikasi;
+                            } else {
+                                appState.klasifikasi.push(res.item || newKlas);
+                            }
+                            saveLiveCache();
                             renderKlasifikasiTable();
                             document.getElementById('formAddKlasifikasi').reset();
                             updateKlasifikasiPreview();
@@ -3750,7 +3800,14 @@
                     .then((res) => {
                         btn.disabled = false;
                         if (res && res.success) {
-                            appState.klasifikasi = res.klasifikasi;
+                            if (Array.isArray(res.klasifikasi)) {
+                                appState.klasifikasi = res.klasifikasi;
+                            } else {
+                                const targetItem = res.item || updatedItem;
+                                const idx = appState.klasifikasi.findIndex((k) => String(k.id) === String(id));
+                                if (idx !== -1) appState.klasifikasi[idx] = targetItem;
+                            }
+                            saveLiveCache();
                             renderKlasifikasiTable();
                             closeEditKlasifikasiModal();
                             showToast('Kode klasifikasi berhasil diperbarui di Google Sheets!', 'success');
@@ -3779,7 +3836,12 @@
                 callBackend('deleteKlasifikasiById', { id })
                     .then((res) => {
                         if (res && res.success) {
-                            appState.klasifikasi = res.klasifikasi;
+                            if (Array.isArray(res.klasifikasi)) {
+                                appState.klasifikasi = res.klasifikasi;
+                            } else {
+                                appState.klasifikasi = appState.klasifikasi.filter((k) => String(k.id) !== String(id));
+                            }
+                            saveLiveCache();
                             renderKlasifikasiTable();
                             showToast('Kode klasifikasi dihapus dari Google Sheets.', 'info');
                         } else {
@@ -3834,7 +3896,7 @@
             return pages;
         }
 
-        function renderKlasifikasiTable() {
+        function renderKlasifikasiTable(skipIcons = false) {
             const tbody = document.getElementById('klasifikasiTableBody');
             if (!tbody) return;
 
@@ -3937,7 +3999,7 @@
                 }
             }
 
-            lucide.createIcons();
+            if (!skipIcons) lucide.createIcons();
         }
 
         // --- 10. ADMIN FEATURE: ARSIP DATA NOMOR & EDIT DOKUMEN ---
@@ -4065,6 +4127,7 @@
                             if (res.transaksi) {
                                 appState.transaksi = res.transaksi;
                             }
+                            saveLiveCache();
                             renderAllUI();
                             closeEditDocumentModal();
                             showToast('Perubahan dokumen tersimpan ke Google Sheets!', 'success');
@@ -4107,7 +4170,7 @@
             renderOperatorTable();
         }
 
-        function renderOperatorTable() {
+        function renderOperatorTable(skipIcons = false) {
             const tbody = document.getElementById('operatorTableBody');
             if (!tbody) return;
 
@@ -4186,7 +4249,7 @@
                     controlsEl.innerHTML = prevBtn + pageButtons + nextBtn;
                 }
             }
-            lucide.createIcons();
+            if (!skipIcons) lucide.createIcons();
         }
 
         function handleAddOperator(e) {
@@ -4216,7 +4279,12 @@
                     .then((res) => {
                         btn.disabled = false;
                         if (res && res.success) {
-                            appState.operators = res.operators || [];
+                            if (Array.isArray(res.operators)) {
+                                appState.operators = res.operators;
+                            } else {
+                                appState.operators.push(res.item || newOp);
+                            }
+                            saveLiveCache();
                             renderOperatorTable();
                             document.getElementById('formAddOperator').reset();
                             showToast('Nama operator tersimpan ke Google Sheets!', 'success');
@@ -4280,7 +4348,14 @@
                     .then((res) => {
                         btn.disabled = false;
                         if (res && res.success) {
-                            appState.operators = res.operators || [];
+                            if (Array.isArray(res.operators)) {
+                                appState.operators = res.operators;
+                            } else {
+                                const targetOp = res.item || updated;
+                                const idx = appState.operators.findIndex((o) => String(o.id) === String(id));
+                                if (idx !== -1) appState.operators[idx] = { ...appState.operators[idx], ...targetOp };
+                            }
+                            saveLiveCache();
                             renderOperatorTable();
                             closeEditOperatorModal();
                             showToast('Data operator diperbarui di Google Sheets!', 'success');
@@ -4305,7 +4380,12 @@
                 callBackend('deleteOperatorById', { id })
                     .then((res) => {
                         if (res && res.success) {
-                            appState.operators = res.operators || [];
+                            if (Array.isArray(res.operators)) {
+                                appState.operators = res.operators;
+                            } else {
+                                appState.operators = appState.operators.filter((o) => String(o.id) !== String(id));
+                            }
+                            saveLiveCache();
                             renderOperatorTable();
                             showToast('Operator dihapus dari Google Sheets.', 'info');
                         } else {
@@ -4341,7 +4421,7 @@
             renderAdminArchiveTable();
         }
 
-        function renderAdminArchiveTable() {
+        function renderAdminArchiveTable(skipIcons = false) {
             const tbody = document.getElementById('adminArchiveTableBody');
             if (!tbody) return;
 
@@ -4464,7 +4544,7 @@
                     controlsEl.innerHTML = prevBtn + pageButtons + nextBtn;
                 }
             }
-            lucide.createIcons();
+            if (!skipIcons) lucide.createIcons();
         }
 
         function toggleStatusTransaksi(id) {
@@ -4482,6 +4562,7 @@
                         if (res && res.success) {
                             const idx = appState.transaksi.findIndex((t) => t.id === id);
                             if (idx !== -1) appState.transaksi[idx].status = 'Batal';
+                            saveLiveCache();
                             renderAllUI();
                             showToast('Status nomor diperbarui di Google Sheets.', 'info');
                         } else {
@@ -4602,6 +4683,7 @@
                         if (res && res.success) {
                             appState.settings = res.settings ? { ...appState.settings, ...res.settings } : updatedSettings;
                             appState.tempUploadedLogo = '';
+                            saveLiveCache();
                             applyBrandingAndLogo();
                             showToast('Identitas dan logo tersimpan permanen di Google Sheets!', 'success');
                         } else {
@@ -4699,6 +4781,7 @@
                             appState.settings.certTemplateSlideId = slideIdOrUrl;
                             appState.settings.certOutputFolderId = folderIdOrUrl;
                         }
+                        saveLiveCache();
                         applyBrandingAndLogo();
                         showToast('Pengaturan template Google Slides tersimpan!', 'success');
                     } else {
