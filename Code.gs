@@ -405,14 +405,16 @@ function generateNomorDokumen(payload) {
       }
     }
 
-    const jumlah = Math.min(50, Math.max(1, parseInt(payload.jumlah, 10) || 1));
+    const jumlah = Math.min(500, Math.max(1, parseInt(payload.jumlah, 10) || 1));
     const startUrut = maxUrut + 1;
     const kodeKlas = String(payload.kodeKlasifikasi || 'UM.01').replace(/^'+/, '').trim();
     const safeKodeKlas = "'" + kodeKlas;
     const baseTime = new Date().getTime();
     const timestamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm:ss');
     const peran = String(payload.peran || '').trim();
-    const penerimaList = Array.isArray(payload.penerimaList) ? payload.penerimaList : [];
+    const rawTujuanList = Array.isArray(payload.tujuanList)
+      ? payload.tujuanList
+      : (Array.isArray(payload.penerimaList) ? payload.penerimaList : []);
 
     let uploadedArchive = null;
     if (jumlah === 1 && payload.archiveFile && payload.archiveFile.base64) {
@@ -438,10 +440,22 @@ function generateNomorDokumen(payload) {
       const fileNameItem = (k === 0 && uploadedArchive) ? uploadedArchive.name : '';
 
       let tujuanItem = String(payload.tujuan || '').trim();
-      if (jenis === 'SERTIFIKAT' && penerimaList.length > 0) {
-        tujuanItem = penerimaList.length === 1
-          ? String(penerimaList[0] || tujuanItem).trim()
-          : String(penerimaList[k] || tujuanItem).trim();
+      let perihalItem = String(payload.perihal || '').trim();
+      if (rawTujuanList.length > 0) {
+        const rawLine = rawTujuanList.length === 1
+          ? String(rawTujuanList[0] || '').trim()
+          : String(rawTujuanList[k] || '').trim();
+        if (rawLine) {
+          const pipeIdx = rawLine.indexOf('|');
+          if (pipeIdx !== -1) {
+            const customTujuan = rawLine.slice(0, pipeIdx).trim();
+            const customPerihal = rawLine.slice(pipeIdx + 1).trim();
+            if (customTujuan) tujuanItem = customTujuan;
+            if (customPerihal) perihalItem = customPerihal;
+          } else {
+            tujuanItem = rawLine;
+          }
+        }
       }
 
       masterRows.push([
@@ -450,7 +464,7 @@ function generateNomorDokumen(payload) {
         currentUrut,
         jenis,
         safeKodeKlas,
-        payload.perihal,
+        perihalItem,
         tujuanItem,
         payload.tanggal,
         payload.pemohon,
@@ -465,7 +479,7 @@ function generateNomorDokumen(payload) {
         "'" + paddedNo,
         nomorLengkap,
         safeKodeKlas,
-        payload.perihal,
+        perihalItem,
         tujuanItem,
         payload.tanggal,
         payload.pemohon,
@@ -478,7 +492,7 @@ function generateNomorDokumen(payload) {
         nomorUrut: currentUrut,
         jenis: jenis,
         kodeKlasifikasi: kodeKlas,
-        perihal: payload.perihal,
+        perihal: perihalItem,
         tujuan: tujuanItem,
         tanggal: payload.tanggal,
         pemohon: payload.pemohon,

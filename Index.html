@@ -1142,23 +1142,31 @@
                     </div>
                 </div>
 
-                <!-- Pilihan Jumlah Nomor (1, 5, 10, ..., 50) -->
-                <div>
-                    <label class="block text-xs font-bold text-ink mb-1.5">Jumlah Nomor *</label>
-                    <select id="inputJumlahNomor" onchange="updateLiveNumberPreview()"
-                        class="w-full px-4 py-3 rounded-2xl bg-[#F8F9FE] text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-[#6656A6]">
-                        <option value="1" selected>1 Nomor (Standar)</option>
-                        <option value="5">5 Nomor (Kelipatan 5)</option>
-                        <option value="10">10 Nomor</option>
-                        <option value="15">15 Nomor</option>
-                        <option value="20">20 Nomor</option>
-                        <option value="25">25 Nomor</option>
-                        <option value="30">30 Nomor</option>
-                        <option value="35">35 Nomor</option>
-                        <option value="40">40 Nomor</option>
-                        <option value="45">45 Nomor</option>
-                        <option value="50">50 Nomor (Maksimal)</option>
-                    </select>
+                <!-- Pilihan Jumlah Nomor (Bebas 1 s/d 500) -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label for="inputJumlahNomor" class="block text-xs font-bold text-ink">Jumlah Nomor *</label>
+                        <span class="text-[10px] text-muted">Isi angka bebas (1 &ndash; 500)</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <input type="number" id="inputJumlahNomor" min="1" max="500" value="1" required
+                            oninput="updateLiveNumberPreview()"
+                            class="w-full sm:w-32 px-4 py-2.5 rounded-2xl bg-[#F8F9FE] text-sm font-extrabold text-ink focus:outline-none focus:ring-2 focus:ring-[#6656A6]" />
+                        <div class="flex items-center flex-wrap gap-1.5">
+                            <button type="button" onclick="setJumlahNomorQuick(1)"
+                                class="px-2.5 py-1.5 rounded-full bg-[#F8F9FE] hover:bg-[#EFEBF9] text-[#6656A6] text-[11px] font-bold transition-colors">1</button>
+                            <button type="button" onclick="setJumlahNomorQuick(5)"
+                                class="px-2.5 py-1.5 rounded-full bg-[#F8F9FE] hover:bg-[#EFEBF9] text-[#6656A6] text-[11px] font-bold transition-colors">5</button>
+                            <button type="button" onclick="setJumlahNomorQuick(10)"
+                                class="px-2.5 py-1.5 rounded-full bg-[#F8F9FE] hover:bg-[#EFEBF9] text-[#6656A6] text-[11px] font-bold transition-colors">10</button>
+                            <button type="button" onclick="setJumlahNomorQuick(25)"
+                                class="px-2.5 py-1.5 rounded-full bg-[#F8F9FE] hover:bg-[#EFEBF9] text-[#6656A6] text-[11px] font-bold transition-colors">25</button>
+                            <button type="button" onclick="setJumlahNomorQuick(50)"
+                                class="px-2.5 py-1.5 rounded-full bg-[#F8F9FE] hover:bg-[#EFEBF9] text-[#6656A6] text-[11px] font-bold transition-colors">50</button>
+                            <button type="button" onclick="setJumlahNomorQuick(100)"
+                                class="px-2.5 py-1.5 rounded-full bg-[#F8F9FE] hover:bg-[#EFEBF9] text-[#6656A6] text-[11px] font-bold transition-colors">100</button>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Live Preview Nomor yang Akan Didapat -->
@@ -1204,17 +1212,22 @@
                         class="w-full px-4 py-3 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#F37A54]" />
                 </div>
 
-                <!-- Khusus Sertifikat Bulk (> 1): Daftar Nama Penerima Per Baris -->
-                <div id="bulkPenerimaWrapper" class="hidden space-y-1.5">
-                    <div class="flex items-center justify-between">
-                        <label class="block text-xs font-bold text-ink">Daftar Nama Penerima (1 Nama per Baris)</label>
-                        <span id="bulkPenerimaCountBadge"
-                            class="px-2 py-0.5 rounded-full bg-[#FDECE7] text-[#F37A54] text-[10px] font-bold">0
-                            Nama</span>
+                <!-- Khusus Pengambilan Massal (> 1): Daftar Tujuan Per Baris (Surat, SK, & Sertifikat) -->
+                <div id="bulkTujuanWrapper" class="hidden space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label id="bulkTujuanLabel" for="inputTujuanBulk" class="block text-xs font-bold text-ink">
+                            Daftar Tujuan per Nomor (1 Tujuan per Baris)
+                        </label>
+                        <span id="bulkTujuanCountBadge"
+                            class="px-2 py-0.5 rounded-full bg-[#EFEBF9] text-[#6656A6] text-[10px] font-bold shrink-0">0
+                            Baris</span>
                     </div>
-                    <textarea id="inputPenerimaBulk" rows="4" oninput="updateBulkPenerimaCount()"
-                        placeholder="Opsional untuk cetak massal. Contoh:&#10;Budi Santoso, S.Kom.&#10;Siti Rahmawati, M.T.&#10;(Jika kosong, semua sertifikat memakai isi kolom Penerima di atas)"
-                        class="w-full px-4 py-3 rounded-2xl bg-[#F8F9FE] text-xs text-ink focus:outline-none focus:ring-2 focus:ring-[#F37A54]"></textarea>
+                    <textarea id="inputTujuanBulk" rows="4" oninput="updateBulkTujuanCount()"
+                        placeholder="Opsional jika tiap nomor tujuannya berbeda (1 baris = 1 nomor).&#10;Jika perihal juga beda, pisahkan dengan tanda | :&#10;Dekan Fakultas Teknik | Undangan Khusus Teknik"
+                        class="w-full px-4 py-3 rounded-2xl bg-[#F8F9FE] text-xs text-ink focus:outline-none focus:ring-2 focus:ring-[#6656A6]"></textarea>
+                    <p id="bulkTujuanHint" class="text-[11px] text-muted">
+                        Baris ke-1 untuk nomor ke-1, dst. Jika kosong, semua memakai Tujuan &amp; Perihal utama di atas.
+                    </p>
                 </div>
 
                 <!-- Pencarian Cepat Nama Staff / Operator (Ketik min. 2 huruf) -->
@@ -1327,6 +1340,7 @@
                     <i data-lucide="file-down" class="w-4 h-4"></i>
                     <span>Download Sertifikat PDF</span>
                 </button>
+                <div id="bulkPdfButtonsContainer" class="hidden flex-col gap-2"></div>
                 <div class="flex flex-col sm:flex-row gap-2.5">
                     <button id="btnCopyMainResult" onclick="copyIssuedNumber()"
                         class="flex-1 py-3 px-4 rounded-full bg-[#1E1D24] text-white text-xs sm:text-sm font-bold hover:bg-[#6656A6] transition-colors flex items-center justify-center gap-2">
@@ -3056,16 +3070,20 @@
             clearTakeArchiveFile();
 
             const peranWrapper = document.getElementById('peranFieldWrapper');
-            const bulkWrapper = document.getElementById('bulkPenerimaWrapper');
+            const bulkWrapper = document.getElementById('bulkTujuanWrapper');
+            const bulkLabel = document.getElementById('bulkTujuanLabel');
+            const bulkTextarea = document.getElementById('inputTujuanBulk');
             document.getElementById('inputPeran').value = '';
-            document.getElementById('inputPenerimaBulk').value = '';
-            updateBulkPenerimaCount();
+            if (bulkTextarea) bulkTextarea.value = '';
+            updateBulkTujuanCount();
 
             if (isSurat) {
                 document.getElementById('labelPerihal').innerText = 'Perihal Surat *';
                 document.getElementById('inputPerihal').placeholder = 'Contoh: Undangan Rapat Koordinasi Akademik';
                 document.getElementById('labelTujuan').innerText = 'Tujuan Surat *';
                 document.getElementById('inputTujuan').placeholder = 'Contoh: Dekan Fakultas / Pimpinan Unit';
+                if (bulkLabel) bulkLabel.innerText = 'Daftar Tujuan Surat per Nomor (1 Tujuan per Baris)';
+                if (bulkTextarea) bulkTextarea.placeholder = 'Opsional jika tiap nomor tujuannya berbeda. Contoh:\nDekan Fakultas Pertanian\nDekan Fakultas Teknik\n(Opsional perihal beda: Tujuan | Perihal Khusus)';
                 peranWrapper.classList.add('hidden');
                 bulkWrapper.classList.add('hidden');
             } else if (isSk) {
@@ -3073,6 +3091,8 @@
                 document.getElementById('inputPerihal').placeholder = 'Contoh: Penetapan Panitia Kegiatan Akademik';
                 document.getElementById('labelTujuan').innerText = 'Ditetapkan Untuk / Unit Terkait *';
                 document.getElementById('inputTujuan').placeholder = 'Contoh: Tim Pelaksana / Program Studi';
+                if (bulkLabel) bulkLabel.innerText = 'Daftar Penerima / Unit SK per Nomor (1 per Baris)';
+                if (bulkTextarea) bulkTextarea.placeholder = 'Opsional jika tiap nomor SK penerimanya berbeda. Contoh:\nTim Pelaksana Akademik\nProgram Studi Agribisnis\n(Opsional perihal beda: Tujuan | Perihal Khusus)';
                 peranWrapper.classList.add('hidden');
                 bulkWrapper.classList.add('hidden');
             } else {
@@ -3080,6 +3100,8 @@
                 document.getElementById('inputPerihal').placeholder = 'Contoh: Seminar Nasional Transformasi Digital';
                 document.getElementById('labelTujuan').innerText = 'Nama Penerima / Kategori *';
                 document.getElementById('inputTujuan').placeholder = 'Contoh: Budi Santoso / Peserta';
+                if (bulkLabel) bulkLabel.innerText = 'Daftar Nama Penerima Sertifikat (1 Nama per Baris)';
+                if (bulkTextarea) bulkTextarea.placeholder = 'Opsional untuk cetak massal. Contoh:\nBudi Santoso, S.Kom.\nSiti Rahmawati, M.T.\n(Jika kosong, semua memakai isi kolom Penerima di atas)';
                 peranWrapper.classList.remove('hidden');
                 bulkWrapper.classList.add('hidden');
             }
@@ -3099,14 +3121,21 @@
             if (pemohonOperatorAC) pemohonOperatorAC.reset();
             clearTakeArchiveFile();
             document.getElementById('peranFieldWrapper').classList.add('hidden');
-            document.getElementById('bulkPenerimaWrapper').classList.add('hidden');
+            document.getElementById('bulkTujuanWrapper').classList.add('hidden');
         }
 
-        function updateBulkPenerimaCount() {
-            const raw = document.getElementById('inputPenerimaBulk').value || '';
+        function setJumlahNomorQuick(val) {
+            const input = document.getElementById('inputJumlahNomor');
+            if (!input) return;
+            input.value = String(Math.min(500, Math.max(1, parseInt(val, 10) || 1)));
+            updateLiveNumberPreview();
+        }
+
+        function updateBulkTujuanCount() {
+            const raw = document.getElementById('inputTujuanBulk').value || '';
             const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-            const badge = document.getElementById('bulkPenerimaCountBadge');
-            if (badge) badge.innerText = `${lines.length} Nama`;
+            const badge = document.getElementById('bulkTujuanCountBadge');
+            if (badge) badge.innerText = `${lines.length} Baris`;
         }
 
         function updateLiveNumberPreview() {
@@ -3115,11 +3144,12 @@
             const selectEl = document.getElementById('selectKlasifikasiSurat');
             const selectedKode = (selectEl && selectEl.value) ? selectEl.value.trim() : '';
             const displayKode = selectedKode || '{Kode}';
-            const jumlah = parseInt(document.getElementById('inputJumlahNomor').value, 10) || 1;
+            const rawJumlah = parseInt(document.getElementById('inputJumlahNomor').value, 10);
+            const jumlah = Math.min(500, Math.max(1, isNaN(rawJumlah) ? 1 : rawJumlah));
 
-            const bulkWrapper = document.getElementById('bulkPenerimaWrapper');
+            const bulkWrapper = document.getElementById('bulkTujuanWrapper');
             if (bulkWrapper) {
-                if (jenis === 'SERTIFIKAT' && jumlah > 1) {
+                if (jumlah > 1) {
                     bulkWrapper.classList.remove('hidden');
                 } else {
                     bulkWrapper.classList.add('hidden');
@@ -3166,8 +3196,8 @@
             btn.innerHTML = `<span>Memproses Nomor...</span>`;
 
             const jenis = document.getElementById('docTypeInput').value;
-            const jumlah = Math.min(50, Math.max(1, parseInt(document.getElementById('inputJumlahNomor').value, 10) || 1));
-            const rawBulkNames = (document.getElementById('inputPenerimaBulk').value || '')
+            const jumlah = Math.min(500, Math.max(1, parseInt(document.getElementById('inputJumlahNomor').value, 10) || 1));
+            const rawBulkLines = (document.getElementById('inputTujuanBulk').value || '')
                 .split(/\r?\n/)
                 .map(s => s.trim())
                 .filter(Boolean);
@@ -3181,7 +3211,8 @@
                 tanggal: document.getElementById('inputTanggalDoc').value,
                 pemohon: document.getElementById('inputPemohon').value.trim(),
                 peran: jenis === 'SERTIFIKAT' ? document.getElementById('inputPeran').value.trim() : '',
-                penerimaList: (jenis === 'SERTIFIKAT' && jumlah > 1 && rawBulkNames.length > 0) ? rawBulkNames : [],
+                tujuanList: (jumlah > 1 && rawBulkLines.length > 0) ? rawBulkLines : [],
+                penerimaList: (jenis === 'SERTIFIKAT' && jumlah > 1 && rawBulkLines.length > 0) ? rawBulkLines : [],
                 archiveFile: (jumlah === 1 && appState.pendingTakeArchive) ? appState.pendingTakeArchive : null
             };
 
@@ -3195,10 +3226,22 @@
                         const seq = startSeq + k;
                         const nomorLengkap = buildFormattedNumber(payload.jenis, seq, payload.kodeKlasifikasi);
                         let tujuanItem = payload.tujuan;
-                        if (payload.jenis === 'SERTIFIKAT' && payload.penerimaList.length > 0) {
-                            tujuanItem = payload.penerimaList.length === 1
-                                ? payload.penerimaList[0]
-                                : (payload.penerimaList[k] || payload.tujuan);
+                        let perihalItem = payload.perihal;
+                        if (payload.tujuanList.length > 0) {
+                            const rawLine = payload.tujuanList.length === 1
+                                ? payload.tujuanList[0]
+                                : (payload.tujuanList[k] || '');
+                            if (rawLine) {
+                                const pipeIdx = rawLine.indexOf('|');
+                                if (pipeIdx !== -1) {
+                                    const customTujuan = rawLine.slice(0, pipeIdx).trim();
+                                    const customPerihal = rawLine.slice(pipeIdx + 1).trim();
+                                    if (customTujuan) tujuanItem = customTujuan;
+                                    if (customPerihal) perihalItem = customPerihal;
+                                } else {
+                                    tujuanItem = rawLine;
+                                }
+                            }
                         }
                         const newRecord = {
                             id: `TRX-${baseTime}-${k}`,
@@ -3206,7 +3249,7 @@
                             nomorUrut: seq,
                             jenis: payload.jenis,
                             kodeKlasifikasi: payload.kodeKlasifikasi,
-                            perihal: payload.perihal,
+                            perihal: perihalItem,
                             tujuan: tujuanItem,
                             tanggal: payload.tanggal,
                             pemohon: payload.pemohon,
@@ -3300,12 +3343,37 @@
                 }
             }
 
-            if (btnDownloadPdf) {
-                if (isSertifikat) {
+            const bulkPdfBox = document.getElementById('bulkPdfButtonsContainer');
+            if (btnDownloadPdf && bulkPdfBox) {
+                if (isSertifikat && records.length > 50) {
+                    btnDownloadPdf.classList.add('hidden');
+                    btnDownloadPdf.classList.remove('inline-flex');
+                    bulkPdfBox.classList.remove('hidden');
+                    bulkPdfBox.classList.add('flex');
+                    const chunkButtons = [];
+                    for (let start = 0; start < records.length; start += 50) {
+                        const end = Math.min(start + 50, records.length);
+                        const chunkIds = records.slice(start, end).map((r) => r.id);
+                        chunkButtons.push(`
+                            <button type="button" onclick='downloadCertificatePdf(${JSON.stringify(chunkIds)}, this)'
+                                class="w-full py-2.5 px-4 rounded-full bg-[#F37A54] text-white text-xs font-bold hover:bg-[#DF6640] transition-colors inline-flex items-center justify-center gap-2 shadow-sm">
+                                <i data-lucide="file-down" class="w-4 h-4"></i>
+                                <span>Download Sertifikat PDF (${start + 1}&ndash;${end} dari ${records.length})</span>
+                            </button>
+                        `);
+                    }
+                    bulkPdfBox.innerHTML = chunkButtons.join('');
+                } else if (isSertifikat) {
+                    bulkPdfBox.classList.add('hidden');
+                    bulkPdfBox.classList.remove('flex');
+                    bulkPdfBox.innerHTML = '';
                     btnDownloadPdf.classList.remove('hidden');
                     btnDownloadPdf.classList.add('inline-flex');
                     btnDownloadPdf.innerHTML = `<i data-lucide="file-down" class="w-4 h-4"></i><span>${isBulk ? `Download ${records.length} Sertifikat (PDF)` : 'Download Sertifikat PDF'}</span>`;
                 } else {
+                    bulkPdfBox.classList.add('hidden');
+                    bulkPdfBox.classList.remove('flex');
+                    bulkPdfBox.innerHTML = '';
                     btnDownloadPdf.classList.add('hidden');
                     btnDownloadPdf.classList.remove('inline-flex');
                 }
@@ -3327,8 +3395,8 @@
                 listContainer.innerHTML = records.map((r, idx) =>
                     `<div class="flex items-center justify-between py-1 border-b border-[#EFEDF8] last:border-0">
                         <span class="text-subtle mr-2">${idx + 1}.</span>
-                        <span class="font-bold flex-1 select-all">${r.nomorLengkap}</span>
-                        ${r.tujuan ? `<span class="text-[10px] text-muted truncate max-w-[140px] ml-2">${r.tujuan}</span>` : ''}
+                        <span class="font-bold flex-1 select-all">${escapeHtml(r.nomorLengkap)}</span>
+                        ${r.tujuan ? `<span class="text-[10px] text-muted truncate max-w-[150px] ml-2" title="${escapeHtml(r.tujuan)}${r.perihal ? ' — ' + escapeHtml(r.perihal) : ''}">${escapeHtml(r.tujuan)}</span>` : ''}
                     </div>`
                 ).join('');
 
