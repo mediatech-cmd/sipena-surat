@@ -137,7 +137,7 @@ function doPost(e) {
 function ensureDatabaseReady(ssOpt) {
   const ss = ssOpt || getDbSpreadsheet();
   const cache = CacheService.getScriptCache();
-  if (cache && cache.get('SIPENA_DB_READY_V4') === '1') {
+  if (cache && cache.get('SIPENA_DB_READY_V5') === '1') {
     return ss;
   }
   if (
@@ -152,7 +152,7 @@ function ensureDatabaseReady(ssOpt) {
     migrateUsersAndOperatorsOnce(ss);
   }
   if (cache) {
-    try { cache.put('SIPENA_DB_READY_V4', '1', 21600); } catch (e) {}
+    try { cache.put('SIPENA_DB_READY_V5', '1', 21600); } catch (e) {}
   }
   return ss;
 }
@@ -336,79 +336,192 @@ function setupDatabase() {
 
   // Tandai database siap di cache selama 6 jam
   try {
-    CacheService.getScriptCache().put('SIPENA_DB_READY_V4', '1', 21600);
+    CacheService.getScriptCache().put('SIPENA_DB_READY_V5', '1', 21600);
   } catch (e) {}
 
   return 'Setup Database Berhasil!';
 }
 
 /**
- * Migrasi satu kali:
- * 1. Upgrade USR-01 ('admin') dari 'Admin' ke 'Super Admin'
- * 2. Sinkronkan operator dari Daftar_Operator ke Users agar bisa login dengan role 'Operator'
+ * Helper deduplikasi baris ganda di sheet Users berdasarkan Username / Nama_Lengkap.
+ * Prioritas baris yang dipertahankan: USR-01 > role bukan 'Operator' > password sudah diubah (!== 'sipena2026') > baris pertama.
+ */
+function deduplicateUsersSheet(sheetUsers) {
+  if (!sheetUsers) return { removedCount: 0, rows: [] };
+  ensureSheetMinColumns(sheetUsers, 7);
+  const uLastRow = sheetUsers.getLastRow();
+  if (uLastRow < 2) return { removedCount: 0, rows: [] };
+
+  const uData = sheetUsers.getRange(2, 1, uLastRow - 1, 7).getValues();
+  const scored = uData.map((row, idx) => {
+    const id = String(row[0] || '').trim();
+    const uname = String(row[1] || '').trim().toLowerCase();
+    const pass = String(row[2] || '').trim();
+    const nama = String(row[3] || '').trim().toLowerCase();
+    const role = String(row[4] || '').trim();
+
+    let priority = 0;
+    if (id === 'USR-01') priority += 100;
+    if (role && role !== 'Operator') priority += 10;
+    if (pass && pass !== 'sipena2026') priority += 5;
+
+    return { row, idx, id, uname, nama, priority };
+  });
+
+  // Pilih pemenang berdasarkan prioritas tertinggi lalu indeks paling awal
+  const byPriority = scored.slice().sort((a, b) => {
+    if (b.priority !== a.priority) return b.priority - a.priority;
+    return a.idx - b.idx;
+  });
+
+  const seenUsernames = {};
+  const seenNames = {};
+  const keptIndices = {};
+  let removedCount = 0;
+
+  for (let i = 0; i < byPriority.length; i++) {
+    const item = byPriority[i];
+    const hasDupUser = item.uname && seenUsernames[item.uname];
+    const hasDupName = item.nama && seenNames[item.nama];
+    if (hasDupUser || hasDupName) {
+      removedCount++;
+      continue;
+    }
+    if (item.uname) seenUsernames[item.uname] = true;
+    if (item.nama) seenNames[item.nama] = true;
+    keptIndices[item.idx] = true;
+  }
+
+  const cleanRows = [];
+  for (let j = 0; j < uData.length; j++) {
+    if (keptIndices[j]) {
+      cleanRows.push(uData[j]);
+    }
+  }
+
+  if (removedCount > 0) {
+    if (cleanRows.length > 0) {
+      sheetUsers.getRange(2, 1, cleanRows.length, 7).setValues(cleanRows);
+    }
+    const newEndRow = cleanRows.length + 1;
+    const rowsToDelete = uLastRow - newEndRow;
+    if (rowsToDelete > 0) {
+      sheetUsers.deleteRows(newEndRow + 1, rowsToDelete);
+    }
+  }
+
+  return { removedCount: removedCount, rows: cleanRows };
+}
+
+/**
+ * Fungsi manual opsional dari Apps Script Editor untuk membersihkan user ganda sewaktu-waktu.
+ */
+function cleanupDuplicateUsers() {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
+    const ss = getDbSpreadsheet();
+    const sheetUsers = ss.getSheetByName('Users');
+    if (!sheetUsers) {
+      return { success: false, message: 'Sheet Users tidak ditemukan.' };
+    }
+    const result = deduplicateUsersSheet(sheetUsers);
+    return {
+      success: true,
+      removedCount: result.removedCount,
+      remainingUsers: result.rows.length
+    };
+  } catch (e) {
+    return { success: false, message: 'Gagal membersihkan user duplikat: ' + e.toString() };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Migrasi satu kali (permanen via PropertiesService + Double-Checked Locking):
+ * 1. Deduplikasi baris ganda di sheet Users
+ * 2. Upgrade USR-01 ('admin') dari 'Admin' ke 'Super Admin'
+ * 3. Sinkronkan operator dari Daftar_Operator ke Users agar bisa login dengan role 'Operator'
  */
 function migrateUsersAndOperatorsOnce(ss) {
-  const sheetUsers = ss.getSheetByName('Users');
-  if (!sheetUsers) return;
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('SIPENA_USERS_MIGRATED_V5') === '1') return;
 
-  ensureSheetMinColumns(sheetUsers, 7);
-  if (sheetUsers.getLastRow() >= 1 && !String(sheetUsers.getRange('G1').getValue()).trim()) {
-    sheetUsers.getRange('G1').setValue('Unit_Jabatan').setFontWeight('bold').setBackground('#EFEDF8');
-  }
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
+    // Double-check setelah memperoleh lock agar request paralel tidak menyalin ulang
+    if (props.getProperty('SIPENA_USERS_MIGRATED_V5') === '1') return;
 
-  const uLastRow = sheetUsers.getLastRow();
-  const uData = uLastRow > 1 ? sheetUsers.getRange(2, 1, uLastRow - 1, 7).getValues() : [];
-  const existingUsernames = {};
-  const existingNames = {};
+    const sheetUsers = ss.getSheetByName('Users');
+    if (!sheetUsers) return;
 
-  for (let i = 0; i < uData.length; i++) {
-    const id = String(uData[i][0] || '').trim();
-    const uname = String(uData[i][1] || '').trim().toLowerCase();
-    const nama = String(uData[i][3] || '').trim().toLowerCase();
-    const role = String(uData[i][4] || '').trim();
-    if (uname) existingUsernames[uname] = true;
-    if (nama) existingNames[nama] = true;
-    if (id === 'USR-01' && role === 'Admin') {
-      sheetUsers.getRange(i + 2, 5).setValue('Super Admin');
+    ensureSheetMinColumns(sheetUsers, 7);
+    if (sheetUsers.getLastRow() >= 1 && !String(sheetUsers.getRange('G1').getValue()).trim()) {
+      sheetUsers.getRange('G1').setValue('Unit_Jabatan').setFontWeight('bold').setBackground('#EFEDF8');
     }
-  }
 
-  const sheetOps = ss.getSheetByName('Daftar_Operator');
-  if (!sheetOps || sheetOps.getLastRow() < 2) return;
-  const opData = sheetOps.getRange(2, 1, sheetOps.getLastRow() - 1, 4).getValues();
-  const rowsToAdd = [];
+    // 1. Bersihkan duplikat yang sudah terlanjur terbentuk (2 RPC jika ada duplikat)
+    const dedup = deduplicateUsersSheet(sheetUsers);
+    const uData = dedup.rows;
+    const existingUsernames = {};
+    const existingNames = {};
 
-  for (let j = 0; j < opData.length; j++) {
-    const opId = String(opData[j][0] || '').trim();
-    const opNama = String(opData[j][1] || '').trim();
-    const opUnit = String(opData[j][2] || '').trim();
-    const opStatus = String(opData[j][3] || 'Aktif').trim() || 'Aktif';
-    if (!opNama || existingNames[opNama.toLowerCase()]) continue;
-
-    let baseUname = opNama.toLowerCase().replace(/[^a-z0-9]/g, '');
-    if (!baseUname) baseUname = 'operator' + (j + 1);
-    let candidate = baseUname.substring(0, 20);
-    let suffix = 1;
-    while (existingUsernames[candidate]) {
-      candidate = baseUname.substring(0, 16) + suffix;
-      suffix++;
+    for (let i = 0; i < uData.length; i++) {
+      const id = String(uData[i][0] || '').trim();
+      const uname = String(uData[i][1] || '').trim().toLowerCase();
+      const nama = String(uData[i][3] || '').trim().toLowerCase();
+      const role = String(uData[i][4] || '').trim();
+      if (uname) existingUsernames[uname] = true;
+      if (nama) existingNames[nama] = true;
+      if (id === 'USR-01' && role === 'Admin') {
+        sheetUsers.getRange(i + 2, 5).setValue('Super Admin');
+      }
     }
-    existingUsernames[candidate] = true;
-    existingNames[opNama.toLowerCase()] = true;
 
-    rowsToAdd.push([
-      opId ? ('USR-' + opId) : ('USR-OP-' + (j + 1)),
-      candidate,
-      'sipena2026',
-      opNama,
-      'Operator',
-      opStatus,
-      opUnit
-    ]);
-  }
+    const sheetOps = ss.getSheetByName('Daftar_Operator');
+    if (sheetOps && sheetOps.getLastRow() >= 2) {
+      const opData = sheetOps.getRange(2, 1, sheetOps.getLastRow() - 1, 4).getValues();
+      const rowsToAdd = [];
 
-  if (rowsToAdd.length > 0) {
-    sheetUsers.getRange(sheetUsers.getLastRow() + 1, 1, rowsToAdd.length, 7).setValues(rowsToAdd);
+      for (let j = 0; j < opData.length; j++) {
+        const opId = String(opData[j][0] || '').trim();
+        const opNama = String(opData[j][1] || '').trim();
+        const opUnit = String(opData[j][2] || '').trim();
+        const opStatus = String(opData[j][3] || 'Aktif').trim() || 'Aktif';
+        if (!opNama || existingNames[opNama.toLowerCase()]) continue;
+
+        let baseUname = opNama.toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (!baseUname) baseUname = 'operator' + (j + 1);
+        let candidate = baseUname.substring(0, 20);
+        let suffix = 1;
+        while (existingUsernames[candidate]) {
+          candidate = baseUname.substring(0, 16) + suffix;
+          suffix++;
+        }
+        existingUsernames[candidate] = true;
+        existingNames[opNama.toLowerCase()] = true;
+
+        rowsToAdd.push([
+          opId ? ('USR-' + opId) : ('USR-OP-' + (j + 1)),
+          candidate,
+          'sipena2026',
+          opNama,
+          'Operator',
+          opStatus,
+          opUnit
+        ]);
+      }
+
+      if (rowsToAdd.length > 0) {
+        sheetUsers.getRange(sheetUsers.getLastRow() + 1, 1, rowsToAdd.length, 7).setValues(rowsToAdd);
+      }
+    }
+
+    props.setProperty('SIPENA_USERS_MIGRATED_V5', '1');
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -1181,12 +1294,38 @@ function readUsersList(ss) {
   return list;
 }
 
-function saveUserAccount(item) {
-  try {
-    if (item.actorRole && item.actorRole !== 'Super Admin') {
-      return { success: false, message: 'Akses ditolak: hanya Super Admin yang dapat menambah akun.' };
+function findOperatorRowForUser(opSheet, userId, fallbackNama) {
+  if (!opSheet) return -1;
+  const lastRow = opSheet.getLastRow();
+  if (lastRow < 2) return -1;
+
+  const targetId = String(userId || '').trim();
+  const strippedId = targetId.replace(/^USR-/, '');
+  const targetNama = String(fallbackNama || '').trim().toLowerCase();
+  const rows = opSheet.getRange(2, 1, lastRow - 1, 2).getValues();
+
+  for (let i = 0; i < rows.length; i++) {
+    const rowId = String(rows[i][0] || '').trim();
+    const rowNama = String(rows[i][1] || '').trim().toLowerCase();
+    if (
+      (targetId && rowId === targetId) ||
+      (strippedId && rowId === strippedId) ||
+      (targetNama && rowNama === targetNama)
+    ) {
+      return i + 2;
     }
-    const ss = ensureDatabaseReady();
+  }
+  return -1;
+}
+
+function saveUserAccount(item) {
+  if (item.actorRole && item.actorRole !== 'Super Admin') {
+    return { success: false, message: 'Akses ditolak: hanya Super Admin yang dapat menambah akun.' };
+  }
+  const ss = ensureDatabaseReady();
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
     const sheet = ss.getSheetByName('Users');
     ensureSheetMinColumns(sheet, 7);
 
@@ -1242,6 +1381,8 @@ function saveUserAccount(item) {
     };
   } catch (e) {
     return { success: false, message: e.toString() };
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -1293,10 +1434,10 @@ function updateUserAccount(item) {
       cleanUnit
     ]]);
 
-    // Sinkronkan ke Daftar_Operator jika baris dengan ID atau nama lama ada
+    // Sinkronkan ke Daftar_Operator jika baris dengan ID / stripped ID / nama lama ada
     const opSheet = ss.getSheetByName('Daftar_Operator');
     if (opSheet) {
-      const opRow = findRowIndexById(opSheet, item.id);
+      const opRow = findOperatorRowForUser(opSheet, item.id, existingRow[3]);
       if (opRow !== -1) {
         opSheet.getRange(opRow, 2, 1, 3).setValues([[cleanNama, cleanUnit, cleanStatus]]);
       }
@@ -1329,12 +1470,14 @@ function deleteUserAccountById(id, actorRole) {
     const ss = ensureDatabaseReady();
     const sheet = ss.getSheetByName('Users');
     const rowNum = findRowIndexById(sheet, id);
+    let oldNama = '';
     if (rowNum !== -1) {
+      oldNama = String(sheet.getRange(rowNum, 4).getValue() || '').trim();
       sheet.deleteRow(rowNum);
     }
     const opSheet = ss.getSheetByName('Daftar_Operator');
     if (opSheet) {
-      const opRow = findRowIndexById(opSheet, id);
+      const opRow = findOperatorRowForUser(opSheet, id, oldNama);
       if (opRow !== -1) opSheet.deleteRow(opRow);
     }
     return { success: true, id: String(id) };
