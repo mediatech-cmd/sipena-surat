@@ -1984,7 +1984,21 @@
         // Biarkan kosong ('') jika file ini dijalankan langsung dari Google Apps Script (HtmlService).
         const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzScM-U-1LKTsJEKXhp62tIdv38yn6mfkBt25QKE659OEwCzid8Uyg7WASnO77KVhg/exec';
 
-        const CURRENT_YEAR = new Date().getFullYear();
+        function getTodayWibDateStr() {
+            try {
+                return new Intl.DateTimeFormat('en-CA', {
+                    timeZone: 'Asia/Jakarta',
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit'
+                }).format(new Date());
+            } catch (e) {
+                const wib = new Date(Date.now() + 7 * 60 * 60 * 1000);
+                return wib.toISOString().split('T')[0];
+            }
+        }
+
+        const CURRENT_YEAR = parseInt(getTodayWibDateStr().slice(0, 4), 10) || new Date().getFullYear();
         const HAS_GAS_RUN = typeof google !== 'undefined' && google.script && google.script.run;
         const HAS_EXTERNAL_API = Boolean(GAS_API_URL && GAS_API_URL.trim().startsWith('http'));
         const IS_PREVIEW = !HAS_GAS_RUN && !HAS_EXTERNAL_API;
@@ -3445,7 +3459,7 @@
                 bulkWrapper.classList.add('hidden');
             }
 
-            document.getElementById('inputTanggalDoc').value = new Date().toISOString().split('T')[0];
+            document.getElementById('inputTanggalDoc').value = getTodayWibDateStr();
             document.getElementById('inputJumlahNomor').value = '1';
             updateLiveNumberPreview();
 
@@ -5580,7 +5594,7 @@
             document.getElementById('formCreateReserved').reset();
             document.getElementById('createReservedJenis').value = 'SURAT';
             document.getElementById('createReservedJumlah').value = '1';
-            document.getElementById('createReservedTanggal').value = new Date().toISOString().split('T')[0];
+            document.getElementById('createReservedTanggal').value = getTodayWibDateStr();
             if (createReservedKlasifikasiAC) createReservedKlasifikasiAC.reset();
             document.getElementById('createReservedModal').classList.remove('hidden');
             lucide.createIcons();
@@ -5596,7 +5610,7 @@
             e.preventDefault();
             const jenis = document.getElementById('createReservedJenis').value || 'SURAT';
             const jumlah = Math.min(50, Math.max(1, parseInt(document.getElementById('createReservedJumlah').value, 10) || 1));
-            const tanggal = document.getElementById('createReservedTanggal').value || new Date().toISOString().split('T')[0];
+            const tanggal = document.getElementById('createReservedTanggal').value || getTodayWibDateStr();
             const kodeKlasifikasi = (document.getElementById('createReservedKodeKlasifikasi').value || '').trim()
                 || (appState.settings.dailyReserveKlasifikasi || 'UM.01');
 
@@ -5693,7 +5707,7 @@
             document.getElementById('claimDocTahun').value = yearStr;
             document.getElementById('claimPreviewJenis').innerText = doc.jenis;
             document.getElementById('claimPreviewTanggal').innerText = doc.tanggal || '-';
-            document.getElementById('claimInputTanggal').value = doc.tanggal || new Date().toISOString().split('T')[0];
+            document.getElementById('claimInputTanggal').value = doc.tanggal || getTodayWibDateStr();
 
             const initialKode = String(doc.kodeKlasifikasi || '').replace(/^'+/, '').trim();
             if (claimKlasifikasiAC) {

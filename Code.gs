@@ -12,6 +12,7 @@
 
 // Opsional: Isi ID Spreadsheet jika script standalone. Biarkan kosong jika Container-Bound.
 const SPREADSHEET_ID = '';
+const APP_TIMEZONE = 'Asia/Jakarta';
 
 // Mengambil Spreadsheet aktif tempat script terikat
 function getDbSpreadsheet() {
@@ -672,7 +673,7 @@ function generateNomorDokumen(payload) {
     // Hanya baca kolom B-D (Nomor_Lengkap, Nomor_Urut, Jenis) agar jauh lebih cepat
     const colBD = lastRow > 1 ? sheet.getRange(2, 2, lastRow - 1, 3).getValues() : [];
 
-    const currentYear = new Date().getFullYear();
+    const currentYear = Number(Utilities.formatDate(new Date(), APP_TIMEZONE, 'yyyy'));
     const yearSuffix = '/' + currentYear;
     const jenis = payload.jenis; // 'SURAT', 'SK', atau 'SERTIFIKAT'
     let maxUrut = 0;
@@ -695,7 +696,7 @@ function generateNomorDokumen(payload) {
     const kodeKlas = String(payload.kodeKlasifikasi || 'UM.01').replace(/^'+/, '').trim();
     const safeKodeKlas = "'" + kodeKlas;
     const baseTime = new Date().getTime();
-    const timestamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm:ss');
+    const timestamp = Utilities.formatDate(new Date(), APP_TIMEZONE, 'yyyy-MM-dd HH:mm:ss');
     const peran = String(payload.peran || '').trim();
     const rawTujuanList = Array.isArray(payload.tujuanList)
       ? payload.tujuanList
@@ -1224,7 +1225,7 @@ function readTransaksiList(ss) {
   for (let i = 1; i < data.length; i++) {
     let tgl = data[i][7];
     if (tgl instanceof Date) {
-      tgl = Utilities.formatDate(tgl, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+      tgl = Utilities.formatDate(tgl, APP_TIMEZONE, 'yyyy-MM-dd');
     }
     const cleanKode = String(data[i][4] != null ? data[i][4] : '').replace(/^'+/, '').trim();
     list.push({
@@ -1741,7 +1742,7 @@ function createReservedNumberSlots(ss, opts) {
   }
 
   const jumlah = Math.min(50, Math.max(1, parseInt(opts && opts.jumlah, 10) || 1));
-  const tanggal = String((opts && opts.tanggal) || Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd')).trim();
+  const tanggal = String((opts && opts.tanggal) || Utilities.formatDate(new Date(), APP_TIMEZONE, 'yyyy-MM-dd')).trim();
   const tahun = parseInt(tanggal.slice(0, 4), 10) || new Date().getFullYear();
   const kodeKlas = String((opts && opts.kodeKlasifikasi) || 'UM.01').replace(/^'+/, '').trim() || 'UM.01';
   const safeKodeKlas = "'" + kodeKlas;
@@ -1770,7 +1771,7 @@ function createReservedNumberSlots(ss, opts) {
 
   const startUrut = maxUrut + 1;
   const baseTime = new Date().getTime();
-  const timestamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm:ss');
+  const timestamp = Utilities.formatDate(new Date(), APP_TIMEZONE, 'yyyy-MM-dd HH:mm:ss');
   const masterRows = [];
   const logRows = [];
   const createdRecords = [];
@@ -1854,13 +1855,13 @@ function generateDailyReservedNumbers() {
     const settings = readSystemSettings(ss);
 
     const now = new Date();
-    const dayOfWeek = Number(Utilities.formatDate(now, 'Asia/Jakarta', 'u')); // 1=Senin .. 7=Minggu
+    const dayOfWeek = Number(Utilities.formatDate(now, APP_TIMEZONE, 'u')); // 1=Senin .. 7=Minggu
     const weekdaysOnly = settings.dailyReserveWeekdaysOnly !== 'false';
     if (weekdaysOnly && (dayOfWeek === 6 || dayOfWeek === 7)) {
       return { success: true, skipped: true, reason: 'Akhir pekan (Senin-Jumat saja)' };
     }
 
-    const todayStr = Utilities.formatDate(now, 'Asia/Jakarta', 'yyyy-MM-dd');
+    const todayStr = Utilities.formatDate(now, APP_TIMEZONE, 'yyyy-MM-dd');
     if (settings.lastDailyReserveDate === todayStr) {
       return { success: true, skipped: true, reason: 'Nomor kosong hari ini sudah dibuat' };
     }
@@ -1914,8 +1915,9 @@ function setupDailyReserveTrigger() {
     .timeBased()
     .everyDays(1)
     .atHour(6)
+    .inTimezone(APP_TIMEZONE)
     .create();
-  return { success: true, message: 'Trigger otomatis Nomor Kosong Harian (pukul 06:00-07:00) berhasil dipasang!' };
+  return { success: true, message: 'Trigger otomatis Nomor Kosong Harian (pukul 06:00-07:00 WIB) berhasil dipasang!' };
 }
 
 function installDailyReserveTrigger() {
@@ -1940,7 +1942,7 @@ function createManualReservedNumbers(payload) {
     const items = createReservedNumberSlots(ss, {
       jenis: payload.jenis || 'SURAT',
       jumlah: payload.jumlah || 1,
-      tanggal: payload.tanggal || Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd'),
+      tanggal: payload.tanggal || Utilities.formatDate(new Date(), APP_TIMEZONE, 'yyyy-MM-dd'),
       kodeKlasifikasi: payload.kodeKlasifikasi || 'UM.01',
       pemohon: payload.pemohon || 'Admin (Cadangan)'
     });
@@ -1980,7 +1982,7 @@ function claimReservedNumber(payload) {
     const jenis = String(row[3] || 'SURAT').toUpperCase();
     const oldKode = String(row[4] != null ? row[4] : '').replace(/^'+/, '').trim() || 'UM.01';
     const oldTanggal = row[7] instanceof Date
-      ? Utilities.formatDate(row[7], Session.getScriptTimeZone(), 'yyyy-MM-dd')
+      ? Utilities.formatDate(row[7], APP_TIMEZONE, 'yyyy-MM-dd')
       : String(row[7] || '');
 
     const newKode = String(payload.kodeKlasifikasi || oldKode).replace(/^'+/, '').trim() || oldKode;
