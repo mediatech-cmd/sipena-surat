@@ -121,284 +121,91 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- VIEW 1: PUBLIC LANDING PAGE (STAFF / OPERATOR TANPA LOGIN)            -->
+    <!-- VIEW 1: HALAMAN LOGIN UTAMA (TANPA LANDING PAGE PUBLIK)               -->
     <!-- ===================================================================== -->
-    <div id="publicView" class="min-h-screen flex flex-col">
-        <!-- Top Header -->
-        <header class="sticky top-0 z-30 bg-[#F8F9FE]/90 backdrop-blur-md border-b border-[#EFEDF8]">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 h-18 py-3.5 flex items-center justify-between gap-3">
-                <!-- Brand Logo & App Name -->
-                <div class="flex items-center gap-3 min-w-0">
-                    <div id="publicLogoContainer"
-                        class="w-11 h-11 rounded-2xl bg-[#6656A6] flex items-center justify-center text-white shrink-0 overflow-hidden shadow-sm">
-                        <i data-lucide="file-text" class="w-6 h-6"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <h1 id="publicAppName"
-                            class="text-base sm:text-lg font-extrabold tracking-tight text-ink truncate">
-                            SIPENA
-                        </h1>
-                        <p id="publicAppSubtitle" class="text-xs text-muted truncate">
-                            Sistem Penomoran Administrasi
-                        </p>
-                    </div>
+    <div id="publicView" class="min-h-screen flex flex-col justify-between bg-[#F8F9FE]">
+        <!-- Top Bar Minimal -->
+        <header class="px-4 sm:px-8 py-4 flex items-center justify-between max-w-6xl w-full mx-auto">
+            <div class="flex items-center gap-3 min-w-0">
+                <div id="publicLogoContainer"
+                    class="w-11 h-11 rounded-2xl bg-[#6656A6] flex items-center justify-center text-white shrink-0 overflow-hidden shadow-sm">
+                    <i data-lucide="file-text" class="w-6 h-6"></i>
                 </div>
-
-                <!-- Right Actions: Install PWA + Admin Login -->
-                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                    <!-- Offline/Online Indicator -->
-                    <span id="networkBadge"
-                        class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#E6F6F2] text-[#1D7A63]">
-                        <span class="w-2 h-2 rounded-full bg-[#1D7A63] animate-pulse"></span>
-                        Online
-                    </span>
-
-                    <!-- PWA Install Button -->
-                    <button id="btnInstallPWA" onclick="triggerInstallPWA()"
-                        class="hidden items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-semibold bg-[#EFEBF9] text-[#6656A6] hover:bg-[#6656A6] hover:text-white transition-colors">
-                        <i data-lucide="download" class="w-4 h-4"></i>
-                        <span class="hidden sm:inline">Install App</span>
-                    </button>
-
-                    <!-- Return to Admin Panel Button (shown if session active) -->
-                    <button id="btnReturnToAdmin" onclick="switchToAdminPanelFromPublic()"
-                        class="hidden items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#6656A6] text-white hover:bg-[#53448E] transition-all shadow-sm active:scale-95">
-                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-                        <span>Panel Admin</span>
-                    </button>
-
-                    <!-- Admin Login Button -->
-                    <button id="btnLoginHeader" onclick="openAdminLoginModal()"
-                        class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#1E1D24] text-white hover:bg-[#32303C] transition-all shadow-sm active:scale-95">
-                        <i data-lucide="shield-check" class="w-4 h-4 text-[#F37A54]"></i>
-                        <span>Login Admin</span>
-                    </button>
+                <div class="min-w-0">
+                    <h1 id="publicAppName" class="text-base sm:text-lg font-extrabold tracking-tight text-ink truncate">
+                        SIPENA
+                    </h1>
+                    <p id="publicAppSubtitle" class="text-xs text-muted truncate">
+                        Sistem Penomoran Administrasi
+                    </p>
                 </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <span id="networkBadge"
+                    class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#E6F6F2] text-[#1D7A63]">
+                    <span class="w-2 h-2 rounded-full bg-[#1D7A63] animate-pulse"></span>
+                    Online
+                </span>
+                <button id="btnInstallPWA" onclick="triggerInstallPWA()"
+                    class="hidden items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-[#EFEBF9] text-[#6656A6] hover:bg-[#6656A6] hover:text-white transition-colors">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Install App</span>
+                </button>
             </div>
         </header>
 
-        <!-- Main Public Content -->
-        <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8">
-            <!-- Welcome Hero Banner -->
-            <section class="rounded-3xl bg-[#FDF4F0] p-6 sm:p-8 space-y-6 relative overflow-hidden">
-                <div class="space-y-2.5 max-w-3xl relative z-10">
-                    <div
-                        class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 text-[#F37A54] text-xs font-bold shadow-sm">
-                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                        <span>Layanan Mandiri Staff & Operator</span>
+        <!-- Centered Login Card -->
+        <main class="flex-1 flex items-center justify-center px-4 py-8">
+            <div class="bento-card max-w-md w-full p-7 sm:p-9 shadow-bento border border-[#EFEDF8] animate-view">
+                <div class="flex items-center gap-3.5 mb-6">
+                    <div class="w-12 h-12 rounded-2xl bg-[#EFEBF9] text-[#6656A6] flex items-center justify-center shrink-0">
+                        <i data-lucide="shield-check" class="w-6 h-6"></i>
                     </div>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink leading-tight">
-                        Ambil Nomor Surat, SK & Sertifikat Secara Instan
-                    </h2>
-                    <p class="text-sm text-muted leading-relaxed">
-                        Pilih jenis dokumen di bawah ini untuk mendapatkan nomor urut resmi secara otomatis tanpa
-                        khawatir nomor ganda.
-                    </p>
-                </div>
-
-                <!-- Live Counter Row (Simetris 3 Kolom Sejajar Kartu Utama) -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 relative z-10">
-                    <div class="bg-white rounded-2xl p-4 shadow-bento flex items-center gap-3.5 min-w-0">
-                        <div
-                            class="w-11 h-11 rounded-2xl bg-[#EFEBF9] text-[#6656A6] flex items-center justify-center shrink-0">
-                            <i data-lucide="file-check-2" class="w-5 h-5"></i>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <p class="text-[11px] font-semibold text-muted">Nomor Surat Terakhir</p>
-                            <p id="heroLastSuratNo" class="text-xs sm:text-sm font-extrabold text-ink break-all mt-0.5">
-                                <span class="text-subtle font-normal text-xs">Memuat data...</span>
-                            </p>
-                        </div>
-                    </div>
-                    <div class="bg-white rounded-2xl p-4 shadow-bento flex items-center gap-3.5 min-w-0">
-                        <div
-                            class="w-11 h-11 rounded-2xl bg-[#E6F6F2] text-[#1D7A63] flex items-center justify-center shrink-0">
-                            <i data-lucide="file-badge" class="w-5 h-5"></i>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <p class="text-[11px] font-semibold text-muted">Nomor SK Terakhir</p>
-                            <p id="heroLastSkNo" class="text-xs sm:text-sm font-extrabold text-ink break-all mt-0.5">
-                                <span class="text-subtle font-normal text-xs">Memuat data...</span>
-                            </p>
-                        </div>
-                    </div>
-                    <div class="bg-white rounded-2xl p-4 shadow-bento flex items-center gap-3.5 min-w-0">
-                        <div
-                            class="w-11 h-11 rounded-2xl bg-[#FDECE7] text-[#F37A54] flex items-center justify-center shrink-0">
-                            <i data-lucide="award" class="w-5 h-5"></i>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <p class="text-[11px] font-semibold text-muted">Sertifikat Terakhir</p>
-                            <p id="heroLastSertNo" class="text-xs sm:text-sm font-extrabold text-ink break-all mt-0.5">
-                                <span class="text-subtle font-normal text-xs">Memuat data...</span>
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- THREE PRIMARY BENTO CARDS -->
-            <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- CARD 1: PENGAMBILAN NOMOR SURAT -->
-                <div onclick="openTakeNumberModal('SURAT')" role="button" tabindex="0"
-                    class="bento-card bento-interactive cursor-pointer p-6 sm:p-7 flex flex-col items-center text-center group border-2 border-transparent hover:border-[#6656A6]/30">
-                    <div
-                        class="w-full max-w-[240px] h-44 rounded-3xl bg-[#EFEBF9] flex items-center justify-center p-5 mb-6 group-hover:scale-105 transition-transform duration-300 relative overflow-hidden">
-                        <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-[#6656A6]/10"></div>
-                        <div class="absolute -left-6 -bottom-6 w-20 h-20 rounded-full bg-[#6656A6]/10"></div>
-                        <svg viewBox="0 0 180 140" class="w-40 h-32 drop-shadow-sm" fill="none"
-                            xmlns="http://www.w3.org/2000/svg">
-                            <rect x="42" y="10" width="96" height="116" rx="14" fill="#D7CFF2"
-                                transform="rotate(6 90 68)" />
-                            <rect x="38" y="12" width="104" height="116" rx="14" fill="#FFFFFF" />
-                            <rect x="52" y="26" width="22" height="22" rx="6" fill="#6656A6" />
-                            <path d="M58 37h10M63 32v10" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
-                            <rect x="80" y="28" width="48" height="6" rx="3" fill="#1E1D24" />
-                            <rect x="80" y="38" width="34" height="5" rx="2.5" fill="#9B99A9" />
-                            <line x1="52" y1="56" x2="128" y2="56" stroke="#EFEDF8" stroke-width="2" />
-                            <rect x="52" y="65" width="76" height="5" rx="2.5" fill="#6656A6" fill-opacity="0.25" />
-                            <rect x="52" y="76" width="64" height="5" rx="2.5" fill="#E4E2EE" />
-                            <rect x="52" y="87" width="72" height="5" rx="2.5" fill="#E4E2EE" />
-                            <circle cx="114" cy="106" r="14" fill="#6656A6" />
-                            <path d="M108 106l4 4 8-8" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"
-                                stroke-linejoin="round" />
-                        </svg>
-                    </div>
-
-                    <span class="px-3 py-1 rounded-full bg-[#EFEBF9] text-[#6656A6] text-[11px] font-bold mb-2.5">
-                        Format: {NO}/DST/UN21.6/{Kode}/{THN}
-                    </span>
-                    <h3
-                        class="text-lg sm:text-xl font-extrabold text-ink mb-2 group-hover:text-[#6656A6] transition-colors">
-                        Pengambilan Nomor Surat
-                    </h3>
-                    <p class="text-sm text-muted max-w-md mb-6 leading-relaxed">
-                        Klik di sini untuk mengambil nomor surat keluar resmi berdasarkan kode klasifikasi huruf & angka
-                        yang telah ditetapkan.
-                    </p>
-
-                    <div
-                        class="mt-auto inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1E1D24] text-white text-sm font-semibold group-hover:bg-[#6656A6] transition-colors">
-                        <span>Ambil Nomor Surat</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                    </div>
-                </div>
-
-                <!-- CARD 2: PENGAMBILAN NOMOR SK -->
-                <div onclick="openTakeNumberModal('SK')" role="button" tabindex="0"
-                    class="bento-card bento-interactive cursor-pointer p-6 sm:p-7 flex flex-col items-center text-center group border-2 border-transparent hover:border-[#1D7A63]/35">
-                    <div
-                        class="w-full max-w-[240px] h-44 rounded-3xl bg-[#E6F6F2] flex items-center justify-center p-5 mb-6 group-hover:scale-105 transition-transform duration-300 relative overflow-hidden">
-                        <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-[#1D7A63]/10"></div>
-                        <div class="absolute -left-6 -bottom-6 w-20 h-20 rounded-full bg-[#1D7A63]/10"></div>
-                        <svg viewBox="0 0 180 140" class="w-40 h-32 drop-shadow-sm" fill="none"
-                            xmlns="http://www.w3.org/2000/svg">
-                            <rect x="42" y="10" width="96" height="116" rx="14" fill="#BDE7DC"
-                                transform="rotate(-5 90 68)" />
-                            <rect x="38" y="12" width="104" height="116" rx="14" fill="#FFFFFF" />
-                            <rect x="52" y="26" width="28" height="16" rx="5" fill="#1D7A63" />
-                            <text x="66" y="37" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="800"
-                                font-family="Plus Jakarta Sans, sans-serif">SK</text>
-                            <rect x="86" y="28" width="42" height="6" rx="3" fill="#1E1D24" />
-                            <rect x="86" y="38" width="30" height="5" rx="2.5" fill="#9B99A9" />
-                            <line x1="52" y1="54" x2="128" y2="54" stroke="#E6F6F2" stroke-width="2" />
-                            <rect x="52" y="64" width="76" height="5" rx="2.5" fill="#1D7A63" fill-opacity="0.25" />
-                            <rect x="52" y="75" width="66" height="5" rx="2.5" fill="#E4E2EE" />
-                            <rect x="52" y="86" width="54" height="5" rx="2.5" fill="#E4E2EE" />
-                            <circle cx="114" cy="105" r="14" fill="#1D7A63" />
-                            <path d="M108 105l4 4 8-8" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"
-                                stroke-linejoin="round" />
-                        </svg>
-                    </div>
-
-                    <span class="px-3 py-1 rounded-full bg-[#E6F6F2] text-[#1D7A63] text-[11px] font-bold mb-2.5">
-                        Format: {NO}/DST/UN21.6/{Kode}/{THN}
-                    </span>
-                    <h3
-                        class="text-lg sm:text-xl font-extrabold text-ink mb-2 group-hover:text-[#1D7A63] transition-colors">
-                        Pengambilan Nomor SK
-                    </h3>
-                    <p class="text-sm text-muted max-w-md mb-6 leading-relaxed">
-                        Klik di sini untuk mengambil nomor Surat Keputusan (SK) resmi secara otomatis dengan nomor urut
-                        terpisah.
-                    </p>
-
-                    <div
-                        class="mt-auto inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1E1D24] text-white text-sm font-semibold group-hover:bg-[#1D7A63] transition-colors">
-                        <span>Ambil Nomor SK</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                    </div>
-                </div>
-
-                <!-- CARD 3: PENGAMBILAN NOMOR SERTIFIKAT -->
-                <div onclick="openTakeNumberModal('SERTIFIKAT')" role="button" tabindex="0"
-                    class="bento-card bento-interactive cursor-pointer p-6 sm:p-7 flex flex-col items-center text-center group border-2 border-transparent hover:border-[#F37A54]/40">
-                    <div
-                        class="w-full max-w-[240px] h-44 rounded-3xl bg-[#FDECE7] flex items-center justify-center p-5 mb-6 group-hover:scale-105 transition-transform duration-300 relative overflow-hidden">
-                        <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-[#F37A54]/10"></div>
-                        <div class="absolute -left-6 -bottom-6 w-20 h-20 rounded-full bg-[#F37A54]/10"></div>
-                        <svg viewBox="0 0 180 140" class="w-40 h-32 drop-shadow-sm" fill="none"
-                            xmlns="http://www.w3.org/2000/svg">
-                            <rect x="22" y="20" width="136" height="96" rx="14" fill="#FFFFFF" />
-                            <rect x="30" y="28" width="120" height="80" rx="9" stroke="#F37A54" stroke-width="2"
-                                stroke-dasharray="4 3" />
-                            <rect x="58" y="40" width="64" height="7" rx="3.5" fill="#1E1D24" />
-                            <rect x="48" y="53" width="84" height="5" rx="2.5" fill="#F37A54" fill-opacity="0.35" />
-                            <rect x="56" y="64" width="68" height="4" rx="2" fill="#E4E2EE" />
-                            <path d="M84 94l-6 24 12-6 12 6-6-24" fill="#F37A54" />
-                            <circle cx="90" cy="86" r="13" fill="#F37A54" stroke="#FFFFFF" stroke-width="2.5" />
-                            <path d="M90 80l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6L90 80z"
-                                fill="#FFFFFF" />
-                        </svg>
-                    </div>
-
-                    <span class="px-3 py-1 rounded-full bg-[#FDECE7] text-[#F37A54] text-[11px] font-bold mb-2.5">
-                        Format: {NO}/DST/UN21.6/{Kode}/{THN}
-                    </span>
-                    <h3
-                        class="text-lg sm:text-xl font-extrabold text-ink mb-2 group-hover:text-[#F37A54] transition-colors">
-                        Pengambilan Nomor Sertifikat
-                    </h3>
-                    <p class="text-sm text-muted max-w-md mb-6 leading-relaxed">
-                        Klik di sini untuk registrasi dan pengambilan nomor sertifikat kegiatan, seminar, atau
-                        pelatihan.
-                    </p>
-
-                    <div
-                        class="mt-auto inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1E1D24] text-white text-sm font-semibold group-hover:bg-[#F37A54] transition-colors">
-                        <span>Ambil Nomor Sertifikat</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                    </div>
-                </div>
-            </section>
-
-            <!-- RECENT PUBLIC LOGS -->
-            <section class="bento-card p-6 sm:p-7">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
                     <div>
-                        <h3 class="text-lg font-extrabold text-ink">Riwayat Pengambilan Nomor Terbaru</h3>
-                        <p class="text-xs text-muted">Daftar nomor resmi yang telah diterbitkan</p>
-                    </div>
-                    <div class="relative w-full sm:w-64">
-                        <i data-lucide="search"
-                            class="w-4 h-4 text-subtle absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="publicSearchInput" oninput="renderPublicRecentList()"
-                            placeholder="Cari nomor atau perihal..."
-                            class="w-full pl-10 pr-4 py-2 rounded-full bg-[#F8F9FE] text-xs text-ink placeholder-subtle focus:outline-none focus:ring-2 focus:ring-[#6656A6]" />
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#FDF4F0] text-[#F37A54] text-[10px] font-bold">
+                            Akses Terotentikasi
+                        </span>
+                        <h2 class="text-xl font-extrabold text-ink mt-1">Masuk ke SIPENA</h2>
                     </div>
                 </div>
 
-                <div id="publicRecentList" class="divide-y divide-[#EFEDF8]">
-                    <div class="py-8 text-center text-xs text-muted">Memuat riwayat transaksi...</div>
-                </div>
-            </section>
+                <p class="text-xs text-muted leading-relaxed mb-6">
+                    Silakan login menggunakan akun <b>Operator</b>, <b>Admin</b>, atau <b>Super Admin</b> untuk mengambil nomor Surat, SK, dan Sertifikat.
+                </p>
+
+                <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                    <div>
+                        <label for="loginUsername" class="block text-xs font-bold text-ink mb-1.5">Username</label>
+                        <div class="relative">
+                            <i data-lucide="user" class="w-4 h-4 text-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            <input type="text" id="loginUsername" required autocomplete="username"
+                                placeholder="Masukkan username Anda"
+                                class="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#6656A6]" />
+                        </div>
+                    </div>
+                    <div>
+                        <label for="loginPassword" class="block text-xs font-bold text-ink mb-1.5">Password</label>
+                        <div class="relative">
+                            <i data-lucide="lock" class="w-4 h-4 text-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            <input type="password" id="loginPassword" required autocomplete="current-password"
+                                placeholder="••••••••"
+                                class="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#6656A6]" />
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btnLoginSubmit"
+                        class="w-full py-3.5 rounded-full bg-[#6656A6] text-white text-sm font-bold hover:bg-[#53448E] transition-colors flex items-center justify-center gap-2 shadow-sm mt-2">
+                        <span>Masuk ke Sistem</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </form>
+            </div>
         </main>
 
         <!-- Footer -->
-        <footer class="py-6 text-center text-xs text-muted border-t border-[#EFEDF8]">
+        <footer class="py-5 text-center text-xs text-muted border-t border-[#EFEDF8]">
             <p id="footerText">&copy; <span id="currentYearSpan">2026</span> SIPENA &mdash; Sistem Penomoran
-                Administrasi
-                &bull; PWA Ready</p>
+                Administrasi &bull; PWA Ready</p>
         </footer>
     </div>
 
@@ -418,8 +225,8 @@
                     </div>
                     <div class="min-w-0">
                         <p id="adminSidebarAppName" class="text-sm font-extrabold text-ink truncate">SIPENA</p>
-                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6656A6]">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#6656A6]"></span> Admin Panel
+                        <span id="adminSidebarRoleBadge" class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6656A6]">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#6656A6]"></span> Panel Sistem
                         </span>
                     </div>
                 </div>
@@ -430,6 +237,11 @@
                         class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-semibold transition-all bg-[#6656A6] text-white shadow-sm">
                         <i data-lucide="layout-grid" class="w-4 h-4"></i>
                         <span>Dashboard</span>
+                    </button>
+                    <button onclick="switchAdminTab('ambil-nomor')" id="nav-ambil-nomor"
+                        class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-semibold transition-all text-muted hover:bg-white/60 hover:text-ink">
+                        <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+                        <span>Ambil Nomor</span>
                     </button>
                     <button onclick="switchAdminTab('klasifikasi')" id="nav-klasifikasi"
                         class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-semibold transition-all text-muted hover:bg-white/60 hover:text-ink">
@@ -444,22 +256,22 @@
                     <button onclick="switchAdminTab('operator')" id="nav-operator"
                         class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-semibold transition-all text-muted hover:bg-white/60 hover:text-ink">
                         <i data-lucide="users" class="w-4 h-4"></i>
-                        <span>Daftar Operator</span>
+                        <span>Kelola User &amp; Role</span>
                     </button>
                     <button onclick="switchAdminTab('pengaturan')" id="nav-pengaturan"
                         class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-semibold transition-all text-muted hover:bg-white/60 hover:text-ink">
-                        <i data-lucide="image" class="w-4 h-4"></i>
-                        <span>Logo & Pengaturan</span>
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                        <span>Pengaturan</span>
                     </button>
                 </nav>
             </div>
 
             <!-- Bottom Sidebar Actions -->
             <div class="space-y-2 pt-4 border-t border-[#E1DDF2]">
-                <button onclick="showPublicViewWithoutLogout()"
+                <button onclick="openChangePasswordModal()"
                     class="w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-semibold text-muted hover:bg-white/60 hover:text-ink transition-colors">
-                    <i data-lucide="eye" class="w-4 h-4"></i>
-                    <span>Lihat Halaman Publik</span>
+                    <i data-lucide="key-round" class="w-4 h-4"></i>
+                    <span>Ganti Password</span>
                 </button>
                 <button onclick="logoutAdmin()"
                     class="w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-semibold text-[#F37A54] hover:bg-[#FDECE7] transition-colors">
@@ -477,6 +289,11 @@
                 <i data-lucide="layout-grid" class="w-5 h-5"></i>
                 <span>Dashboard</span>
             </button>
+            <button onclick="switchAdminTab('ambil-nomor')" id="mnav-ambil-nomor"
+                class="m-nav-btn shrink-0 flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-2xl text-muted font-medium text-[10px]">
+                <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+                <span>Ambil</span>
+            </button>
             <button onclick="switchAdminTab('klasifikasi')" id="mnav-klasifikasi"
                 class="m-nav-btn shrink-0 flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-2xl text-muted font-medium text-[10px]">
                 <i data-lucide="tags" class="w-5 h-5"></i>
@@ -490,17 +307,17 @@
             <button onclick="switchAdminTab('operator')" id="mnav-operator"
                 class="m-nav-btn shrink-0 flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-2xl text-muted font-medium text-[10px]">
                 <i data-lucide="users" class="w-5 h-5"></i>
-                <span>Operator</span>
+                <span>User</span>
             </button>
             <button onclick="switchAdminTab('pengaturan')" id="mnav-pengaturan"
                 class="m-nav-btn shrink-0 flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-2xl text-muted font-medium text-[10px]">
-                <i data-lucide="image" class="w-5 h-5"></i>
-                <span>Logo</span>
+                <i data-lucide="settings" class="w-5 h-5"></i>
+                <span>Atur</span>
             </button>
-            <button onclick="showPublicViewWithoutLogout()"
+            <button onclick="openChangePasswordModal()"
                 class="shrink-0 flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-2xl text-muted font-medium text-[10px]">
-                <i data-lucide="eye" class="w-5 h-5"></i>
-                <span>Publik</span>
+                <i data-lucide="key-round" class="w-5 h-5"></i>
+                <span>Sandi</span>
             </button>
             <button onclick="logoutAdmin()"
                 class="shrink-0 flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-2xl text-[#F37A54] font-medium text-[10px]">
@@ -528,6 +345,103 @@
                     </button>
                 </div>
             </header>
+
+            <!-- TAB 0: AMBIL NOMOR (UNTUK OPERATOR, ADMIN, & SUPER ADMIN) -->
+            <main id="tab-ambil-nomor" class="admin-tab hidden px-4 sm:px-8 py-4 space-y-6 animate-view">
+                <section class="rounded-3xl bg-[#FDF4F0] p-6 sm:p-8 space-y-5 relative overflow-hidden">
+                    <div class="space-y-2 max-w-3xl relative z-10">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 text-[#F37A54] text-xs font-bold shadow-sm">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                            <span>Pengambilan Nomor Dokumen Resmi</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-ink">
+                            Pilih Jenis Dokumen yang Ingin Diambil
+                        </h2>
+                        <p class="text-xs sm:text-sm text-muted">
+                            Nama operator otomatis tercatat sesuai akun login Anda (<strong id="ambilNomorUserHint" class="text-ink">-</strong>).
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 relative z-10">
+                        <div class="bg-white rounded-2xl p-4 shadow-bento flex items-center gap-3.5 min-w-0">
+                            <div class="w-11 h-11 rounded-2xl bg-[#EFEBF9] text-[#6656A6] flex items-center justify-center shrink-0">
+                                <i data-lucide="file-check-2" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-[11px] font-semibold text-muted">Nomor Surat Terakhir</p>
+                                <p id="heroLastSuratNo" class="text-xs sm:text-sm font-extrabold text-ink break-all mt-0.5">-</p>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-4 shadow-bento flex items-center gap-3.5 min-w-0">
+                            <div class="w-11 h-11 rounded-2xl bg-[#E6F6F2] text-[#1D7A63] flex items-center justify-center shrink-0">
+                                <i data-lucide="file-badge" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-[11px] font-semibold text-muted">Nomor SK Terakhir</p>
+                                <p id="heroLastSkNo" class="text-xs sm:text-sm font-extrabold text-ink break-all mt-0.5">-</p>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-4 shadow-bento flex items-center gap-3.5 min-w-0">
+                            <div class="w-11 h-11 rounded-2xl bg-[#FDECE7] text-[#F37A54] flex items-center justify-center shrink-0">
+                                <i data-lucide="award" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-[11px] font-semibold text-muted">Sertifikat Terakhir</p>
+                                <p id="heroLastSertNo" class="text-xs sm:text-sm font-extrabold text-ink break-all mt-0.5">-</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div onclick="openTakeNumberModal('SURAT')" role="button" tabindex="0"
+                        class="bento-card bento-interactive cursor-pointer p-6 flex flex-col items-center text-center group border-2 border-transparent hover:border-[#6656A6]/30">
+                        <div class="w-16 h-16 rounded-3xl bg-[#EFEBF9] text-[#6656A6] flex items-center justify-center mb-4">
+                            <i data-lucide="file-text" class="w-8 h-8"></i>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-[#EFEBF9] text-[#6656A6] text-[11px] font-bold mb-2">
+                            {NO}/DST/UN21.6/{Kode}/{THN}
+                        </span>
+                        <h3 class="text-lg font-extrabold text-ink mb-2 group-hover:text-[#6656A6]">Pengambilan Nomor Surat</h3>
+                        <p class="text-xs text-muted mb-5 leading-relaxed">Ambil nomor surat keluar resmi berdasarkan kode klasifikasi.</p>
+                        <div class="mt-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1E1D24] text-white text-xs font-semibold group-hover:bg-[#6656A6] transition-colors">
+                            <span>Ambil Nomor Surat</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+
+                    <div onclick="openTakeNumberModal('SK')" role="button" tabindex="0"
+                        class="bento-card bento-interactive cursor-pointer p-6 flex flex-col items-center text-center group border-2 border-transparent hover:border-[#1D7A63]/35">
+                        <div class="w-16 h-16 rounded-3xl bg-[#E6F6F2] text-[#1D7A63] flex items-center justify-center mb-4">
+                            <i data-lucide="file-badge" class="w-8 h-8"></i>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-[#E6F6F2] text-[#1D7A63] text-[11px] font-bold mb-2">
+                            {NO}/DST/UN21.6/{Kode}/{THN}
+                        </span>
+                        <h3 class="text-lg font-extrabold text-ink mb-2 group-hover:text-[#1D7A63]">Pengambilan Nomor SK</h3>
+                        <p class="text-xs text-muted mb-5 leading-relaxed">Ambil nomor Surat Keputusan (SK) resmi secara otomatis.</p>
+                        <div class="mt-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1E1D24] text-white text-xs font-semibold group-hover:bg-[#1D7A63] transition-colors">
+                            <span>Ambil Nomor SK</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+
+                    <div onclick="openTakeNumberModal('SERTIFIKAT')" role="button" tabindex="0"
+                        class="bento-card bento-interactive cursor-pointer p-6 flex flex-col items-center text-center group border-2 border-transparent hover:border-[#F37A54]/40">
+                        <div class="w-16 h-16 rounded-3xl bg-[#FDECE7] text-[#F37A54] flex items-center justify-center mb-4">
+                            <i data-lucide="award" class="w-8 h-8"></i>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-[#FDECE7] text-[#F37A54] text-[11px] font-bold mb-2">
+                            {NO}/DST/UN21.6/{Kode}/{THN}
+                        </span>
+                        <h3 class="text-lg font-extrabold text-ink mb-2 group-hover:text-[#F37A54]">Pengambilan Nomor Sertifikat</h3>
+                        <p class="text-xs text-muted mb-5 leading-relaxed">Registrasi dan pengambilan nomor sertifikat kegiatan.</p>
+                        <div class="mt-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1E1D24] text-white text-xs font-semibold group-hover:bg-[#F37A54] transition-colors">
+                            <span>Ambil Nomor Sertifikat</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                </section>
+            </main>
 
             <!-- TAB 1: DASHBOARD -->
             <main id="tab-dashboard" class="admin-tab px-4 sm:px-8 py-4 space-y-6 animate-view">
@@ -784,17 +698,35 @@
                 <div class="bento-card p-6">
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
                         <div>
-                            <h3 class="text-base font-extrabold text-ink">Semua Arsip Penomoran</h3>
-                            <p class="text-xs text-muted">Kelola, salin, atau batalkan nomor surat, SK, dan sertifikat
-                                yang telah terbit</p>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h3 class="text-base font-extrabold text-ink">Semua Arsip Penomoran</h3>
+                                <button type="button" id="kosongAvailableBadge" onclick="quickFilterKosongArchive()"
+                                    class="hidden px-2.5 py-0.5 rounded-full bg-[#FDF4F0] text-[#F37A54] border border-[#F37A54]/30 text-[11px] font-bold hover:bg-[#F37A54] hover:text-white transition-colors">
+                                    0 Nomor Kosong Tersedia
+                                </button>
+                            </div>
+                            <p class="text-xs text-muted">Kelola, salin, pakai nomor kosong, atau batalkan nomor surat,
+                                SK, dan sertifikat</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2.5">
+                            <button type="button" id="btnOpenCreateReservedModal" onclick="openCreateReservedModal()"
+                                class="px-4 py-2.5 rounded-full bg-[#1E1D24] text-white text-xs font-bold hover:bg-[#F37A54] transition-colors inline-flex items-center gap-1.5 shadow-sm">
+                                <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+                                <span>+ Buat Nomor Kosong</span>
+                            </button>
                             <select id="filterJenisArsip" onchange="handleArchiveFilterChange()"
                                 class="px-4 py-2.5 rounded-full bg-[#F8F9FE] text-xs font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-[#6656A6]">
                                 <option value="ALL">Semua Jenis</option>
                                 <option value="SURAT">Surat Keluar</option>
                                 <option value="SK">Surat Keputusan (SK)</option>
                                 <option value="SERTIFIKAT">Sertifikat</option>
+                            </select>
+                            <select id="filterStatusArsip" onchange="handleArchiveFilterChange()"
+                                class="px-4 py-2.5 rounded-full bg-[#F8F9FE] text-xs font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-[#6656A6]">
+                                <option value="ALL">Semua Status</option>
+                                <option value="Aktif">Aktif</option>
+                                <option value="Kosong">Nomor Kosong</option>
+                                <option value="Batal">Dibatalkan</option>
                             </select>
                             <div class="relative">
                                 <i data-lucide="search"
@@ -840,10 +772,10 @@
                 </div>
             </main>
 
-            <!-- TAB 3B: DAFTAR OPERATOR PENGAMBIL NOMOR -->
+            <!-- TAB 3B: KELOLA USER & ROLE (KHUSUS SUPER ADMIN) -->
             <main id="tab-operator" class="admin-tab hidden px-4 sm:px-8 py-4 space-y-6 animate-view">
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <!-- Form Tambah Operator -->
+                    <!-- Form Tambah User / Operator -->
                     <div class="bento-card p-6 h-fit">
                         <div class="flex items-center gap-3 mb-5">
                             <div
@@ -851,42 +783,64 @@
                                 <i data-lucide="user-plus" class="w-5 h-5"></i>
                             </div>
                             <div>
-                                <h3 class="text-base font-extrabold text-ink">Tambah Nama Operator</h3>
-                                <p class="text-xs text-muted">Muncul otomatis saat staff mengetik nama di form</p>
+                                <h3 class="text-base font-extrabold text-ink">Tambah Akun User</h3>
+                                <p class="text-xs text-muted">Atur role Operator, Admin, atau Super Admin</p>
                             </div>
                         </div>
 
-                        <form id="formAddOperator" onsubmit="handleAddOperator(event)" class="space-y-4">
+                        <form id="formAddOperator" onsubmit="handleAddOperator(event)" class="space-y-3.5">
                             <div>
-                                <label class="block text-xs font-bold text-ink mb-1.5">Nama Lengkap Operator *</label>
+                                <label class="block text-xs font-bold text-ink mb-1.5">Nama Lengkap *</label>
                                 <input type="text" id="inputOpNama" required placeholder="Misal: Budi Santoso, S.Kom."
                                     class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#1D7A63]" />
                             </div>
-
                             <div>
                                 <label class="block text-xs font-bold text-ink mb-1.5">Unit / Jabatan (Opsional)</label>
                                 <input type="text" id="inputOpUnit" placeholder="Misal: Staf Akademik / Subbag Umum"
+                                    class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#1D7A63]" />
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-ink mb-1.5">Username Login *</label>
+                                    <input type="text" id="inputOpUsername" required placeholder="budisantoso"
+                                        oninput="this.value = this.value.toLowerCase().replace(/\s+/g, '');"
+                                        class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#1D7A63]" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-ink mb-1.5">Role Akun *</label>
+                                    <select id="inputOpRole" required
+                                        class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8F9FE] text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-[#1D7A63]">
+                                        <option value="Operator" selected>Operator</option>
+                                        <option value="Admin">Admin</option>
+                                        <option value="Super Admin">Super Admin</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-ink mb-1.5">Password Awal *</label>
+                                <input type="text" id="inputOpPassword" required value="sipena2026"
+                                    placeholder="Minimal 4 karakter"
                                     class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#1D7A63]" />
                             </div>
 
                             <button type="submit" id="btnSaveOperator"
                                 class="w-full py-3 rounded-full bg-[#1E1D24] text-white text-sm font-bold hover:bg-[#1D7A63] transition-colors flex items-center justify-center gap-2">
                                 <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                                <span>Simpan Operator</span>
+                                <span>Simpan Akun User</span>
                             </button>
                         </form>
                     </div>
 
-                    <!-- Daftar Operator Tersimpan -->
+                    <!-- Daftar User & Role Tersimpan -->
                     <div class="bento-card p-6 lg:col-span-2">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                             <div>
-                                <h3 class="text-base font-extrabold text-ink">Daftar Operator Aktif</h3>
-                                <p class="text-xs text-muted">Staff cukup ketik 2 huruf nama saat mengambil nomor</p>
+                                <h3 class="text-base font-extrabold text-ink">Daftar Akun User &amp; Role</h3>
+                                <p class="text-xs text-muted">Super Admin dapat mengubah role antara Operator, Admin, dan Super Admin</p>
                             </div>
                             <span id="totalOperatorBadge"
                                 class="px-3 py-1 rounded-full bg-[#E6F6F2] text-[#1D7A63] text-xs font-bold w-fit">
-                                0 Operator
+                                0 User
                             </span>
                         </div>
 
@@ -896,7 +850,7 @@
                                 <i data-lucide="search"
                                     class="w-4 h-4 text-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                                 <input type="text" id="searchOperatorTable" oninput="handleOperatorSearchInput()"
-                                    placeholder="Cari nama atau unit operator..."
+                                    placeholder="Cari nama, username, unit, atau role..."
                                     class="w-full pl-10 pr-4 py-2 rounded-full bg-[#F8F9FE] text-xs text-ink placeholder-subtle focus:outline-none focus:ring-2 focus:ring-[#1D7A63]" />
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
@@ -914,8 +868,10 @@
                             <table class="w-full text-left border-collapse">
                                 <thead>
                                     <tr class="border-b border-[#EFEDF8] text-[11px] font-bold uppercase text-muted">
-                                        <th class="py-3 px-3">Nama Operator</th>
-                                        <th class="py-3 px-3">Unit / Jabatan</th>
+                                        <th class="py-3 px-3">Nama &amp; Unit</th>
+                                        <th class="py-3 px-3">Username</th>
+                                        <th class="py-3 px-3">Role</th>
+                                        <th class="py-3 px-3">Status</th>
                                         <th class="py-3 px-3 text-right">Aksi</th>
                                     </tr>
                                 </thead>
@@ -937,7 +893,7 @@
             <main id="tab-pengaturan" class="admin-tab hidden px-4 sm:px-8 py-4 space-y-6 animate-view">
                 <div class="max-w-3xl space-y-6">
                     <!-- KARTU 1: LOGO & IDENTITAS SISTEM -->
-                    <div class="bento-card p-6 sm:p-8 space-y-6">
+                    <div id="settingsLogoCard" class="bento-card p-6 sm:p-8 space-y-6">
                         <div class="flex items-center gap-3.5">
                             <div
                                 class="w-12 h-12 rounded-2xl bg-[#EFEBF9] text-[#6656A6] flex items-center justify-center">
@@ -1005,7 +961,7 @@
                     </div>
 
                     <!-- KARTU 2: TEMPLATE SERTIFIKAT (GOOGLE SLIDES -> PDF) -->
-                    <div class="bento-card p-6 sm:p-8 space-y-5">
+                    <div id="settingsCertCard" class="bento-card p-6 sm:p-8 space-y-5">
                         <div class="flex items-center gap-3.5">
                             <div
                                 class="w-12 h-12 rounded-2xl bg-[#FDECE7] text-[#F37A54] flex items-center justify-center shrink-0">
@@ -1079,6 +1035,72 @@
                                     class="px-6 py-3 rounded-full bg-[#1E1D24] text-white text-sm font-bold hover:bg-[#F37A54] transition-colors inline-flex items-center gap-2 shadow-sm">
                                     <i data-lucide="save" class="w-4 h-4"></i>
                                     <span>Simpan Pengaturan Template Sertifikat</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Card Pengaturan Nomor Kosong Harian -->
+                    <div class="bento-card p-6 sm:p-8 mt-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                            <div class="flex items-start gap-3">
+                                <div
+                                    class="w-10 h-10 rounded-2xl bg-[#FDF4F0] text-[#F37A54] flex items-center justify-center shrink-0">
+                                    <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-base font-extrabold text-ink">Pengaturan Nomor Kosong Harian
+                                        (Otomatis Senin&ndash;Jumat)</h3>
+                                    <p class="text-xs text-muted mt-0.5">Cadangkan slot nomor kosong <b>SURAT &amp;
+                                            SK</b> setiap hari kerja agar dapat dipakai sewaktu-waktu (Khusus Admin
+                                        Panel).</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form onsubmit="handleSaveDailyReserveSettings(event)" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-ink mb-1.5">Kuota Nomor Kosong Surat /
+                                        Hari</label>
+                                    <input type="number" id="settingDailyReserveSurat" min="0" max="20" value="1"
+                                        class="w-full px-4 py-3 rounded-2xl bg-[#F8F9FE] text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-[#F37A54]" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-ink mb-1.5">Kuota Nomor Kosong SK /
+                                        Hari</label>
+                                    <input type="number" id="settingDailyReserveSk" min="0" max="20" value="1"
+                                        class="w-full px-4 py-3 rounded-2xl bg-[#F8F9FE] text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-[#F37A54]" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-ink mb-1.5">Kode Klasifikasi Default
+                                        Cadangan</label>
+                                    <input type="text" id="settingDailyReserveKlasifikasi" placeholder="UM.01"
+                                        value="UM.01"
+                                        class="w-full px-4 py-3 rounded-2xl bg-[#F8F9FE] text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-[#F37A54]" />
+                                </div>
+                            </div>
+
+                            <label
+                                class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-[#F8F9FE] px-4 py-2.5 rounded-2xl">
+                                <input type="checkbox" id="settingDailyReserveWeekdaysOnly" checked
+                                    class="w-4 h-4 rounded accent-[#6656A6]" />
+                                <span class="text-xs font-bold text-ink">Hanya Hari Kerja (Senin &ndash; Jumat)</span>
+                            </label>
+
+                            <p id="dailyReserveLastRunInfo" class="text-xs text-muted"></p>
+
+                            <div class="flex flex-wrap items-center gap-3 pt-1">
+                                <button type="submit" id="btnSaveDailyReserveSettings"
+                                    class="px-6 py-3 rounded-full bg-[#1E1D24] text-white text-sm font-bold hover:bg-[#F37A54] transition-colors inline-flex items-center gap-2 shadow-sm">
+                                    <i data-lucide="save" class="w-4 h-4"></i>
+                                    <span>Simpan Pengaturan Nomor Kosong</span>
+                                </button>
+                                <button type="button" id="btnInstallDailyReserveTrigger"
+                                    onclick="handleInstallDailyReserveTrigger()"
+                                    class="px-5 py-3 rounded-full bg-[#EFEBF9] text-[#6656A6] text-xs sm:text-sm font-bold hover:bg-[#6656A6] hover:text-white transition-colors inline-flex items-center gap-2">
+                                    <i data-lucide="zap" class="w-4 h-4"></i>
+                                    <span>Aktifkan Trigger Harian (06:00 WIB)</span>
                                 </button>
                             </div>
                         </form>
@@ -1230,26 +1252,17 @@
                     </p>
                 </div>
 
-                <!-- Pencarian Cepat Nama Staff / Operator (Ketik min. 2 huruf) -->
+                <!-- Nama Staff / Operator Otomatis Sesuai Akun Login -->
                 <div id="pemohonFieldWrapper" class="relative">
                     <div class="flex items-center justify-between mb-1.5">
-                        <label for="inputPemohon" class="block text-xs font-bold text-ink">Nama Staff / Operator
-                            Pengambil Nomor *</label>
-                        <span class="text-[10px] text-muted">Ketik min. 2 huruf untuk cari nama</span>
+                        <label for="inputPemohon" class="block text-xs font-bold text-ink">Nama Operator Pengambil Nomor *</label>
+                        <span class="px-2 py-0.5 rounded-full bg-[#EFEBF9] text-[#6656A6] text-[10px] font-bold">Otomatis dari Akun Login</span>
                     </div>
                     <div class="relative">
-                        <i data-lucide="user-search"
-                            class="w-4 h-4 text-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                        <input type="text" id="inputPemohon" required autocomplete="off"
-                            placeholder="Ketik nama Anda (min. 2 huruf)..."
-                            class="w-full pl-10 pr-10 py-3 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#6656A6]" />
-                        <button type="button" id="btnClearPemohon" title="Hapus nama"
-                            class="hidden w-7 h-7 rounded-full text-subtle hover:text-ink hover:bg-[#EFEDF8] items-center justify-center absolute right-2 top-1/2 -translate-y-1/2 transition-colors">
-                            <i data-lucide="x" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                    <div id="suggestPemohon"
-                        class="hidden absolute left-0 right-0 top-full mt-1.5 z-50 bg-white rounded-2xl shadow-xl border border-[#E1DDF2] max-h-52 overflow-y-auto divide-y divide-[#F3F1FA]">
+                        <i data-lucide="user-check"
+                            class="w-4 h-4 text-[#6656A6] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input type="text" id="inputPemohon" required readonly autocomplete="off"
+                            class="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#EFEDF8] text-sm font-bold text-ink cursor-not-allowed focus:outline-none" />
                     </div>
                 </div>
 
@@ -1362,41 +1375,45 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 3: LOGIN ADMIN                                                  -->
+    <!-- MODAL 3: GANTI PASSWORD MANDIRI (SEMUA ROLE)                          -->
     <!-- ===================================================================== -->
-    <div id="adminLoginModal"
+    <div id="changePasswordModal"
         class="hidden fixed inset-0 z-50 bg-[#1E1D24]/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-8 shadow-2xl animate-view">
             <div class="flex items-center justify-between mb-5">
-                <div class="w-11 h-11 rounded-2xl bg-[#1E1D24] text-white flex items-center justify-center">
-                    <i data-lucide="lock" class="w-5 h-5 text-[#F37A54]"></i>
+                <div class="w-11 h-11 rounded-2xl bg-[#EFEBF9] text-[#6656A6] flex items-center justify-center">
+                    <i data-lucide="key-round" class="w-5 h-5"></i>
                 </div>
-                <button onclick="closeAdminLoginModal()"
+                <button type="button" onclick="closeChangePasswordModal()"
                     class="w-9 h-9 rounded-full bg-[#F8F9FE] text-muted hover:text-ink flex items-center justify-center">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <h3 class="text-xl font-extrabold text-ink">Login Admin Panel</h3>
-            <p class="text-xs text-muted mt-1 mb-5">Area khusus administrator untuk mengelola kode klasifikasi, arsip,
-                dan logo sistem.</p>
+            <h3 class="text-xl font-extrabold text-ink">Ganti Password</h3>
+            <p class="text-xs text-muted mt-1 mb-5">Ubah password untuk akun <strong id="changePassUserLabel" class="text-ink">-</strong>.</p>
 
-            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+            <form id="formChangePassword" onsubmit="handleChangeOwnPassword(event)" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-bold text-ink mb-1.5">Username Admin</label>
-                    <input type="text" id="loginUsername" required placeholder="Masukkan username"
+                    <label class="block text-xs font-bold text-ink mb-1.5">Password Lama *</label>
+                    <input type="password" id="inputOldPassword" required placeholder="••••••••"
                         class="w-full px-4 py-3 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#6656A6]" />
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-ink mb-1.5">Password</label>
-                    <input type="password" id="loginPassword" required placeholder="••••••••"
+                    <label class="block text-xs font-bold text-ink mb-1.5">Password Baru *</label>
+                    <input type="password" id="inputNewPassword" required minlength="4" placeholder="Minimal 4 karakter"
+                        class="w-full px-4 py-3 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#6656A6]" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-ink mb-1.5">Konfirmasi Password Baru *</label>
+                    <input type="password" id="inputConfirmNewPassword" required minlength="4" placeholder="Ulangi password baru"
                         class="w-full px-4 py-3 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#6656A6]" />
                 </div>
 
-                <button type="submit" id="btnLoginSubmit"
+                <button type="submit" id="btnSubmitChangePassword"
                     class="w-full py-3 rounded-full bg-[#6656A6] text-white text-sm font-bold hover:bg-[#53448E] transition-colors flex items-center justify-center gap-2 shadow-sm">
-                    <span>Masuk ke Admin Panel</span>
-                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    <span>Simpan Password Baru</span>
                 </button>
             </form>
         </div>
@@ -1600,10 +1617,11 @@
                 </button>
             </div>
 
-            <form id="formEditOperator" onsubmit="handleUpdateOperator(event)" class="space-y-4 mt-5">
+            <!-- MODAL 6: EDIT AKUN USER & ROLE (SUPER ADMIN) -->
+            <form id="formEditOperator" onsubmit="handleUpdateOperator(event)" class="space-y-3.5 mt-5">
                 <input type="hidden" id="editOpId" />
                 <div>
-                    <label class="block text-xs font-bold text-ink mb-1.5">Nama Lengkap Operator *</label>
+                    <label class="block text-xs font-bold text-ink mb-1.5">Nama Lengkap *</label>
                     <input type="text" id="editInputOpNama" required
                         class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#1D7A63]" />
                 </div>
@@ -1611,6 +1629,38 @@
                     <label class="block text-xs font-bold text-ink mb-1.5">Unit / Jabatan (Opsional)</label>
                     <input type="text" id="editInputOpUnit"
                         class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#1D7A63]" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-ink mb-1.5">Username *</label>
+                        <input type="text" id="editInputOpUsername" required
+                            oninput="this.value = this.value.toLowerCase().replace(/\s+/g, '');"
+                            class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#1D7A63]" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-ink mb-1.5">Role Akun *</label>
+                        <select id="editInputOpRole" required
+                            class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8F9FE] text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-[#1D7A63]">
+                            <option value="Operator">Operator</option>
+                            <option value="Admin">Admin</option>
+                            <option value="Super Admin">Super Admin</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-ink mb-1.5">Status Akun *</label>
+                        <select id="editInputOpStatus" required
+                            class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8F9FE] text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-[#1D7A63]">
+                            <option value="Aktif">Aktif</option>
+                            <option value="Nonaktif">Nonaktif</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-ink mb-1.5">Reset Password</label>
+                        <input type="text" id="editInputOpPassword" placeholder="Kosong = tetap"
+                            class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#1D7A63]" />
+                    </div>
                 </div>
                 <div class="pt-3 flex items-center justify-end gap-2.5">
                     <button type="button" onclick="closeEditOperatorModal()"
@@ -1697,6 +1747,233 @@
     </div>
 
     <!-- ===================================================================== -->
+    <!-- MODAL: BUAT NOMOR KOSONG MANUAL (KHUSUS ADMIN)                        -->
+    <!-- ===================================================================== -->
+    <div id="createReservedModal"
+        class="hidden fixed inset-0 z-50 bg-[#1E1D24]/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-lg rounded-[28px] shadow-2xl p-6 sm:p-8 relative my-8">
+            <div class="flex items-start justify-between gap-4 mb-5">
+                <div>
+                    <span
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDF4F0] text-[#F37A54] text-[11px] font-bold mb-2">
+                        <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+                        Khusus Admin Panel
+                    </span>
+                    <h3 class="text-lg font-extrabold text-ink">Buat Slot Nomor Kosong</h3>
+                    <p class="text-xs text-muted mt-0.5">Cadangkan nomor surat, SK, atau sertifikat untuk tanggal
+                        tertentu.</p>
+                </div>
+                <button type="button" onclick="closeCreateReservedModal()"
+                    class="w-9 h-9 rounded-full bg-[#F8F9FE] text-muted hover:bg-[#FDECE7] hover:text-[#F37A54] flex items-center justify-center transition-colors shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form id="formCreateReserved" onsubmit="handleCreateReservedSubmit(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-ink mb-1.5">Jenis Dokumen *</label>
+                        <select id="createReservedJenis" required
+                            class="w-full px-4 py-3 rounded-2xl bg-[#F8F9FE] text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-[#F37A54]">
+                            <option value="SURAT">Surat Keluar (SURAT)</option>
+                            <option value="SK">Surat Keputusan (SK)</option>
+                            <option value="SERTIFIKAT">Sertifikat</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-ink mb-1.5">Jumlah Slot (1&ndash;50) *</label>
+                        <input type="number" id="createReservedJumlah" min="1" max="50" value="1" required
+                            class="w-full px-4 py-3 rounded-2xl bg-[#F8F9FE] text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-[#F37A54]" />
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-ink mb-1.5">Tanggal Cadangan *</label>
+                    <input type="date" id="createReservedTanggal" required
+                        class="w-full px-4 py-3 rounded-2xl bg-[#F8F9FE] text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-[#F37A54]" />
+                </div>
+
+                <div id="createReservedKlasifikasiWrapper" class="relative">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-xs font-bold text-ink">Kode Klasifikasi Sementara (Opsional)</label>
+                        <span id="createReservedKlasStatusBadge"
+                            class="hidden px-2 py-0.5 rounded-full bg-[#E6F6F2] text-[#1D7A63] text-[10px] font-bold">Dipilih</span>
+                    </div>
+                    <input type="hidden" id="createReservedKodeKlasifikasi" />
+                    <div class="relative">
+                        <i data-lucide="search"
+                            class="w-4 h-4 text-subtle absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="createReservedSearchKlasifikasi" autocomplete="off"
+                            placeholder="Ketik min. 2 huruf (kosong = default sistem)"
+                            class="w-full pl-10 pr-10 py-3 rounded-2xl bg-[#F8F9FE] text-sm text-ink placeholder-subtle focus:outline-none focus:ring-2 focus:ring-[#6656A6]" />
+                        <button type="button" id="btnClearCreateReservedKlasifikasi"
+                            class="hidden w-7 h-7 rounded-full items-center justify-center text-muted hover:bg-[#EFEBF9] hover:text-[#6656A6] absolute right-2 top-1/2 -translate-y-1/2">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                    <div id="suggestCreateReservedKlasifikasi"
+                        class="hidden absolute z-30 left-0 right-0 mt-1.5 bg-white border border-[#EFEDF8] rounded-2xl shadow-xl max-h-56 overflow-y-auto divide-y divide-[#F8F9FE]">
+                    </div>
+                    <p class="text-[11px] text-muted mt-1">Boleh dikosongkan; kode klasifikasi dapat disesuaikan lagi
+                        saat nomor dipakai.</p>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeCreateReservedModal()"
+                        class="px-5 py-2.5 rounded-full bg-[#F8F9FE] text-muted text-xs sm:text-sm font-bold hover:bg-[#EFEBF9] transition-colors">
+                        Batal
+                    </button>
+                    <button type="submit" id="btnSubmitCreateReserved"
+                        class="px-6 py-2.5 rounded-full bg-[#1E1D24] text-white text-xs sm:text-sm font-bold hover:bg-[#F37A54] transition-colors inline-flex items-center gap-2 shadow-sm">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Buat Slot Nomor Kosong</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: KLAIM / PAKAI NOMOR KOSONG (KHUSUS ADMIN)                      -->
+    <!-- ===================================================================== -->
+    <div id="claimReservedModal"
+        class="hidden fixed inset-0 z-50 bg-[#1E1D24]/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-xl rounded-[28px] shadow-2xl p-6 sm:p-8 relative my-8">
+            <div class="flex items-start justify-between gap-4 mb-5">
+                <div>
+                    <span
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E6F6F2] text-[#1D7A63] text-[11px] font-bold mb-2">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                        Pakai Nomor Kosong
+                    </span>
+                    <h3 class="text-lg font-extrabold text-ink">Aktifkan Nomor Cadangan</h3>
+                    <p class="text-xs text-muted mt-0.5">Lengkapi detail surat/SK agar status nomor berubah menjadi
+                        <b>Aktif</b>.</p>
+                </div>
+                <button type="button" onclick="closeClaimReservedModal()"
+                    class="w-9 h-9 rounded-full bg-[#F8F9FE] text-muted hover:bg-[#FDECE7] hover:text-[#F37A54] flex items-center justify-center transition-colors shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#FDF4F0] border border-[#F37A54]/25 mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                    <span class="text-[11px] font-bold text-[#F37A54] uppercase tracking-wider">Nomor yang Akan
+                        Dipakai</span>
+                    <div class="flex items-center gap-1.5">
+                        <span id="claimPreviewJenis"
+                            class="px-2.5 py-0.5 rounded-full bg-white text-[10px] font-extrabold text-ink">SURAT</span>
+                        <span id="claimPreviewTanggal"
+                            class="px-2.5 py-0.5 rounded-full bg-white text-[10px] font-bold text-muted">-</span>
+                    </div>
+                </div>
+                <p id="claimPreviewNomor" class="text-base sm:text-lg font-extrabold text-ink font-mono break-all">-</p>
+            </div>
+
+            <form id="formClaimReserved" onsubmit="handleClaimReservedSubmit(event)" class="space-y-4">
+                <input type="hidden" id="claimDocId" />
+                <input type="hidden" id="claimDocJenis" />
+                <input type="hidden" id="claimDocNomorUrut" />
+                <input type="hidden" id="claimDocTahun" />
+
+                <div id="claimKlasifikasiFieldWrapper" class="relative">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-xs font-bold text-ink">Kode Klasifikasi *</label>
+                        <span id="claimKlasStatusBadge"
+                            class="hidden px-2 py-0.5 rounded-full bg-[#E6F6F2] text-[#1D7A63] text-[10px] font-bold">Dipilih</span>
+                    </div>
+                    <input type="hidden" id="claimSelectKlasifikasi" />
+                    <div class="relative">
+                        <i data-lucide="search"
+                            class="w-4 h-4 text-subtle absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="claimSearchKlasifikasi" autocomplete="off"
+                            placeholder="Ketik min. 2 huruf kode / keterangan..."
+                            class="w-full pl-10 pr-10 py-3 rounded-2xl bg-[#F8F9FE] text-sm text-ink placeholder-subtle focus:outline-none focus:ring-2 focus:ring-[#6656A6]" />
+                        <button type="button" id="btnClearClaimKlasifikasi"
+                            class="hidden w-7 h-7 rounded-full items-center justify-center text-muted hover:bg-[#EFEBF9] hover:text-[#6656A6] absolute right-2 top-1/2 -translate-y-1/2">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                    <div id="suggestClaimKlasifikasi"
+                        class="hidden absolute z-30 left-0 right-0 mt-1.5 bg-white border border-[#EFEDF8] rounded-2xl shadow-xl max-h-56 overflow-y-auto divide-y divide-[#F8F9FE]">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-ink mb-1.5">Perihal / Tentang *</label>
+                    <input type="text" id="claimInputPerihal" required placeholder="Contoh: Undangan Rapat Koordinasi"
+                        class="w-full px-4 py-3 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#6656A6]" />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-ink mb-1.5">Tujuan / Unit Terkait *</label>
+                        <input type="text" id="claimInputTujuan" required placeholder="Contoh: Dekan Fakultas"
+                            class="w-full px-4 py-3 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#6656A6]" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-ink mb-1.5">Tanggal Dokumen *</label>
+                        <input type="date" id="claimInputTanggal" required
+                            class="w-full px-4 py-3 rounded-2xl bg-[#F8F9FE] text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-[#6656A6]" />
+                    </div>
+                </div>
+
+                <div id="claimPemohonFieldWrapper" class="relative">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-xs font-bold text-ink">Pembuat Surat / Operator *</label>
+                        <span class="px-2 py-0.5 rounded-full bg-[#E6F6F2] text-[#1D7A63] text-[10px] font-bold">Otomatis dari Akun Login</span>
+                    </div>
+                    <div class="relative">
+                        <i data-lucide="user-check"
+                            class="w-4 h-4 text-[#1D7A63] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="claimInputPemohon" required readonly autocomplete="off"
+                            class="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#EFEDF8] text-sm font-bold text-ink cursor-not-allowed focus:outline-none" />
+                    </div>
+                </div>
+
+                <div id="claimArchiveFieldWrapper"
+                    class="p-3.5 rounded-2xl bg-[#F8F9FE] border border-dashed border-[#D8D3EE]">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-ink flex items-center gap-1.5">
+                                <i data-lucide="paperclip" class="w-3.5 h-3.5 text-[#6656A6]"></i>
+                                Upload Arsip Dokumen (Opsional)
+                            </p>
+                            <p id="claimArchiveFileLabel" class="text-[11px] text-muted truncate mt-0.5">Belum ada file
+                                dipilih (bisa diupload nanti)</p>
+                            <p id="claimArchiveStatus" class="hidden text-[11px] font-semibold mt-0.5"></p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <label
+                                class="px-3.5 py-2 rounded-full bg-[#EFEBF9] text-[#6656A6] text-[11px] font-bold hover:bg-[#6656A6] hover:text-white transition-colors cursor-pointer">
+                                Pilih File
+                                <input type="file" id="inputClaimArchiveFile" accept=".pdf,.jpg,.jpeg,.png"
+                                    onchange="handleClaimArchiveFileSelect(event)" class="hidden" />
+                            </label>
+                            <button type="button" id="btnClearClaimArchive" onclick="clearClaimArchiveFile()"
+                                class="hidden w-8 h-8 rounded-full items-center justify-center bg-[#FDECE7] text-[#F37A54] hover:bg-[#F37A54] hover:text-white transition-colors">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeClaimReservedModal()"
+                        class="px-5 py-2.5 rounded-full bg-[#F8F9FE] text-muted text-xs sm:text-sm font-bold hover:bg-[#EFEBF9] transition-colors">
+                        Batal
+                    </button>
+                    <button type="submit" id="btnSubmitClaimReserved"
+                        class="px-6 py-2.5 rounded-full bg-[#1E1D24] text-white text-xs sm:text-sm font-bold hover:bg-[#1D7A63] transition-colors inline-flex items-center gap-2 shadow-sm">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>Aktifkan &amp; Pakai Nomor Ini</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
     <!-- JAVASCRIPT APPLICATION LOGIC & REAL-TIME DATA SYNC                    -->
     <!-- ===================================================================== -->
     <script>
@@ -1726,18 +2003,27 @@
                 logoDataUrl: '',
                 certTemplateSlideId: '',
                 certOutputFolderId: '',
-                docArchiveFolderId: ''
+                docArchiveFolderId: '',
+                dailyReserveSurat: '1',
+                dailyReserveSk: '1',
+                dailyReserveKlasifikasi: 'UM.01',
+                dailyReserveWeekdaysOnly: 'true',
+                lastDailyReserveDate: ''
             },
             klasifikasi: [],
             transaksi: [],
             operators: [],
+            users: [],
+            currentUser: null,
             isAdminLoggedIn: false,
             adminUser: '',
             tempUploadedLogo: '',
             pendingTakeArchive: null,
             pendingSusulanArchive: null,
+            pendingClaimArchive: null,
             isCompressingTakeArchive: false,
             isCompressingSusulanArchive: false,
+            isCompressingClaimArchive: false,
             deferredPrompt: null
         };
 
@@ -1779,7 +2065,20 @@
                             runner.getInitialAppData();
                             break;
                         case 'verifyAdminLogin':
+                        case 'verifyUserLogin':
                             runner.verifyAdminLogin(payload.username, payload.password);
+                            break;
+                        case 'changeOwnPassword':
+                            runner.changeOwnPassword(payload);
+                            break;
+                        case 'saveUserAccount':
+                            runner.saveUserAccount(payload);
+                            break;
+                        case 'updateUserAccount':
+                            runner.updateUserAccount(payload);
+                            break;
+                        case 'deleteUserAccountById':
+                            runner.deleteUserAccountById(payload.id, payload.actorRole);
                             break;
                         case 'generateNomorDokumen':
                             runner.generateNomorDokumen(payload);
@@ -1819,6 +2118,15 @@
                             break;
                         case 'deleteOperatorById':
                             runner.deleteOperatorById(payload.id);
+                            break;
+                        case 'claimReservedNumber':
+                            runner.claimReservedNumber(payload);
+                            break;
+                        case 'createManualReservedNumbers':
+                            runner.createManualReservedNumbers(payload);
+                            break;
+                        case 'installDailyReserveTrigger':
+                            runner.installDailyReserveTrigger();
                             break;
                         default:
                             reject(new Error('Aksi backend tidak dikenal: ' + action));
@@ -1900,7 +2208,8 @@
                     settings: appState.settings,
                     klasifikasi: appState.klasifikasi,
                     transaksi: appState.transaksi,
-                    operators: appState.operators
+                    operators: appState.operators,
+                    users: appState.users
                 }));
             } catch (e) {
                 // Abaikan jika kuota localStorage penuh
@@ -1957,6 +2266,15 @@
                         { id: 'OP-02', nama: 'Siti Rahmawati, M.T.', unit: 'Subbag Umum', status: 'Aktif' }
                     ];
                 }
+                if (!appState.users || appState.users.length === 0) {
+                    appState.users = parsed && Array.isArray(parsed.users) && parsed.users.length > 0
+                        ? parsed.users
+                        : [
+                            { id: 'USR-01', username: 'admin', nama: 'Administrator Utama', role: 'Super Admin', unit: 'Administrator Sistem', status: 'Aktif' },
+                            { id: 'OP-01', username: 'budisantoso', nama: 'Budi Santoso, S.Kom.', role: 'Operator', unit: 'Staf Akademik', status: 'Aktif' },
+                            { id: 'OP-02', username: 'sitirahmawati', nama: 'Siti Rahmawati, M.T.', role: 'Admin', unit: 'Subbag Umum', status: 'Aktif' }
+                        ];
+                }
 
                 applyBrandingAndLogo();
                 renderAllUI();
@@ -1970,6 +2288,7 @@
                     appState.klasifikasi = cached.klasifikasi || [];
                     appState.transaksi = cached.transaksi || [];
                     appState.operators = cached.operators || [];
+                    appState.users = cached.users || [];
                     applyBrandingAndLogo();
                     renderAllUI();
                     checkAndRestoreAdminSession();
@@ -1983,6 +2302,7 @@
                             appState.klasifikasi = res.klasifikasi || [];
                             appState.transaksi = res.transaksi || [];
                             appState.operators = res.operators || [];
+                            appState.users = res.users || [];
                             saveLiveCache();
                             applyBrandingAndLogo();
                             renderAllUI();
@@ -2007,7 +2327,8 @@
                     settings: appState.settings,
                     klasifikasi: appState.klasifikasi,
                     transaksi: appState.transaksi,
-                    operators: appState.operators
+                    operators: appState.operators,
+                    users: appState.users
                 }));
             }
         }
@@ -2033,6 +2354,21 @@
             if (slideInput) slideInput.value = appState.settings.certTemplateSlideId || '';
             const folderInput = document.getElementById('settingCertOutputFolderId');
             if (folderInput) folderInput.value = appState.settings.certOutputFolderId || '';
+
+            const drSuratEl = document.getElementById('settingDailyReserveSurat');
+            if (drSuratEl) drSuratEl.value = appState.settings.dailyReserveSurat !== undefined && appState.settings.dailyReserveSurat !== '' ? appState.settings.dailyReserveSurat : '1';
+            const drSkEl = document.getElementById('settingDailyReserveSk');
+            if (drSkEl) drSkEl.value = appState.settings.dailyReserveSk !== undefined && appState.settings.dailyReserveSk !== '' ? appState.settings.dailyReserveSk : '1';
+            const drKlasEl = document.getElementById('settingDailyReserveKlasifikasi');
+            if (drKlasEl) drKlasEl.value = appState.settings.dailyReserveKlasifikasi || 'UM.01';
+            const drWeekdayEl = document.getElementById('settingDailyReserveWeekdaysOnly');
+            if (drWeekdayEl) drWeekdayEl.checked = appState.settings.dailyReserveWeekdaysOnly !== 'false';
+            const drLastInfo = document.getElementById('dailyReserveLastRunInfo');
+            if (drLastInfo) {
+                drLastInfo.innerText = appState.settings.lastDailyReserveDate
+                    ? `Terakhir otomatis dibuat pada: ${appState.settings.lastDailyReserveDate}`
+                    : 'Belum ada eksekusi otomatis tercatat.';
+            }
 
             const publicLogoBox = document.getElementById('publicLogoContainer');
             const adminLogoBox = document.getElementById('adminLogoContainer');
@@ -3066,7 +3402,10 @@
                 if (hiddenEl) hiddenEl.value = '';
                 if (searchEl) searchEl.value = '';
             }
-            if (pemohonOperatorAC) pemohonOperatorAC.reset();
+            const pemohonEl = document.getElementById('inputPemohon');
+            if (pemohonEl) {
+                pemohonEl.value = (appState.currentUser && appState.currentUser.nama) || appState.adminUser || '';
+            }
             clearTakeArchiveFile();
 
             const peranWrapper = document.getElementById('peranFieldWrapper');
@@ -3118,7 +3457,10 @@
             document.getElementById('takeNumberModal').classList.add('hidden');
             document.getElementById('formTakeNumber').reset();
             if (takeNumberKlasifikasiAC) takeNumberKlasifikasiAC.reset();
-            if (pemohonOperatorAC) pemohonOperatorAC.reset();
+            const pemohonEl = document.getElementById('inputPemohon');
+            if (pemohonEl) {
+                pemohonEl.value = (appState.currentUser && appState.currentUser.nama) || appState.adminUser || '';
+            }
             clearTakeArchiveFile();
             document.getElementById('peranFieldWrapper').classList.add('hidden');
             document.getElementById('bulkTujuanWrapper').classList.add('hidden');
@@ -3557,32 +3899,104 @@
             if (!skipIcons) lucide.createIcons();
         }
 
-        // --- 8. ADMIN AUTHENTICATION, SESSION & NAVIGATION ---
+        // --- 8. USER AUTHENTICATION, RBAC, SESSION & NAVIGATION ---
+        function getCurrentUserRole() {
+            return (appState.currentUser && appState.currentUser.role) || 'Operator';
+        }
+
+        function isSuperAdmin() {
+            return getCurrentUserRole() === 'Super Admin';
+        }
+
+        function isAdminOrAbove() {
+            const role = getCurrentUserRole();
+            return role === 'Admin' || role === 'Super Admin';
+        }
+
+        function isTabAllowedForRole(tabName, role) {
+            if (role === 'Super Admin') return true;
+            if (role === 'Admin') {
+                return ['dashboard', 'ambil-nomor', 'klasifikasi', 'arsip', 'pengaturan'].includes(tabName);
+            }
+            return ['ambil-nomor', 'arsip'].includes(tabName);
+        }
+
+        function applyRoleAccessUI() {
+            const role = getCurrentUserRole();
+            const superAdmin = role === 'Super Admin';
+            const adminOrAbove = role === 'Admin' || role === 'Super Admin';
+
+            const roleBadgeEl = document.getElementById('adminSidebarRoleBadge');
+            if (roleBadgeEl) {
+                const dotColor = superAdmin ? 'bg-[#6656A6]' : (adminOrAbove ? 'bg-[#1D7A63]' : 'bg-[#F37A54]');
+                const textColor = superAdmin ? 'text-[#6656A6]' : (adminOrAbove ? 'text-[#1D7A63]' : 'text-[#F37A54]');
+                roleBadgeEl.className = `inline-flex items-center gap-1 text-[11px] font-semibold ${textColor}`;
+                roleBadgeEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span> ${escapeHtml(role)}`;
+            }
+
+            const userHintEl = document.getElementById('ambilNomorUserHint');
+            if (userHintEl) {
+                userHintEl.innerText = (appState.currentUser && appState.currentUser.nama) || appState.adminUser || '-';
+            }
+
+            const toggleIds = (ids, visible) => {
+                ids.forEach((id) => {
+                    const el = document.getElementById(id);
+                    if (el) el.classList.toggle('hidden', !visible);
+                });
+            };
+
+            toggleIds(['nav-dashboard', 'mnav-dashboard'], adminOrAbove);
+            toggleIds(['nav-klasifikasi', 'mnav-klasifikasi'], adminOrAbove);
+            toggleIds(['nav-operator', 'mnav-operator'], superAdmin);
+            toggleIds(['nav-pengaturan', 'mnav-pengaturan'], adminOrAbove);
+
+            // Di Tab Pengaturan: Logo & Template Sertifikat hanya untuk Super Admin; Pengaturan Nomor Kosong untuk Admin & Super Admin
+            toggleIds(['settingsLogoCard', 'settingsCertCard'], superAdmin);
+
+            // Di Tab Arsip: Buat Nomor Kosong & Badge Nomor Kosong hanya untuk Admin & Super Admin
+            toggleIds(['btnOpenCreateReservedModal', 'kosongAvailableBadge'], adminOrAbove);
+        }
+
         function checkAndRestoreAdminSession() {
             try {
                 const sessionStr = localStorage.getItem(STORAGE_KEYS.adminSession) || localStorage.getItem('eNomor_adminSession');
                 if (sessionStr) {
                     const session = JSON.parse(sessionStr);
                     if (session && session.nama) {
-                        enterAdminPanel(session.nama, true);
+                        const userObj = session.user || {
+                            id: session.id || 'USR-01',
+                            username: session.username || 'admin',
+                            nama: session.nama,
+                            role: session.role || 'Super Admin',
+                            unit: session.unit || ''
+                        };
+                        enterAdminPanel(userObj, true);
                         return true;
                     }
                 }
             } catch (e) {
-                console.error('Gagal restore sesi admin', e);
+                console.error('Gagal restore sesi user', e);
             }
-            updateHeaderAdminButton();
+            document.getElementById('adminView').classList.add('hidden');
+            document.getElementById('publicView').classList.remove('hidden');
+            lucide.createIcons();
             return false;
         }
 
-        function saveAdminSession(namaAdmin) {
+        function saveAdminSession(userObj) {
             try {
                 localStorage.setItem(STORAGE_KEYS.adminSession, JSON.stringify({
-                    nama: namaAdmin,
+                    id: userObj.id,
+                    username: userObj.username,
+                    nama: userObj.nama,
+                    role: userObj.role,
+                    unit: userObj.unit || '',
+                    user: userObj,
                     loggedInAt: Date.now()
                 }));
             } catch (e) {
-                console.error('Gagal simpan sesi admin', e);
+                console.error('Gagal simpan sesi user', e);
             }
         }
 
@@ -3593,16 +4007,8 @@
                 localStorage.removeItem('eNomor_adminSession');
                 localStorage.removeItem('eNomor_activeTab');
             } catch (e) {
-                console.error('Gagal hapus sesi admin', e);
+                console.error('Gagal hapus sesi user', e);
             }
-        }
-
-        function openAdminLoginModal() {
-            document.getElementById('adminLoginModal').classList.remove('hidden');
-        }
-
-        function closeAdminLoginModal() {
-            document.getElementById('adminLoginModal').classList.add('hidden');
         }
 
         function handleAdminLogin(e) {
@@ -3613,116 +4019,179 @@
             btn.disabled = true;
             btn.innerText = 'Memverifikasi...';
 
+            const resetBtn = () => {
+                btn.disabled = false;
+                btn.innerHTML = `<span>Masuk ke Sistem</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+                lucide.createIcons();
+            };
+
             if (IS_PREVIEW) {
                 setTimeout(() => {
-                    btn.disabled = false;
-                    btn.innerHTML = `<span>Masuk ke Admin Panel</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+                    resetBtn();
+                    const found = (appState.users || []).find(
+                        (u) => String(u.username || '').toLowerCase() === username.toLowerCase() && u.status !== 'Nonaktif'
+                    );
                     if (username === 'admin' && (password === 'admin2026' || password === 'edudigital')) {
-                        enterAdminPanel('Administrator (Preview)');
+                        enterAdminPanel({ id: 'USR-01', username: 'admin', nama: 'Administrator Utama', role: 'Super Admin', unit: 'Administrator Sistem' });
+                    } else if (found && (password === 'sipena2026' || password === found.password)) {
+                        enterAdminPanel(found);
                     } else {
-                        showToast('Username atau password salah! (admin / admin2026)', 'error');
+                        showToast('Username atau password salah! (Preview: admin / admin2026)', 'error');
                     }
-                }, 300);
+                }, 250);
             } else {
                 callBackend('verifyAdminLogin', { username, password })
                     .then((res) => {
-                        btn.disabled = false;
-                        btn.innerHTML = `<span>Masuk ke Admin Panel</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+                        resetBtn();
                         if (res && res.success) {
-                            enterAdminPanel(res.nama || username);
+                            const userObj = res.user || {
+                                id: 'USR-01',
+                                username: username,
+                                nama: res.nama || username,
+                                role: 'Super Admin',
+                                unit: ''
+                            };
+                            enterAdminPanel(userObj);
                         } else {
-                            showToast(res ? res.message : 'Akses ditolak. Khusus Admin!', 'error');
+                            showToast(res ? res.message : 'Username atau password tidak valid!', 'error');
                         }
                     })
                     .catch((err) => {
-                        btn.disabled = false;
-                        btn.innerHTML = `<span>Masuk ke Admin Panel</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+                        resetBtn();
                         showToast('Error login: ' + (err.message || err), 'error');
                     });
             }
         }
 
-        function enterAdminPanel(namaAdmin, isAutoRestore = false) {
-            appState.isAdminLoggedIn = true;
-            appState.adminUser = namaAdmin;
-            document.getElementById('adminUserLabel').innerText = namaAdmin;
-            saveAdminSession(namaAdmin);
+        function enterAdminPanel(userOrName, isAutoRestore = false) {
+            const userObj = typeof userOrName === 'string'
+                ? { id: 'USR-01', username: 'admin', nama: userOrName, role: 'Super Admin', unit: '' }
+                : userOrName;
 
-            closeAdminLoginModal();
+            appState.isAdminLoggedIn = true;
+            appState.currentUser = userObj;
+            appState.adminUser = userObj.nama;
+            document.getElementById('adminUserLabel').innerText = `${userObj.nama} (${userObj.role})`;
+            saveAdminSession(userObj);
+
             document.getElementById('publicView').classList.add('hidden');
             document.getElementById('adminView').classList.remove('hidden');
-            updateHeaderAdminButton();
+            applyRoleAccessUI();
+            renderAllUI();
 
-            // Kembalikan ke tab terakhir yang dibuka atau dashboard
-            const savedTab = localStorage.getItem(STORAGE_KEYS.activeTab) || localStorage.getItem('eNomor_activeTab') || 'dashboard';
-            switchAdminTab(savedTab);
+            const defaultTab = isAdminOrAbove() ? 'dashboard' : 'ambil-nomor';
+            const savedTab = localStorage.getItem(STORAGE_KEYS.activeTab) || defaultTab;
+            const targetTab = isTabAllowedForRole(savedTab, userObj.role) ? savedTab : defaultTab;
+            switchAdminTab(targetTab);
 
             if (!isAutoRestore) {
-                showToast(`Selamat datang kembali, ${namaAdmin}!`, 'success');
+                showToast(`Selamat datang, ${userObj.nama}!`, 'success');
             }
-        }
-
-        function showPublicViewWithoutLogout() {
-            document.getElementById('adminView').classList.add('hidden');
-            document.getElementById('publicView').classList.remove('hidden');
-            updateHeaderAdminButton();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function switchToAdminPanelFromPublic() {
-            document.getElementById('publicView').classList.add('hidden');
-            document.getElementById('adminView').classList.remove('hidden');
-            const savedTab = localStorage.getItem(STORAGE_KEYS.activeTab) || localStorage.getItem('eNomor_activeTab') || 'dashboard';
-            switchAdminTab(savedTab);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function updateHeaderAdminButton() {
-            const returnBtn = document.getElementById('btnReturnToAdmin');
-            const loginBtn = document.getElementById('btnLoginHeader');
-            if (appState.isAdminLoggedIn) {
-                if (returnBtn) {
-                    returnBtn.classList.remove('hidden');
-                    returnBtn.classList.add('inline-flex');
-                }
-                if (loginBtn) {
-                    loginBtn.classList.add('hidden');
-                }
-            } else {
-                if (returnBtn) {
-                    returnBtn.classList.add('hidden');
-                    returnBtn.classList.remove('inline-flex');
-                }
-                if (loginBtn) {
-                    loginBtn.classList.remove('hidden');
-                }
-            }
-            lucide.createIcons();
         }
 
         function logoutAdmin() {
             clearAdminSession();
             appState.isAdminLoggedIn = false;
+            appState.currentUser = null;
+            appState.adminUser = '';
             document.getElementById('adminView').classList.add('hidden');
             document.getElementById('publicView').classList.remove('hidden');
-            updateHeaderAdminButton();
-            showToast('Anda telah keluar dari Admin Panel.', 'info');
+            const passInput = document.getElementById('loginPassword');
+            if (passInput) passInput.value = '';
+            lucide.createIcons();
+            showToast('Anda telah keluar dari sistem.', 'info');
+        }
+
+        function openChangePasswordModal() {
+            const labelEl = document.getElementById('changePassUserLabel');
+            if (labelEl) {
+                labelEl.innerText = (appState.currentUser && appState.currentUser.nama) || appState.adminUser || '-';
+            }
+            const form = document.getElementById('formChangePassword');
+            if (form) form.reset();
+            document.getElementById('changePasswordModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeChangePasswordModal() {
+            document.getElementById('changePasswordModal').classList.add('hidden');
+        }
+
+        function handleChangeOwnPassword(e) {
+            e.preventDefault();
+            const oldPassword = document.getElementById('inputOldPassword').value.trim();
+            const newPassword = document.getElementById('inputNewPassword').value.trim();
+            const confirmPassword = document.getElementById('inputConfirmNewPassword').value.trim();
+
+            if (newPassword.length < 4) {
+                showToast('Password baru minimal 4 karakter.', 'error');
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                showToast('Konfirmasi password baru tidak cocok!', 'error');
+                return;
+            }
+
+            if (IS_PREVIEW) {
+                const idx = (appState.users || []).findIndex(
+                    (u) => appState.currentUser && String(u.id) === String(appState.currentUser.id)
+                );
+                if (idx !== -1) appState.users[idx].password = newPassword;
+                persistPreviewState();
+                closeChangePasswordModal();
+                showToast('Password berhasil diperbarui (Mode Preview)!', 'success');
+                return;
+            }
+
+            const btn = document.getElementById('btnSubmitChangePassword');
+            btn.disabled = true;
+            btn.innerText = 'Menyimpan...';
+
+            callBackend('changeOwnPassword', {
+                userId: appState.currentUser ? appState.currentUser.id : '',
+                username: appState.currentUser ? appState.currentUser.username : '',
+                oldPassword,
+                newPassword
+            })
+                .then((res) => {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>Simpan Password Baru</span>`;
+                    lucide.createIcons();
+                    if (res && res.success) {
+                        closeChangePasswordModal();
+                        showToast(res.message || 'Password berhasil diperbarui!', 'success');
+                    } else {
+                        showToast(res ? res.message : 'Gagal mengubah password.', 'error');
+                    }
+                })
+                .catch((err) => {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>Simpan Password Baru</span>`;
+                    lucide.createIcons();
+                    showToast('Error: ' + (err.message || err), 'error');
+                });
         }
 
         function switchAdminTab(tabName) {
+            const role = getCurrentUserRole();
+            if (!isTabAllowedForRole(tabName, role)) {
+                tabName = isAdminOrAbove() ? 'dashboard' : 'ambil-nomor';
+            }
+
             localStorage.setItem(STORAGE_KEYS.activeTab, tabName);
             document.querySelectorAll('.admin-tab').forEach((el) => el.classList.add('hidden'));
             const targetTab = document.getElementById(`tab-${tabName}`);
             if (targetTab) targetTab.classList.remove('hidden');
 
             const titles = {
+                'ambil-nomor': 'Ambil Nomor Dokumen',
                 dashboard: 'Dashboard Admin',
                 klasifikasi: 'Kode Klasifikasi Surat',
                 arsip: 'Data Arsip Nomor',
-                operator: 'Daftar Operator',
-                pengaturan: 'Logo & Pengaturan Sistem'
+                operator: 'Kelola User & Role',
+                pengaturan: isSuperAdmin() ? 'Logo & Pengaturan Sistem' : 'Pengaturan Nomor Kosong'
             };
-            document.getElementById('adminPageTitle').innerText = titles[tabName] || 'Dashboard Admin';
+            document.getElementById('adminPageTitle').innerText = titles[tabName] || 'SIPENA';
 
             document.querySelectorAll('.admin-nav-btn').forEach((btn) => {
                 btn.className = 'admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-semibold transition-all text-muted hover:bg-white/60 hover:text-ink';
@@ -3740,6 +4209,7 @@
                 activeMobile.className = 'm-nav-btn shrink-0 flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-2xl text-[#6656A6] font-bold text-[10px]';
             }
 
+            applyRoleAccessUI();
             lucide.createIcons();
         }
 
@@ -4242,27 +4712,30 @@
             const tbody = document.getElementById('operatorTableBody');
             if (!tbody) return;
 
-            const totalAll = appState.operators.length;
+            const userList = (appState.users && appState.users.length > 0) ? appState.users : appState.operators;
+            const totalAll = userList.length;
             const q = String(operatorTableState.search || '').trim().toLowerCase();
             const filtered = q
-                ? appState.operators.filter((op) =>
-                    String(op.nama || '').toLowerCase().includes(q) ||
-                    String(op.unit || '').toLowerCase().includes(q)
+                ? userList.filter((u) =>
+                    String(u.nama || '').toLowerCase().includes(q) ||
+                    String(u.username || '').toLowerCase().includes(q) ||
+                    String(u.unit || '').toLowerCase().includes(q) ||
+                    String(u.role || '').toLowerCase().includes(q)
                 )
-                : appState.operators;
+                : userList;
 
             const totalFiltered = filtered.length;
             const badgeEl = document.getElementById('totalOperatorBadge');
             if (badgeEl) {
-                badgeEl.innerText = q ? `${totalFiltered} / ${totalAll} Operator` : `${totalAll} Operator`;
+                badgeEl.innerText = q ? `${totalFiltered} / ${totalAll} User` : `${totalAll} User`;
             }
 
             const rangeEl = document.getElementById('operatorRangeInfo');
             const controlsEl = document.getElementById('operatorPaginationControls');
 
             if (totalFiltered === 0) {
-                tbody.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-xs text-muted">${q ? 'Tidak ada nama operator yang cocok.' : 'Belum ada data operator terdaftar.'}</td></tr>`;
-                if (rangeEl) rangeEl.innerText = 'Menampilkan 0 operator';
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-xs text-muted">${q ? 'Tidak ada akun user yang cocok.' : 'Belum ada akun user terdaftar.'}</td></tr>`;
+                if (rangeEl) rangeEl.innerText = 'Menampilkan 0 user';
                 if (controlsEl) controlsEl.innerHTML = '';
                 return;
             }
@@ -4277,23 +4750,45 @@
             const endIdx = Math.min(startIdx + pageSize, totalFiltered);
             const pageItems = filtered.slice(startIdx, endIdx);
 
-            tbody.innerHTML = pageItems.map((op) => `
-                <tr class="hover:bg-[#F8F9FE] transition-colors">
-                    <td class="py-3.5 px-3 text-xs sm:text-sm font-bold text-ink">${escapeHtml(op.nama)}</td>
-                    <td class="py-3.5 px-3 text-xs text-muted">${op.unit ? `<span class="px-2.5 py-1 rounded-full bg-[#E6F6F2] text-[#1D7A63] font-semibold">${escapeHtml(op.unit)}</span>` : '-'}</td>
-                    <td class="py-3.5 px-3 text-right whitespace-nowrap">
-                        <button onclick="openEditOperatorModal('${op.id}')" class="p-2 rounded-xl text-[#1D7A63] hover:bg-[#E6F6F2] transition-colors inline-flex items-center justify-center" title="Edit Operator">
-                            <i data-lucide="edit-3" class="w-4 h-4"></i>
-                        </button>
-                        <button onclick="deleteOperator('${op.id}')" class="p-2 rounded-xl text-[#F37A54] hover:bg-[#FDECE7] transition-colors inline-flex items-center justify-center" title="Hapus Operator">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-                    </td>
-                </tr>
-            `).join('');
+            tbody.innerHTML = pageItems.map((u) => {
+                const role = u.role || 'Operator';
+                const status = u.status || 'Aktif';
+                const roleBadgeClass = role === 'Super Admin'
+                    ? 'bg-[#EFEBF9] text-[#6656A6]'
+                    : (role === 'Admin' ? 'bg-[#E6F6F2] text-[#1D7A63]' : 'bg-[#FDF4F0] text-[#F37A54]');
+                const statusBadgeClass = status === 'Aktif'
+                    ? 'bg-[#E6F6F2] text-[#1D7A63]'
+                    : 'bg-[#FDECE7] text-[#D9383A]';
+                const isRoot = String(u.id) === 'USR-01';
+                return `
+                    <tr class="hover:bg-[#F8F9FE] transition-colors">
+                        <td class="py-3.5 px-3">
+                            <p class="text-xs sm:text-sm font-bold text-ink">${escapeHtml(u.nama)}</p>
+                            <p class="text-[11px] text-muted">${escapeHtml(u.unit || '-')}</p>
+                        </td>
+                        <td class="py-3.5 px-3 text-xs font-mono text-ink">${escapeHtml(u.username || '-')}</td>
+                        <td class="py-3.5 px-3">
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${roleBadgeClass}">${escapeHtml(role)}</span>
+                        </td>
+                        <td class="py-3.5 px-3">
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${statusBadgeClass}">${escapeHtml(status)}</span>
+                        </td>
+                        <td class="py-3.5 px-3 text-right whitespace-nowrap">
+                            <button onclick="openEditOperatorModal('${u.id}')" class="p-2 rounded-xl text-[#1D7A63] hover:bg-[#E6F6F2] transition-colors inline-flex items-center justify-center" title="Edit User &amp; Role">
+                                <i data-lucide="edit-3" class="w-4 h-4"></i>
+                            </button>
+                            ${!isRoot ? `
+                                <button onclick="deleteOperator('${u.id}')" class="p-2 rounded-xl text-[#F37A54] hover:bg-[#FDECE7] transition-colors inline-flex items-center justify-center" title="Hapus User">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            ` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
 
             if (rangeEl) {
-                rangeEl.innerText = `Menampilkan ${startIdx + 1}–${endIdx} dari ${totalFiltered} operator`;
+                rangeEl.innerText = `Menampilkan ${startIdx + 1}–${endIdx} dari ${totalFiltered} user`;
             }
 
             if (controlsEl) {
@@ -4324,40 +4819,50 @@
             e.preventDefault();
             const nama = document.getElementById('inputOpNama').value.trim();
             const unit = document.getElementById('inputOpUnit').value.trim();
-            if (!nama) return;
+            const username = document.getElementById('inputOpUsername').value.trim().toLowerCase().replace(/\s+/g, '');
+            const role = document.getElementById('inputOpRole').value || 'Operator';
+            const password = document.getElementById('inputOpPassword').value.trim() || 'sipena2026';
+            if (!nama || !username) return;
 
-            const exists = appState.operators.some((op) => op.nama.toLowerCase() === nama.toLowerCase());
+            const exists = (appState.users || []).some((u) => String(u.username || '').toLowerCase() === username);
             if (exists) {
-                showToast(`Operator "${nama}" sudah terdaftar!`, 'error');
+                showToast(`Username "${username}" sudah terdaftar!`, 'error');
                 return;
             }
 
-            const newOp = { id: 'OP-' + Date.now(), nama, unit, status: 'Aktif' };
+            const newUser = {
+                id: 'USR-' + Date.now(),
+                nama,
+                unit,
+                username,
+                role,
+                password,
+                status: 'Aktif',
+                actorRole: getCurrentUserRole()
+            };
 
             if (IS_PREVIEW) {
-                appState.operators.push(newOp);
+                appState.users.push(newUser);
                 persistPreviewState();
                 renderOperatorTable();
                 document.getElementById('formAddOperator').reset();
-                showToast(`Operator "${nama}" berhasil ditambahkan!`, 'success');
+                document.getElementById('inputOpPassword').value = 'sipena2026';
+                showToast(`User "${nama}" (${role}) berhasil ditambahkan!`, 'success');
             } else {
                 const btn = document.getElementById('btnSaveOperator');
                 btn.disabled = true;
-                callBackend('saveOperator', newOp)
+                callBackend('saveUserAccount', newUser)
                     .then((res) => {
                         btn.disabled = false;
                         if (res && res.success) {
-                            if (Array.isArray(res.operators)) {
-                                appState.operators = res.operators;
-                            } else {
-                                appState.operators.push(res.item || newOp);
-                            }
+                            appState.users.push(res.item || newUser);
                             saveLiveCache();
                             renderOperatorTable();
                             document.getElementById('formAddOperator').reset();
-                            showToast('Nama operator tersimpan ke Google Sheets!', 'success');
+                            document.getElementById('inputOpPassword').value = 'sipena2026';
+                            showToast(`Akun "${nama}" (${role}) tersimpan ke Google Sheets!`, 'success');
                         } else {
-                            showToast(res ? res.message : 'Gagal menyimpan operator.', 'error');
+                            showToast(res ? res.message : 'Gagal menyimpan akun user.', 'error');
                         }
                     })
                     .catch((err) => {
@@ -4368,14 +4873,18 @@
         }
 
         function openEditOperatorModal(id) {
-            const op = appState.operators.find((o) => String(o.id) === String(id));
-            if (!op) {
-                showToast('Data operator tidak ditemukan.', 'error');
+            const u = (appState.users || []).find((o) => String(o.id) === String(id));
+            if (!u) {
+                showToast('Data user tidak ditemukan.', 'error');
                 return;
             }
-            document.getElementById('editOpId').value = op.id;
-            document.getElementById('editInputOpNama').value = op.nama;
-            document.getElementById('editInputOpUnit').value = op.unit || '';
+            document.getElementById('editOpId').value = u.id;
+            document.getElementById('editInputOpNama').value = u.nama || '';
+            document.getElementById('editInputOpUnit').value = u.unit || '';
+            document.getElementById('editInputOpUsername').value = u.username || '';
+            document.getElementById('editInputOpRole').value = u.role || 'Operator';
+            document.getElementById('editInputOpStatus').value = u.status || 'Aktif';
+            document.getElementById('editInputOpPassword').value = '';
             document.getElementById('editOperatorModal').classList.remove('hidden');
             lucide.createIcons();
         }
@@ -4389,46 +4898,46 @@
             const id = document.getElementById('editOpId').value;
             const nama = document.getElementById('editInputOpNama').value.trim();
             const unit = document.getElementById('editInputOpUnit').value.trim();
-            if (!nama) return;
+            const username = document.getElementById('editInputOpUsername').value.trim().toLowerCase().replace(/\s+/g, '');
+            const role = document.getElementById('editInputOpRole').value || 'Operator';
+            const status = document.getElementById('editInputOpStatus').value || 'Aktif';
+            const password = document.getElementById('editInputOpPassword').value.trim();
+            if (!nama || !username) return;
 
-            const duplicate = appState.operators.some(
-                (o) => String(o.id) !== String(id) && o.nama.toLowerCase() === nama.toLowerCase()
+            const duplicate = (appState.users || []).some(
+                (o) => String(o.id) !== String(id) && String(o.username || '').toLowerCase() === username
             );
             if (duplicate) {
-                showToast(`Nama "${nama}" sudah digunakan oleh operator lain!`, 'error');
+                showToast(`Username "${username}" sudah digunakan akun lain!`, 'error');
                 return;
             }
 
-            const updated = { id, nama, unit };
+            const updated = { id, nama, unit, username, role, status, password, actorRole: getCurrentUserRole() };
             if (IS_PREVIEW) {
-                const idx = appState.operators.findIndex((o) => String(o.id) === String(id));
+                const idx = appState.users.findIndex((o) => String(o.id) === String(id));
                 if (idx !== -1) {
-                    appState.operators[idx] = { ...appState.operators[idx], ...updated };
+                    appState.users[idx] = { ...appState.users[idx], ...updated };
                 }
                 persistPreviewState();
                 renderOperatorTable();
                 closeEditOperatorModal();
-                showToast('Data operator berhasil diperbarui!', 'success');
+                showToast('Data user & role berhasil diperbarui!', 'success');
             } else {
                 const btn = document.getElementById('btnUpdateOperator');
                 btn.disabled = true;
-                callBackend('updateOperator', updated)
+                callBackend('updateUserAccount', updated)
                     .then((res) => {
                         btn.disabled = false;
                         if (res && res.success) {
-                            if (Array.isArray(res.operators)) {
-                                appState.operators = res.operators;
-                            } else {
-                                const targetOp = res.item || updated;
-                                const idx = appState.operators.findIndex((o) => String(o.id) === String(id));
-                                if (idx !== -1) appState.operators[idx] = { ...appState.operators[idx], ...targetOp };
-                            }
+                            const targetUser = res.item || updated;
+                            const idx = appState.users.findIndex((o) => String(o.id) === String(id));
+                            if (idx !== -1) appState.users[idx] = { ...appState.users[idx], ...targetUser };
                             saveLiveCache();
                             renderOperatorTable();
                             closeEditOperatorModal();
-                            showToast('Data operator diperbarui di Google Sheets!', 'success');
+                            showToast('Data user & role diperbarui di Google Sheets!', 'success');
                         } else {
-                            showToast(res ? res.message : 'Gagal memperbarui operator.', 'error');
+                            showToast(res ? res.message : 'Gagal memperbarui user.', 'error');
                         }
                     })
                     .catch((err) => {
@@ -4439,25 +4948,25 @@
         }
 
         function deleteOperator(id) {
+            if (String(id) === 'USR-01') {
+                showToast('Akun Super Admin utama tidak dapat dihapus.', 'error');
+                return;
+            }
             if (IS_PREVIEW) {
-                appState.operators = appState.operators.filter((o) => String(o.id) !== String(id));
+                appState.users = appState.users.filter((o) => String(o.id) !== String(id));
                 persistPreviewState();
                 renderOperatorTable();
-                showToast('Operator dihapus.', 'info');
+                showToast('User dihapus.', 'info');
             } else {
-                callBackend('deleteOperatorById', { id })
+                callBackend('deleteUserAccountById', { id, actorRole: getCurrentUserRole() })
                     .then((res) => {
                         if (res && res.success) {
-                            if (Array.isArray(res.operators)) {
-                                appState.operators = res.operators;
-                            } else {
-                                appState.operators = appState.operators.filter((o) => String(o.id) !== String(id));
-                            }
+                            appState.users = appState.users.filter((o) => String(o.id) !== String(id));
                             saveLiveCache();
                             renderOperatorTable();
-                            showToast('Operator dihapus dari Google Sheets.', 'info');
+                            showToast('User dihapus dari Google Sheets.', 'info');
                         } else {
-                            showToast(res ? res.message : 'Gagal menghapus operator.', 'error');
+                            showToast(res ? res.message : 'Gagal menghapus user.', 'error');
                         }
                     })
                     .catch((err) => {
@@ -4494,15 +5003,29 @@
             if (!tbody) return;
 
             const filterJenis = document.getElementById('filterJenisArsip').value;
+            const filterStatus = (document.getElementById('filterStatusArsip') || {}).value || 'ALL';
             const keyword = (document.getElementById('searchArsipInput').value || '').toLowerCase();
+
+            const adminOrAbove = isAdminOrAbove();
+            const kosongCount = adminOrAbove ? appState.transaksi.filter((t) => t.status === 'Kosong').length : 0;
+            const kosongBadge = document.getElementById('kosongAvailableBadge');
+            if (kosongBadge) {
+                if (adminOrAbove && kosongCount > 0) {
+                    kosongBadge.innerText = `${kosongCount} Nomor Kosong Tersedia`;
+                    kosongBadge.classList.remove('hidden');
+                } else {
+                    kosongBadge.classList.add('hidden');
+                }
+            }
 
             const filtered = [...appState.transaksi].reverse().filter((item) => {
                 const matchJenis = filterJenis === 'ALL' || item.jenis === filterJenis;
+                const matchStatus = filterStatus === 'ALL' || item.status === filterStatus;
                 const matchKey =
                     String(item.nomorLengkap || '').toLowerCase().includes(keyword) ||
                     String(item.perihal || '').toLowerCase().includes(keyword) ||
                     String(item.pemohon || '').toLowerCase().includes(keyword);
-                return matchJenis && matchKey;
+                return matchJenis && matchStatus && matchKey;
             });
 
             const rangeEl = document.getElementById('arsipRangeInfo');
@@ -4530,8 +5053,16 @@
                 const isSertifikat = item.jenis === 'SERTIFIKAT';
                 const meta = getDocTypeMeta(item.jenis);
                 const isAktif = item.status === 'Aktif';
+                const isKosong = item.status === 'Kosong';
+                const isBatal = !isAktif && !isKosong;
+                const statusBadgeClass = isAktif
+                    ? 'bg-[#E6F6F2] text-[#1D7A63]'
+                    : (isKosong
+                        ? 'bg-[#FDF4F0] text-[#F37A54] border border-[#F37A54]/30'
+                        : 'bg-[#FDECE7] text-[#D9383A]');
+                const rowClass = isBatal ? 'opacity-50' : (isKosong ? 'bg-[#FFFBF8]' : '');
                 return `
-                    <tr class="hover:bg-[#F8F9FE] transition-colors ${!isAktif ? 'opacity-50' : ''}">
+                    <tr class="hover:bg-[#F8F9FE] transition-colors ${rowClass}">
                         <td class="py-3.5 px-3 font-extrabold text-xs text-ink whitespace-nowrap">${escapeHtml(item.nomorLengkap)}</td>
                         <td class="py-3.5 px-3">
                             <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${meta.badgeClass}">
@@ -4551,37 +5082,56 @@
                         <td class="py-3.5 px-3 text-xs text-muted whitespace-nowrap">${escapeHtml(item.pemohon)}</td>
                         <td class="py-3.5 px-3 text-xs text-muted whitespace-nowrap">${escapeHtml(item.tanggal)}</td>
                         <td class="py-3.5 px-3">
-                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${isAktif ? 'bg-[#E6F6F2] text-[#1D7A63]' : 'bg-[#FDECE7] text-[#F37A54]'}">
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${statusBadgeClass}">
                                 ${escapeHtml(item.status)}
                             </span>
                         </td>
                         <td class="py-3.5 px-3 text-right whitespace-nowrap">
-                            ${item.fileUrl ? `
-                                <a href="${escapeHtml(item.fileUrl)}" target="_blank" rel="noopener" class="p-2 rounded-xl text-[#1D7A63] hover:bg-[#E6F6F2] transition-colors inline-flex items-center justify-center" title="Lihat File Arsip">
-                                    <i data-lucide="paperclip" class="w-4 h-4"></i>
-                                </a>
-                            ` : ''}
-                            ${isAktif ? `
-                                <button onclick="openUploadArchiveModal('${item.id}')" class="p-2 rounded-xl text-[#6656A6] hover:bg-[#EFEBF9] transition-colors inline-flex items-center justify-center" title="${item.fileUrl ? 'Ganti File Arsip' : 'Upload Dokumen Arsip'}">
-                                    <i data-lucide="upload" class="w-4 h-4"></i>
+                            ${isKosong ? `
+                                ${adminOrAbove ? `
+                                    <button onclick="openClaimReservedModal('${item.id}')" class="px-3 py-1.5 rounded-full bg-[#1E1D24] text-white text-[11px] font-bold hover:bg-[#F37A54] transition-colors inline-flex items-center gap-1 mr-1" title="Aktifkan &amp; Pakai Nomor Kosong Ini">
+                                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                                        <span>Pakai Nomor Ini</span>
+                                    </button>
+                                ` : ''}
+                                <button onclick="copyText('${item.nomorLengkap}')" class="p-2 rounded-xl text-[#6656A6] hover:bg-[#EFEBF9] transition-colors inline-flex items-center justify-center" title="Salin Nomor">
+                                    <i data-lucide="copy" class="w-4 h-4"></i>
                                 </button>
-                            ` : ''}
-                            ${isSertifikat && isAktif ? `
-                                <button onclick="downloadCertificatePdf(['${item.id}'], this)" class="p-2 rounded-xl text-[#F37A54] hover:bg-[#FDECE7] transition-colors inline-flex items-center justify-center" title="Download Sertifikat PDF">
-                                    <i data-lucide="file-down" class="w-4 h-4"></i>
+                                ${adminOrAbove ? `
+                                    <button onclick="toggleStatusTransaksi('${item.id}')" class="p-2 rounded-xl text-[#F37A54] hover:bg-[#FDECE7] transition-colors inline-flex items-center justify-center" title="Batalkan Nomor">
+                                        <i data-lucide="ban" class="w-4 h-4"></i>
+                                    </button>
+                                ` : ''}
+                            ` : `
+                                ${item.fileUrl ? `
+                                    <a href="${escapeHtml(item.fileUrl)}" target="_blank" rel="noopener" class="p-2 rounded-xl text-[#1D7A63] hover:bg-[#E6F6F2] transition-colors inline-flex items-center justify-center" title="Lihat File Arsip">
+                                        <i data-lucide="paperclip" class="w-4 h-4"></i>
+                                    </a>
+                                ` : ''}
+                                ${isAktif ? `
+                                    <button onclick="openUploadArchiveModal('${item.id}')" class="p-2 rounded-xl text-[#6656A6] hover:bg-[#EFEBF9] transition-colors inline-flex items-center justify-center" title="${item.fileUrl ? 'Ganti File Arsip' : 'Upload Dokumen Arsip'}">
+                                        <i data-lucide="upload" class="w-4 h-4"></i>
+                                    </button>
+                                ` : ''}
+                                ${isSertifikat && isAktif ? `
+                                    <button onclick="downloadCertificatePdf(['${item.id}'], this)" class="p-2 rounded-xl text-[#F37A54] hover:bg-[#FDECE7] transition-colors inline-flex items-center justify-center" title="Download Sertifikat PDF">
+                                        <i data-lucide="file-down" class="w-4 h-4"></i>
+                                    </button>
+                                ` : ''}
+                                <button onclick="copyText('${item.nomorLengkap}')" class="p-2 rounded-xl text-[#6656A6] hover:bg-[#EFEBF9] transition-colors inline-flex items-center justify-center" title="Salin Nomor">
+                                    <i data-lucide="copy" class="w-4 h-4"></i>
                                 </button>
-                            ` : ''}
-                            <button onclick="copyText('${item.nomorLengkap}')" class="p-2 rounded-xl text-[#6656A6] hover:bg-[#EFEBF9] transition-colors inline-flex items-center justify-center" title="Salin Nomor">
-                                <i data-lucide="copy" class="w-4 h-4"></i>
-                            </button>
-                            <button onclick="openEditDocumentModal('${item.id}')" class="p-2 rounded-xl text-[#1D7A63] hover:bg-[#E6F6F2] transition-colors inline-flex items-center justify-center" title="Edit Dokumen">
-                                <i data-lucide="edit-3" class="w-4 h-4"></i>
-                            </button>
-                            ${isAktif ? `
-                                <button onclick="toggleStatusTransaksi('${item.id}')" class="p-2 rounded-xl text-[#F37A54] hover:bg-[#FDECE7] transition-colors inline-flex items-center justify-center" title="Batalkan Nomor">
-                                    <i data-lucide="ban" class="w-4 h-4"></i>
-                                </button>
-                            ` : ''}
+                                ${adminOrAbove ? `
+                                    <button onclick="openEditDocumentModal('${item.id}')" class="p-2 rounded-xl text-[#1D7A63] hover:bg-[#E6F6F2] transition-colors inline-flex items-center justify-center" title="Edit Dokumen">
+                                        <i data-lucide="edit-3" class="w-4 h-4"></i>
+                                    </button>
+                                ` : ''}
+                                ${adminOrAbove && isAktif ? `
+                                    <button onclick="toggleStatusTransaksi('${item.id}')" class="p-2 rounded-xl text-[#F37A54] hover:bg-[#FDECE7] transition-colors inline-flex items-center justify-center" title="Batalkan Nomor">
+                                        <i data-lucide="ban" class="w-4 h-4"></i>
+                                    </button>
+                                ` : ''}
+                            `}
                         </td>
                     </tr>
                 `;
@@ -4930,6 +5480,396 @@
                 });
         }
 
+        // --- 11C. ADMIN FEATURE: NOMOR KOSONG HARIAN (RESERVED BLANK NUMBERS) ---
+        let createReservedKlasifikasiAC = null;
+        let claimKlasifikasiAC = null;
+        let claimPemohonAC = null;
+
+        function quickFilterKosongArchive() {
+            const statusSelect = document.getElementById('filterStatusArsip');
+            if (statusSelect) {
+                statusSelect.value = 'Kosong';
+                handleArchiveFilterChange();
+            }
+        }
+
+        function handleSaveDailyReserveSettings(e) {
+            e.preventDefault();
+            const rawSurat = parseInt(document.getElementById('settingDailyReserveSurat').value, 10);
+            const rawSk = parseInt(document.getElementById('settingDailyReserveSk').value, 10);
+            const dailyReserveSurat = String(isNaN(rawSurat) ? 1 : Math.max(0, Math.min(20, rawSurat)));
+            const dailyReserveSk = String(isNaN(rawSk) ? 1 : Math.max(0, Math.min(20, rawSk)));
+            const dailyReserveKlasifikasi = (document.getElementById('settingDailyReserveKlasifikasi').value || 'UM.01').trim() || 'UM.01';
+            const dailyReserveWeekdaysOnly = document.getElementById('settingDailyReserveWeekdaysOnly').checked ? 'true' : 'false';
+
+            const payload = {
+                dailyReserveSurat,
+                dailyReserveSk,
+                dailyReserveKlasifikasi,
+                dailyReserveWeekdaysOnly
+            };
+
+            if (IS_PREVIEW) {
+                appState.settings = { ...appState.settings, ...payload };
+                persistPreviewState();
+                applyBrandingAndLogo();
+                showToast('Pengaturan nomor kosong harian disimpan (Mode Preview).', 'success');
+                return;
+            }
+
+            const btn = document.getElementById('btnSaveDailyReserveSettings');
+            btn.disabled = true;
+            btn.innerHTML = '<span>Menyimpan...</span>';
+
+            callBackend('saveSystemSettings', payload)
+                .then((res) => {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>Simpan Pengaturan Nomor Kosong</span>`;
+                    lucide.createIcons();
+                    if (res && res.success) {
+                        appState.settings = res.settings ? { ...appState.settings, ...res.settings } : { ...appState.settings, ...payload };
+                        saveLiveCache();
+                        applyBrandingAndLogo();
+                        showToast('Pengaturan nomor kosong harian tersimpan di Google Sheets!', 'success');
+                    } else {
+                        showToast(res ? res.message : 'Gagal menyimpan pengaturan nomor kosong.', 'error');
+                    }
+                })
+                .catch((err) => {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>Simpan Pengaturan Nomor Kosong</span>`;
+                    lucide.createIcons();
+                    showToast('Error: ' + (err.message || err), 'error');
+                });
+        }
+
+        function handleInstallDailyReserveTrigger() {
+            if (IS_PREVIEW) {
+                showToast('Trigger otomatis hanya dapat dipasang saat terhubung ke Google Apps Script.', 'info');
+                return;
+            }
+            const btn = document.getElementById('btnInstallDailyReserveTrigger');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span>Memasang...</span>';
+            }
+            callBackend('installDailyReserveTrigger', {})
+                .then((res) => {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = `<i data-lucide="zap" class="w-4 h-4"></i><span>Aktifkan Trigger Harian (06:00 WIB)</span>`;
+                        lucide.createIcons();
+                    }
+                    if (res && res.success) {
+                        showToast(res.message || 'Trigger otomatis harian berhasil dipasang!', 'success');
+                    } else {
+                        showToast(res ? res.message : 'Gagal memasang trigger. Jalankan setupDailyReserveTrigger() di Apps Script Editor.', 'error');
+                    }
+                })
+                .catch((err) => {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = `<i data-lucide="zap" class="w-4 h-4"></i><span>Aktifkan Trigger Harian (06:00 WIB)</span>`;
+                        lucide.createIcons();
+                    }
+                    showToast('Error trigger: ' + (err.message || err), 'error');
+                });
+        }
+
+        function openCreateReservedModal() {
+            document.getElementById('formCreateReserved').reset();
+            document.getElementById('createReservedJenis').value = 'SURAT';
+            document.getElementById('createReservedJumlah').value = '1';
+            document.getElementById('createReservedTanggal').value = new Date().toISOString().split('T')[0];
+            if (createReservedKlasifikasiAC) createReservedKlasifikasiAC.reset();
+            document.getElementById('createReservedModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeCreateReservedModal() {
+            document.getElementById('createReservedModal').classList.add('hidden');
+            document.getElementById('formCreateReserved').reset();
+            if (createReservedKlasifikasiAC) createReservedKlasifikasiAC.reset();
+        }
+
+        function handleCreateReservedSubmit(e) {
+            e.preventDefault();
+            const jenis = document.getElementById('createReservedJenis').value || 'SURAT';
+            const jumlah = Math.min(50, Math.max(1, parseInt(document.getElementById('createReservedJumlah').value, 10) || 1));
+            const tanggal = document.getElementById('createReservedTanggal').value || new Date().toISOString().split('T')[0];
+            const kodeKlasifikasi = (document.getElementById('createReservedKodeKlasifikasi').value || '').trim()
+                || (appState.settings.dailyReserveKlasifikasi || 'UM.01');
+
+            if (IS_PREVIEW) {
+                const startSeq = getNextSequence(jenis);
+                const tahun = parseInt(tanggal.slice(0, 4), 10) || CURRENT_YEAR;
+                const base = Date.now();
+                for (let k = 0; k < jumlah; k++) {
+                    const urut = startSeq + k;
+                    const padded = String(urut).padStart(3, '0');
+                    appState.transaksi.push({
+                        id: `TRX-${base}-R-${jenis}-${k}`,
+                        nomorLengkap: `${padded}/DST/UN21.6/${kodeKlasifikasi}/${tahun}`,
+                        nomorUrut: urut,
+                        jenis,
+                        kodeKlasifikasi,
+                        perihal: `[Nomor Kosong - Cadangan ${tanggal}]`,
+                        tujuan: '-',
+                        tanggal,
+                        pemohon: 'Admin (Cadangan)',
+                        peran: '',
+                        status: 'Kosong',
+                        timestamp: new Date().toISOString(),
+                        fileUrl: '',
+                        fileName: ''
+                    });
+                }
+                persistPreviewState();
+                renderAllUI();
+                closeCreateReservedModal();
+                showToast(`${jumlah} slot nomor kosong ${jenis} berhasil dibuat (Mode Preview).`, 'success');
+                return;
+            }
+
+            const btn = document.getElementById('btnSubmitCreateReserved');
+            btn.disabled = true;
+            btn.innerHTML = '<span>Membuat Slot...</span>';
+
+            callBackend('createManualReservedNumbers', {
+                jenis,
+                jumlah,
+                tanggal,
+                kodeKlasifikasi,
+                pemohon: appState.adminUser ? `${appState.adminUser}` : 'Admin (Cadangan)',
+                actorRole: getCurrentUserRole()
+            })
+                .then((res) => {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i data-lucide="plus" class="w-4 h-4"></i><span>Buat Slot Nomor Kosong</span>`;
+                    lucide.createIcons();
+                    if (res && res.success && Array.isArray(res.items)) {
+                        appState.transaksi.push(...res.items);
+                        saveLiveCache();
+                        renderAllUI();
+                        closeCreateReservedModal();
+                        showToast(`${res.items.length} slot nomor kosong ${jenis} berhasil dibuat!`, 'success');
+                    } else {
+                        showToast(res ? res.message : 'Gagal membuat nomor kosong.', 'error');
+                    }
+                })
+                .catch((err) => {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i data-lucide="plus" class="w-4 h-4"></i><span>Buat Slot Nomor Kosong</span>`;
+                    lucide.createIcons();
+                    showToast('Error: ' + (err.message || err), 'error');
+                });
+        }
+
+        function updateClaimNomorPreview() {
+            const urut = Number(document.getElementById('claimDocNomorUrut').value) || 1;
+            const tahun = document.getElementById('claimDocTahun').value || String(CURRENT_YEAR);
+            const kode = (document.getElementById('claimSelectKlasifikasi').value || '').trim() || '{Kode}';
+            const padded = String(urut).padStart(3, '0');
+            const previewEl = document.getElementById('claimPreviewNomor');
+            if (previewEl) {
+                previewEl.innerText = `${padded}/DST/UN21.6/${kode}/${tahun}`;
+            }
+        }
+
+        function openClaimReservedModal(docId) {
+            const doc = appState.transaksi.find((t) => String(t.id) === String(docId));
+            if (!doc || doc.status !== 'Kosong') {
+                showToast('Nomor kosong tidak ditemukan atau sudah dipakai.', 'error');
+                return;
+            }
+            const parts = String(doc.nomorLengkap || '').split('/');
+            const yearStr = parts.length >= 5 ? parts[parts.length - 1] : (String(doc.tanggal || '').slice(0, 4) || String(CURRENT_YEAR));
+
+            document.getElementById('formClaimReserved').reset();
+            clearClaimArchiveFile();
+            document.getElementById('claimDocId').value = doc.id;
+            document.getElementById('claimDocJenis').value = doc.jenis;
+            document.getElementById('claimDocNomorUrut').value = String(doc.nomorUrut || parseInt(parts[0], 10) || 1);
+            document.getElementById('claimDocTahun').value = yearStr;
+            document.getElementById('claimPreviewJenis').innerText = doc.jenis;
+            document.getElementById('claimPreviewTanggal').innerText = doc.tanggal || '-';
+            document.getElementById('claimInputTanggal').value = doc.tanggal || new Date().toISOString().split('T')[0];
+
+            const initialKode = String(doc.kodeKlasifikasi || '').replace(/^'+/, '').trim();
+            if (claimKlasifikasiAC) {
+                claimKlasifikasiAC.setValue(initialKode);
+            } else {
+                document.getElementById('claimSelectKlasifikasi').value = initialKode;
+            }
+            const claimPemohonEl = document.getElementById('claimInputPemohon');
+            if (claimPemohonEl) {
+                claimPemohonEl.value = (appState.currentUser && appState.currentUser.nama) || appState.adminUser || '';
+            }
+
+            updateClaimNomorPreview();
+            document.getElementById('claimReservedModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeClaimReservedModal() {
+            document.getElementById('claimReservedModal').classList.add('hidden');
+            document.getElementById('formClaimReserved').reset();
+            clearClaimArchiveFile();
+            if (claimKlasifikasiAC) claimKlasifikasiAC.reset();
+            const claimPemohonEl = document.getElementById('claimInputPemohon');
+            if (claimPemohonEl) {
+                claimPemohonEl.value = (appState.currentUser && appState.currentUser.nama) || appState.adminUser || '';
+            }
+        }
+
+        async function handleClaimArchiveFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const labelEl = document.getElementById('claimArchiveFileLabel');
+            const statusEl = document.getElementById('claimArchiveStatus');
+            const clearBtn = document.getElementById('btnClearClaimArchive');
+
+            appState.isCompressingClaimArchive = true;
+            if (labelEl) labelEl.innerText = file.name;
+            if (statusEl) {
+                statusEl.className = 'text-[11px] font-semibold text-[#6656A6] mt-0.5';
+                statusEl.innerText = 'Memproses & mengompres file...';
+                statusEl.classList.remove('hidden');
+            }
+
+            try {
+                const compressed = await compressArchiveFile(file, (msg) => {
+                    if (statusEl) statusEl.innerText = msg;
+                });
+                appState.pendingClaimArchive = compressed;
+                if (labelEl) labelEl.innerText = compressed.fileName;
+                if (statusEl) {
+                    statusEl.className = 'text-[11px] font-semibold text-[#1D7A63] mt-0.5';
+                    statusEl.innerText = compressed.wasCompressed
+                        ? `Siap (${formatFileSize(compressed.originalSize)} → ${formatFileSize(compressed.compressedSize)})`
+                        : `Siap (${formatFileSize(compressed.compressedSize)})`;
+                }
+                if (clearBtn) {
+                    clearBtn.classList.remove('hidden');
+                    clearBtn.classList.add('flex');
+                }
+            } catch (err) {
+                clearClaimArchiveFile();
+                showToast(err.message || 'Gagal memproses file arsip.', 'error');
+            } finally {
+                appState.isCompressingClaimArchive = false;
+            }
+        }
+
+        function clearClaimArchiveFile() {
+            appState.pendingClaimArchive = null;
+            const inputEl = document.getElementById('inputClaimArchiveFile');
+            const labelEl = document.getElementById('claimArchiveFileLabel');
+            const statusEl = document.getElementById('claimArchiveStatus');
+            const clearBtn = document.getElementById('btnClearClaimArchive');
+            if (inputEl) inputEl.value = '';
+            if (labelEl) labelEl.innerText = 'Belum ada file dipilih (bisa diupload nanti)';
+            if (statusEl) {
+                statusEl.innerText = '';
+                statusEl.classList.add('hidden');
+            }
+            if (clearBtn) {
+                clearBtn.classList.add('hidden');
+                clearBtn.classList.remove('flex');
+            }
+        }
+
+        function handleClaimReservedSubmit(e) {
+            e.preventDefault();
+            if (appState.isCompressingClaimArchive) {
+                showToast('Tunggu sebentar, file arsip masih dikompres...', 'info');
+                return;
+            }
+
+            const id = document.getElementById('claimDocId').value;
+            const kodeKlasifikasi = (document.getElementById('claimSelectKlasifikasi').value || '').trim();
+            const perihal = (document.getElementById('claimInputPerihal').value || '').trim();
+            const tujuan = (document.getElementById('claimInputTujuan').value || '').trim();
+            const tanggal = (document.getElementById('claimInputTanggal').value || '').trim();
+            const pemohon = (document.getElementById('claimInputPemohon').value || '').trim();
+
+            if (!kodeKlasifikasi) {
+                showToast('Pilih kode klasifikasi terlebih dahulu.', 'error');
+                return;
+            }
+            if (!perihal || !pemohon) {
+                showToast('Perihal dan Pembuat Surat / Operator wajib diisi.', 'error');
+                return;
+            }
+
+            if (IS_PREVIEW) {
+                const idx = appState.transaksi.findIndex((t) => String(t.id) === String(id));
+                if (idx !== -1) {
+                    const urut = Number(document.getElementById('claimDocNomorUrut').value) || 1;
+                    const tahun = document.getElementById('claimDocTahun').value || String(CURRENT_YEAR);
+                    const newNomor = `${String(urut).padStart(3, '0')}/DST/UN21.6/${kodeKlasifikasi}/${tahun}`;
+                    appState.transaksi[idx] = {
+                        ...appState.transaksi[idx],
+                        nomorLengkap: newNomor,
+                        kodeKlasifikasi,
+                        perihal,
+                        tujuan: tujuan || '-',
+                        tanggal,
+                        pemohon,
+                        status: 'Aktif'
+                    };
+                    persistPreviewState();
+                    renderAllUI();
+                    closeClaimReservedModal();
+                    showToast(`Nomor ${newNomor} aktif digunakan (Mode Preview)!`, 'success');
+                }
+                return;
+            }
+
+            const btn = document.getElementById('btnSubmitClaimReserved');
+            btn.disabled = true;
+            btn.innerHTML = '<span>Mengaktifkan...</span>';
+
+            const payload = {
+                id,
+                kodeKlasifikasi,
+                perihal,
+                tujuan: tujuan || '-',
+                tanggal,
+                pemohon,
+                actorRole: getCurrentUserRole()
+            };
+            if (appState.pendingClaimArchive && appState.pendingClaimArchive.base64) {
+                payload.archiveFile = appState.pendingClaimArchive;
+            }
+
+            callBackend('claimReservedNumber', payload)
+                .then((res) => {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>Aktifkan &amp; Pakai Nomor Ini</span>`;
+                    lucide.createIcons();
+                    if (res && res.success && res.item) {
+                        const idx = appState.transaksi.findIndex((t) => String(t.id) === String(res.item.id));
+                        if (idx !== -1) {
+                            appState.transaksi[idx] = { ...appState.transaksi[idx], ...res.item };
+                        }
+                        saveLiveCache();
+                        renderAllUI();
+                        closeClaimReservedModal();
+                        showToast(`Berhasil! Nomor ${res.item.nomorLengkap} sekarang Aktif.`, 'success');
+                    } else {
+                        showToast(res ? res.message : 'Gagal mengaktifkan nomor kosong.', 'error');
+                    }
+                })
+                .catch((err) => {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>Aktifkan &amp; Pakai Nomor Ini</span>`;
+                    lucide.createIcons();
+                    showToast('Error: ' + (err.message || err), 'error');
+                });
+        }
+
         // --- 12. PWA & LIFECYCLE ---
         function initPWA() {
             window.addEventListener('beforeinstallprompt', (e) => {
@@ -4997,13 +5937,26 @@
                 maxResults: 25,
                 onChange: () => updateEditDocNomorPreview()
             });
-            pemohonOperatorAC = createOperatorAutocomplete({
-                wrapperId: 'pemohonFieldWrapper',
-                searchInputId: 'inputPemohon',
-                listId: 'suggestPemohon',
-                clearBtnId: 'btnClearPemohon',
+            createReservedKlasifikasiAC = createKlasifikasiAutocomplete({
+                wrapperId: 'createReservedKlasifikasiWrapper',
+                searchInputId: 'createReservedSearchKlasifikasi',
+                hiddenInputId: 'createReservedKodeKlasifikasi',
+                listId: 'suggestCreateReservedKlasifikasi',
+                clearBtnId: 'btnClearCreateReservedKlasifikasi',
+                statusBadgeId: 'createReservedKlasStatusBadge',
                 minChars: 2,
-                maxResults: 20
+                maxResults: 25
+            });
+            claimKlasifikasiAC = createKlasifikasiAutocomplete({
+                wrapperId: 'claimKlasifikasiFieldWrapper',
+                searchInputId: 'claimSearchKlasifikasi',
+                hiddenInputId: 'claimSelectKlasifikasi',
+                listId: 'suggestClaimKlasifikasi',
+                clearBtnId: 'btnClearClaimKlasifikasi',
+                statusBadgeId: 'claimKlasStatusBadge',
+                minChars: 2,
+                maxResults: 25,
+                onChange: () => updateClaimNomorPreview()
             });
             initPWA();
             loadInitialData();

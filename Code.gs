@@ -55,7 +55,20 @@ function doPost(e) {
         result = getInitialAppData();
         break;
       case 'verifyAdminLogin':
+      case 'verifyUserLogin':
         result = verifyAdminLogin(payload.username, payload.password);
+        break;
+      case 'changeOwnPassword':
+        result = changeOwnPassword(payload);
+        break;
+      case 'saveUserAccount':
+        result = saveUserAccount(payload);
+        break;
+      case 'updateUserAccount':
+        result = updateUserAccount(payload);
+        break;
+      case 'deleteUserAccountById':
+        result = deleteUserAccountById(payload.id, payload.actorRole);
         break;
       case 'generateNomorDokumen':
         result = generateNomorDokumen(payload);
@@ -96,6 +109,15 @@ function doPost(e) {
       case 'deleteOperatorById':
         result = deleteOperatorById(payload.id);
         break;
+      case 'claimReservedNumber':
+        result = claimReservedNumber(payload);
+        break;
+      case 'createManualReservedNumbers':
+        result = createManualReservedNumbers(payload);
+        break;
+      case 'installDailyReserveTrigger':
+        result = installDailyReserveTrigger();
+        break;
       default:
         result = { success: false, message: 'Aksi API tidak dikenali: ' + action };
     }
@@ -115,7 +137,7 @@ function doPost(e) {
 function ensureDatabaseReady(ssOpt) {
   const ss = ssOpt || getDbSpreadsheet();
   const cache = CacheService.getScriptCache();
-  if (cache && cache.get('SIPENA_DB_READY_V3') === '1') {
+  if (cache && cache.get('SIPENA_DB_READY_V4') === '1') {
     return ss;
   }
   if (
@@ -126,9 +148,11 @@ function ensureDatabaseReady(ssOpt) {
     !ss.getSheetByName('Daftar_Operator')
   ) {
     setupDatabase();
+  } else {
+    migrateUsersAndOperatorsOnce(ss);
   }
   if (cache) {
-    try { cache.put('SIPENA_DB_READY_V3', '1', 21600); } catch (e) {}
+    try { cache.put('SIPENA_DB_READY_V4', '1', 21600); } catch (e) {}
   }
   return ss;
 }
@@ -165,14 +189,21 @@ function ensureSheetMinColumns(sheet, minCols) {
 function setupDatabase() {
   const ss = getDbSpreadsheet();
 
-  // 1. Sheet Users (Akun Admin)
+  // 1. Sheet Users (Akun Login: Operator, Admin, Super Admin)
   let sheetUsers = ss.getSheetByName('Users');
   if (!sheetUsers) {
     sheetUsers = ss.insertSheet('Users');
-    sheetUsers.appendRow(['ID_User', 'Username', 'Password', 'Nama_Lengkap', 'Role', 'Status']);
-    sheetUsers.getRange('A1:F1').setFontWeight('bold').setBackground('#EFEDF8');
-    // Akun Admin Default
-    sheetUsers.appendRow(['USR-01', 'admin', 'admin2026', 'Administrator Utama', 'Admin', 'Aktif']);
+    sheetUsers.appendRow(['ID_User', 'Username', 'Password', 'Nama_Lengkap', 'Role', 'Status', 'Unit_Jabatan']);
+    sheetUsers.getRange('A1:G1').setFontWeight('bold').setBackground('#EFEDF8');
+    sheetUsers.getRange('A:G').setNumberFormat('@');
+    // Akun Super Admin Default
+    sheetUsers.appendRow(['USR-01', 'admin', 'admin2026', 'Administrator Utama', 'Super Admin', 'Aktif', 'Administrator Sistem']);
+  } else {
+    ensureSheetMinColumns(sheetUsers, 7);
+    if (sheetUsers.getLastRow() >= 1 && !String(sheetUsers.getRange('G1').getValue()).trim()) {
+      sheetUsers.getRange('G1').setValue('Unit_Jabatan').setFontWeight('bold').setBackground('#EFEDF8');
+    }
+    sheetUsers.getRange('A:G').setNumberFormat('@');
   }
 
   // 2. Sheet Klasifikasi_Surat ({KodeHuruf} & {KodeAngka})
@@ -301,12 +332,84 @@ function setupDatabase() {
     return 'Setup Sheet berhasil, namun gagal membuat folder Drive: ' + driveErr.toString();
   }
 
+  migrateUsersAndOperatorsOnce(ss);
+
   // Tandai database siap di cache selama 6 jam
   try {
-    CacheService.getScriptCache().put('SIPENA_DB_READY_V3', '1', 21600);
+    CacheService.getScriptCache().put('SIPENA_DB_READY_V4', '1', 21600);
   } catch (e) {}
 
   return 'Setup Database Berhasil!';
+}
+
+/**
+ * Migrasi satu kali:
+ * 1. Upgrade USR-01 ('admin') dari 'Admin' ke 'Super Admin'
+ * 2. Sinkronkan operator dari Daftar_Operator ke Users agar bisa login dengan role 'Operator'
+ */
+function migrateUsersAndOperatorsOnce(ss) {
+  const sheetUsers = ss.getSheetByName('Users');
+  if (!sheetUsers) return;
+
+  ensureSheetMinColumns(sheetUsers, 7);
+  if (sheetUsers.getLastRow() >= 1 && !String(sheetUsers.getRange('G1').getValue()).trim()) {
+    sheetUsers.getRange('G1').setValue('Unit_Jabatan').setFontWeight('bold').setBackground('#EFEDF8');
+  }
+
+  const uLastRow = sheetUsers.getLastRow();
+  const uData = uLastRow > 1 ? sheetUsers.getRange(2, 1, uLastRow - 1, 7).getValues() : [];
+  const existingUsernames = {};
+  const existingNames = {};
+
+  for (let i = 0; i < uData.length; i++) {
+    const id = String(uData[i][0] || '').trim();
+    const uname = String(uData[i][1] || '').trim().toLowerCase();
+    const nama = String(uData[i][3] || '').trim().toLowerCase();
+    const role = String(uData[i][4] || '').trim();
+    if (uname) existingUsernames[uname] = true;
+    if (nama) existingNames[nama] = true;
+    if (id === 'USR-01' && role === 'Admin') {
+      sheetUsers.getRange(i + 2, 5).setValue('Super Admin');
+    }
+  }
+
+  const sheetOps = ss.getSheetByName('Daftar_Operator');
+  if (!sheetOps || sheetOps.getLastRow() < 2) return;
+  const opData = sheetOps.getRange(2, 1, sheetOps.getLastRow() - 1, 4).getValues();
+  const rowsToAdd = [];
+
+  for (let j = 0; j < opData.length; j++) {
+    const opId = String(opData[j][0] || '').trim();
+    const opNama = String(opData[j][1] || '').trim();
+    const opUnit = String(opData[j][2] || '').trim();
+    const opStatus = String(opData[j][3] || 'Aktif').trim() || 'Aktif';
+    if (!opNama || existingNames[opNama.toLowerCase()]) continue;
+
+    let baseUname = opNama.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!baseUname) baseUname = 'operator' + (j + 1);
+    let candidate = baseUname.substring(0, 20);
+    let suffix = 1;
+    while (existingUsernames[candidate]) {
+      candidate = baseUname.substring(0, 16) + suffix;
+      suffix++;
+    }
+    existingUsernames[candidate] = true;
+    existingNames[opNama.toLowerCase()] = true;
+
+    rowsToAdd.push([
+      opId ? ('USR-' + opId) : ('USR-OP-' + (j + 1)),
+      candidate,
+      'sipena2026',
+      opNama,
+      'Operator',
+      opStatus,
+      opUnit
+    ]);
+  }
+
+  if (rowsToAdd.length > 0) {
+    sheetUsers.getRange(sheetUsers.getLastRow() + 1, 1, rowsToAdd.length, 7).setValues(rowsToAdd);
+  }
 }
 
 /**
@@ -320,13 +423,15 @@ function getInitialAppData() {
     const klasifikasi = readKlasifikasiList(ss);
     const transaksi = readTransaksiList(ss);
     const operators = readOperatorList(ss);
+    const users = readUsersList(ss);
 
     return {
       success: true,
       settings: settings,
       klasifikasi: klasifikasi,
       transaksi: transaksi,
-      operators: operators
+      operators: operators,
+      users: users
     };
   } catch (e) {
     return { success: false, message: e.toString() };
@@ -334,7 +439,7 @@ function getInitialAppData() {
 }
 
 /**
- * Verifikasi Login Khusus Admin Panel
+ * Verifikasi Login Multi-Role (Operator, Admin, Super Admin)
  */
 function verifyAdminLogin(username, password) {
   try {
@@ -343,22 +448,89 @@ function verifyAdminLogin(username, password) {
     const sheet = ss.getSheetByName('Users');
     if (!sheet) return { success: false, message: 'Tabel Users belum dibuat.' };
 
-    const data = sheet.getDataRange().getValues();
+    const lastRow = sheet.getLastRow();
+    if (lastRow < 2) return { success: false, message: 'Belum ada akun terdaftar.' };
+    const cols = Math.min(7, sheet.getLastColumn());
+    const data = sheet.getRange(2, 1, lastRow - 1, cols).getValues();
+    const inputUser = String(username || '').trim();
+    const inputPass = String(password || '').trim();
 
-    for (let i = 1; i < data.length; i++) {
-      const rowUser = String(data[i][1]).trim();
-      const rowPass = String(data[i][2]).trim();
-      const rowNama = String(data[i][3]).trim();
-      const rowRole = String(data[i][4]).trim();
-      const rowStatus = String(data[i][5]).trim();
+    for (let i = 0; i < data.length; i++) {
+      const rowId = String(data[i][0] || '').trim();
+      const rowUser = String(data[i][1] || '').trim();
+      const rowPass = String(data[i][2] || '').trim();
+      const rowNama = String(data[i][3] || '').trim();
+      const rowRole = String(data[i][4] || 'Operator').trim();
+      const rowStatus = String(data[i][5] || 'Aktif').trim();
+      const rowUnit = cols >= 7 ? String(data[i][6] || '').trim() : '';
 
-      if (rowUser === username && rowPass === password && rowRole === 'Admin' && rowStatus === 'Aktif') {
-        return { success: true, nama: rowNama };
+      if (rowUser === inputUser && rowPass === inputPass) {
+        if (rowStatus !== 'Aktif') {
+          return { success: false, message: 'Akun Anda sedang dinonaktifkan. Hubungi Super Admin.' };
+        }
+        const normalizedRole = (rowRole === 'Super Admin' || rowRole === 'Admin' || rowRole === 'Operator')
+          ? rowRole
+          : 'Operator';
+        return {
+          success: true,
+          nama: rowNama,
+          user: {
+            id: rowId,
+            username: rowUser,
+            nama: rowNama,
+            role: normalizedRole,
+            unit: rowUnit,
+            status: rowStatus
+          }
+        };
       }
     }
-    return { success: false, message: 'Username atau password admin tidak valid.' };
+    return { success: false, message: 'Username atau password tidak valid.' };
   } catch (e) {
     return { success: false, message: e.toString() };
+  }
+}
+
+/**
+ * Mengubah password milik akun sendiri (Operator / Admin / Super Admin)
+ */
+function changeOwnPassword(payload) {
+  try {
+    const ss = ensureDatabaseReady();
+    const sheet = ss.getSheetByName('Users');
+    if (!sheet) return { success: false, message: 'Tabel Users tidak ditemukan.' };
+
+    const userId = String(payload && payload.userId || '').trim();
+    const username = String(payload && payload.username || '').trim();
+    const oldPassword = String(payload && payload.oldPassword || '').trim();
+    const newPassword = String(payload && payload.newPassword || '').trim();
+
+    if (!oldPassword || !newPassword) {
+      return { success: false, message: 'Password lama dan password baru wajib diisi.' };
+    }
+    if (newPassword.length < 4) {
+      return { success: false, message: 'Password baru minimal 4 karakter.' };
+    }
+
+    const lastRow = sheet.getLastRow();
+    if (lastRow < 2) return { success: false, message: 'Akun tidak ditemukan.' };
+    const data = sheet.getRange(2, 1, lastRow - 1, 3).getValues();
+
+    for (let i = 0; i < data.length; i++) {
+      const rowId = String(data[i][0] || '').trim();
+      const rowUser = String(data[i][1] || '').trim();
+      const rowPass = String(data[i][2] || '').trim();
+      if ((userId && rowId === userId) || (username && rowUser === username)) {
+        if (rowPass !== oldPassword) {
+          return { success: false, message: 'Password lama tidak sesuai.' };
+        }
+        sheet.getRange(i + 2, 3).setValue(newPassword);
+        return { success: true, message: 'Password berhasil diperbarui!' };
+      }
+    }
+    return { success: false, message: 'Akun tidak ditemukan.' };
+  } catch (e) {
+    return { success: false, message: 'Gagal mengubah password: ' + e.toString() };
   }
 }
 
@@ -779,6 +951,23 @@ function saveSystemSettings(settingsObj) {
     if (settingsObj.docArchiveFolderId !== undefined) {
       dataToSave.docArchiveFolderId = extractGoogleDriveId(settingsObj.docArchiveFolderId);
     }
+    if (settingsObj.dailyReserveSurat !== undefined) {
+      const parsedSurat = parseInt(settingsObj.dailyReserveSurat, 10);
+      dataToSave.dailyReserveSurat = String(isNaN(parsedSurat) ? 1 : Math.max(0, Math.min(20, parsedSurat)));
+    }
+    if (settingsObj.dailyReserveSk !== undefined) {
+      const parsedSk = parseInt(settingsObj.dailyReserveSk, 10);
+      dataToSave.dailyReserveSk = String(isNaN(parsedSk) ? 1 : Math.max(0, Math.min(20, parsedSk)));
+    }
+    if (settingsObj.dailyReserveKlasifikasi !== undefined) {
+      dataToSave.dailyReserveKlasifikasi = String(settingsObj.dailyReserveKlasifikasi || 'UM.01').replace(/^'+/, '').trim() || 'UM.01';
+    }
+    if (settingsObj.dailyReserveWeekdaysOnly !== undefined) {
+      dataToSave.dailyReserveWeekdaysOnly = String(settingsObj.dailyReserveWeekdaysOnly) === 'false' ? 'false' : 'true';
+    }
+    if (settingsObj.lastDailyReserveDate !== undefined) {
+      dataToSave.lastDailyReserveDate = String(settingsObj.lastDailyReserveDate || '').trim();
+    }
 
     if (settingsObj.logoDataUrl !== undefined) {
       const logoStr = settingsObj.logoDataUrl || '';
@@ -838,7 +1027,12 @@ function readSystemSettings(ss) {
     logoDataUrl: '',
     certTemplateSlideId: '',
     certOutputFolderId: '',
-    docArchiveFolderId: ''
+    docArchiveFolderId: '',
+    dailyReserveSurat: '1',
+    dailyReserveSk: '1',
+    dailyReserveKlasifikasi: 'UM.01',
+    dailyReserveWeekdaysOnly: 'true',
+    lastDailyReserveDate: ''
   };
   if (!sheet) return result;
   const data = sheet.getDataRange().getValues();
@@ -858,6 +1052,11 @@ function readSystemSettings(ss) {
   if ('certTemplateSlideId' in map) result.certTemplateSlideId = map['certTemplateSlideId'];
   if ('certOutputFolderId' in map) result.certOutputFolderId = map['certOutputFolderId'];
   if ('docArchiveFolderId' in map) result.docArchiveFolderId = map['docArchiveFolderId'];
+  if ('dailyReserveSurat' in map && map['dailyReserveSurat'] !== '') result.dailyReserveSurat = map['dailyReserveSurat'];
+  if ('dailyReserveSk' in map && map['dailyReserveSk'] !== '') result.dailyReserveSk = map['dailyReserveSk'];
+  if ('dailyReserveKlasifikasi' in map && map['dailyReserveKlasifikasi']) result.dailyReserveKlasifikasi = map['dailyReserveKlasifikasi'].replace(/^'+/, '').trim();
+  if ('dailyReserveWeekdaysOnly' in map && map['dailyReserveWeekdaysOnly'] !== '') result.dailyReserveWeekdaysOnly = map['dailyReserveWeekdaysOnly'];
+  if ('lastDailyReserveDate' in map) result.lastDailyReserveDate = map['lastDailyReserveDate'];
 
   if (map['logoDataUrl']) {
     if (map['logoDataUrl'].startsWith('CHUNKED:')) {
@@ -952,6 +1151,196 @@ function readOperatorList(ss) {
     });
   }
   return list;
+}
+
+// --- HELPER MANAJEMEN AKUN USER & ROLE (SUPER ADMIN) ---
+
+function readUsersList(ss) {
+  const sheet = ss.getSheetByName('Users');
+  if (!sheet) return [];
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return [];
+  const cols = Math.min(7, sheet.getLastColumn());
+  const data = sheet.getRange(2, 1, lastRow - 1, cols).getValues();
+  const list = [];
+  for (let i = 0; i < data.length; i++) {
+    const username = String(data[i][1] != null ? data[i][1] : '').trim();
+    const nama = String(data[i][3] != null ? data[i][3] : '').trim();
+    if (!username && !nama) continue;
+    const rawRole = String(data[i][4] != null ? data[i][4] : 'Operator').trim();
+    const role = (rawRole === 'Super Admin' || rawRole === 'Admin' || rawRole === 'Operator') ? rawRole : 'Operator';
+    list.push({
+      id: String(data[i][0]),
+      username: username,
+      nama: nama,
+      role: role,
+      status: String(data[i][5] != null ? data[i][5] : 'Aktif').trim() || 'Aktif',
+      unit: cols >= 7 ? String(data[i][6] != null ? data[i][6] : '').trim() : ''
+    });
+  }
+  return list;
+}
+
+function saveUserAccount(item) {
+  try {
+    if (item.actorRole && item.actorRole !== 'Super Admin') {
+      return { success: false, message: 'Akses ditolak: hanya Super Admin yang dapat menambah akun.' };
+    }
+    const ss = ensureDatabaseReady();
+    const sheet = ss.getSheetByName('Users');
+    ensureSheetMinColumns(sheet, 7);
+
+    const cleanNama = String(item.nama || '').trim();
+    const cleanUnit = String(item.unit || '').trim();
+    const cleanUsername = String(item.username || '').trim().toLowerCase().replace(/\s+/g, '');
+    const cleanPassword = String(item.password || '').trim() || 'sipena2026';
+    const rawRole = String(item.role || 'Operator').trim();
+    const cleanRole = (rawRole === 'Super Admin' || rawRole === 'Admin' || rawRole === 'Operator') ? rawRole : 'Operator';
+    const cleanStatus = String(item.status || 'Aktif').trim() || 'Aktif';
+
+    if (!cleanNama || !cleanUsername) {
+      return { success: false, message: 'Nama lengkap dan username wajib diisi.' };
+    }
+
+    const lastRow = sheet.getLastRow();
+    if (lastRow > 1) {
+      const existingUsers = sheet.getRange(2, 2, lastRow - 1, 1).getValues();
+      for (let i = 0; i < existingUsers.length; i++) {
+        if (String(existingUsers[i][0] || '').trim().toLowerCase() === cleanUsername) {
+          return { success: false, message: 'Username "' + cleanUsername + '" sudah digunakan.' };
+        }
+      }
+    }
+
+    const newId = String(item.id || ('USR-' + new Date().getTime()));
+    sheet.getRange(lastRow + 1, 1, 1, 7).setValues([[
+      newId,
+      cleanUsername,
+      cleanPassword,
+      cleanNama,
+      cleanRole,
+      cleanStatus,
+      cleanUnit
+    ]]);
+
+    // Sinkronkan ke Daftar_Operator agar daftar autocomplete tetap terisi
+    const opSheet = ss.getSheetByName('Daftar_Operator');
+    if (opSheet) {
+      opSheet.getRange(opSheet.getLastRow() + 1, 1, 1, 4).setValues([[newId, cleanNama, cleanUnit, cleanStatus]]);
+    }
+
+    return {
+      success: true,
+      item: {
+        id: newId,
+        username: cleanUsername,
+        nama: cleanNama,
+        unit: cleanUnit,
+        role: cleanRole,
+        status: cleanStatus
+      }
+    };
+  } catch (e) {
+    return { success: false, message: e.toString() };
+  }
+}
+
+function updateUserAccount(item) {
+  try {
+    if (item.actorRole && item.actorRole !== 'Super Admin') {
+      return { success: false, message: 'Akses ditolak: hanya Super Admin yang dapat mengubah akun/role.' };
+    }
+    const ss = ensureDatabaseReady();
+    const sheet = ss.getSheetByName('Users');
+    ensureSheetMinColumns(sheet, 7);
+
+    const rowNum = findRowIndexById(sheet, item.id);
+    if (rowNum === -1) {
+      return { success: false, message: 'Data akun user tidak ditemukan.' };
+    }
+
+    const existingRow = sheet.getRange(rowNum, 1, 1, 7).getValues()[0];
+    const cleanNama = String(item.nama || existingRow[3] || '').trim();
+    const cleanUnit = String(item.unit !== undefined ? item.unit : (existingRow[6] || '')).trim();
+    const cleanUsername = String(item.username || existingRow[1] || '').trim().toLowerCase().replace(/\s+/g, '');
+    const rawRole = String(item.role || existingRow[4] || 'Operator').trim();
+    const cleanRole = (rawRole === 'Super Admin' || rawRole === 'Admin' || rawRole === 'Operator') ? rawRole : 'Operator';
+    const cleanStatus = String(item.status || existingRow[5] || 'Aktif').trim() || 'Aktif';
+    const newPassword = String(item.password || '').trim();
+    const finalPassword = newPassword ? newPassword : String(existingRow[2] || 'sipena2026');
+
+    if (!cleanNama || !cleanUsername) {
+      return { success: false, message: 'Nama lengkap dan username tidak boleh kosong.' };
+    }
+
+    const lastRow = sheet.getLastRow();
+    if (lastRow > 1) {
+      const existingUsers = sheet.getRange(2, 1, lastRow - 1, 2).getValues();
+      for (let i = 0; i < existingUsers.length; i++) {
+        if (String(existingUsers[i][0]) !== String(item.id) &&
+            String(existingUsers[i][1] || '').trim().toLowerCase() === cleanUsername) {
+          return { success: false, message: 'Username "' + cleanUsername + '" sudah digunakan akun lain.' };
+        }
+      }
+    }
+
+    sheet.getRange(rowNum, 2, 1, 6).setValues([[
+      cleanUsername,
+      finalPassword,
+      cleanNama,
+      cleanRole,
+      cleanStatus,
+      cleanUnit
+    ]]);
+
+    // Sinkronkan ke Daftar_Operator jika baris dengan ID atau nama lama ada
+    const opSheet = ss.getSheetByName('Daftar_Operator');
+    if (opSheet) {
+      const opRow = findRowIndexById(opSheet, item.id);
+      if (opRow !== -1) {
+        opSheet.getRange(opRow, 2, 1, 3).setValues([[cleanNama, cleanUnit, cleanStatus]]);
+      }
+    }
+
+    return {
+      success: true,
+      item: {
+        id: String(item.id),
+        username: cleanUsername,
+        nama: cleanNama,
+        unit: cleanUnit,
+        role: cleanRole,
+        status: cleanStatus
+      }
+    };
+  } catch (e) {
+    return { success: false, message: e.toString() };
+  }
+}
+
+function deleteUserAccountById(id, actorRole) {
+  try {
+    if (actorRole && actorRole !== 'Super Admin') {
+      return { success: false, message: 'Akses ditolak: hanya Super Admin yang dapat menghapus akun.' };
+    }
+    if (String(id) === 'USR-01') {
+      return { success: false, message: 'Akun Super Admin utama tidak dapat dihapus.' };
+    }
+    const ss = ensureDatabaseReady();
+    const sheet = ss.getSheetByName('Users');
+    const rowNum = findRowIndexById(sheet, id);
+    if (rowNum !== -1) {
+      sheet.deleteRow(rowNum);
+    }
+    const opSheet = ss.getSheetByName('Daftar_Operator');
+    if (opSheet) {
+      const opRow = findRowIndexById(opSheet, id);
+      if (opRow !== -1) opSheet.deleteRow(opRow);
+    }
+    return { success: true, id: String(id) };
+  } catch (e) {
+    return { success: false, message: e.toString() };
+  }
 }
 
 function saveOperator(item) {
@@ -1194,6 +1583,352 @@ function uploadDocumentArchive(payload) {
     };
   } catch (e) {
     return { success: false, message: 'Gagal mengunggah arsip: ' + e.toString() };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Helper internal membuat slot Nomor Kosong ('Kosong') secara atomik di Transaksi_Nomor & Log_*
+ */
+function createReservedNumberSlots(ss, opts) {
+  const jenis = String((opts && opts.jenis) || 'SURAT').toUpperCase();
+  if (jenis !== 'SURAT' && jenis !== 'SK' && jenis !== 'SERTIFIKAT') {
+    throw new Error('Jenis dokumen tidak valid untuk nomor kosong.');
+  }
+
+  const jumlah = Math.min(50, Math.max(1, parseInt(opts && opts.jumlah, 10) || 1));
+  const tanggal = String((opts && opts.tanggal) || Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd')).trim();
+  const tahun = parseInt(tanggal.slice(0, 4), 10) || new Date().getFullYear();
+  const kodeKlas = String((opts && opts.kodeKlasifikasi) || 'UM.01').replace(/^'+/, '').trim() || 'UM.01';
+  const safeKodeKlas = "'" + kodeKlas;
+  const pemohon = String((opts && opts.pemohon) || 'Admin (Cadangan)').trim() || 'Admin (Cadangan)';
+  const perihal = `[Nomor Kosong - Cadangan ${tanggal}]`;
+  const tujuan = '-';
+
+  const masterSheet = ss.getSheetByName('Transaksi_Nomor');
+  const logSheet = ss.getSheetByName(getLogSheetName(jenis));
+  const lastRow = masterSheet.getLastRow();
+  let maxUrut = 0;
+
+  if (lastRow > 1) {
+    const numRows = lastRow - 1;
+    const rowsData = masterSheet.getRange(2, 2, numRows, 3).getValues();
+    const yearSuffix = '/' + tahun;
+    for (let i = 0; i < rowsData.length; i++) {
+      const rowNomor = String(rowsData[i][0] || '');
+      const rowUrut = Number(rowsData[i][1]) || 0;
+      const rowJenis = String(rowsData[i][2] || '').toUpperCase();
+      if (rowJenis === jenis && rowNomor.endsWith(yearSuffix) && rowUrut > maxUrut) {
+        maxUrut = rowUrut;
+      }
+    }
+  }
+
+  const startUrut = maxUrut + 1;
+  const baseTime = new Date().getTime();
+  const timestamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm:ss');
+  const masterRows = [];
+  const logRows = [];
+  const createdRecords = [];
+
+  for (let k = 0; k < jumlah; k++) {
+    const currentUrut = startUrut + k;
+    const paddedNo = String(currentUrut).padStart(3, '0');
+    const nomorLengkap = `${paddedNo}/DST/UN21.6/${kodeKlas}/${tahun}`;
+    const idTransaksi = `TRX-${baseTime}-R-${jenis}-${k}`;
+
+    masterRows.push([
+      idTransaksi,
+      nomorLengkap,
+      currentUrut,
+      jenis,
+      safeKodeKlas,
+      perihal,
+      tujuan,
+      tanggal,
+      pemohon,
+      'Kosong',
+      timestamp,
+      '',
+      '',
+      ''
+    ]);
+
+    logRows.push([
+      "'" + paddedNo,
+      nomorLengkap,
+      safeKodeKlas,
+      perihal,
+      tujuan,
+      tanggal,
+      pemohon,
+      'Kosong'
+    ]);
+
+    createdRecords.push({
+      id: idTransaksi,
+      nomorLengkap: nomorLengkap,
+      nomorUrut: currentUrut,
+      jenis: jenis,
+      kodeKlasifikasi: kodeKlas,
+      perihal: perihal,
+      tujuan: tujuan,
+      tanggal: tanggal,
+      pemohon: pemohon,
+      peran: '',
+      status: 'Kosong',
+      timestamp: timestamp,
+      fileUrl: '',
+      fileName: ''
+    });
+  }
+
+  const targetStartRow = masterSheet.getLastRow() + 1;
+  try {
+    masterSheet.getRange(targetStartRow, 1, masterRows.length, 14).setValues(masterRows);
+  } catch (writeErr) {
+    ensureSheetMinColumns(masterSheet, 14);
+    masterSheet.getRange(targetStartRow, 1, masterRows.length, 14).setValues(masterRows);
+  }
+
+  if (logSheet) {
+    const logStartRow = logSheet.getLastRow() + 1;
+    logSheet.getRange(logStartRow, 1, logRows.length, 8).setValues(logRows);
+  }
+
+  return createdRecords;
+}
+
+/**
+ * Fungsi terjadwal harian (Senin - Jumat) untuk membuat Nomor Kosong otomatis (SURAT & SK saja)
+ */
+function generateDailyReservedNumbers() {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
+    const ss = ensureDatabaseReady();
+    const settings = readSystemSettings(ss);
+
+    const now = new Date();
+    const dayOfWeek = Number(Utilities.formatDate(now, 'Asia/Jakarta', 'u')); // 1=Senin .. 7=Minggu
+    const weekdaysOnly = settings.dailyReserveWeekdaysOnly !== 'false';
+    if (weekdaysOnly && (dayOfWeek === 6 || dayOfWeek === 7)) {
+      return { success: true, skipped: true, reason: 'Akhir pekan (Senin-Jumat saja)' };
+    }
+
+    const todayStr = Utilities.formatDate(now, 'Asia/Jakarta', 'yyyy-MM-dd');
+    if (settings.lastDailyReserveDate === todayStr) {
+      return { success: true, skipped: true, reason: 'Nomor kosong hari ini sudah dibuat' };
+    }
+
+    const rawSurat = settings.dailyReserveSurat !== '' ? parseInt(settings.dailyReserveSurat, 10) : 1;
+    const rawSk = settings.dailyReserveSk !== '' ? parseInt(settings.dailyReserveSk, 10) : 1;
+    const suratCount = isNaN(rawSurat) ? 1 : Math.max(0, Math.min(20, rawSurat));
+    const skCount = isNaN(rawSk) ? 1 : Math.max(0, Math.min(20, rawSk));
+    const kodeKlas = settings.dailyReserveKlasifikasi || 'UM.01';
+
+    const created = [];
+    if (suratCount > 0) {
+      created.push.apply(created, createReservedNumberSlots(ss, {
+        jenis: 'SURAT',
+        jumlah: suratCount,
+        tanggal: todayStr,
+        kodeKlasifikasi: kodeKlas,
+        pemohon: 'Sistem (Otomatis Harian)'
+      }));
+    }
+    if (skCount > 0) {
+      created.push.apply(created, createReservedNumberSlots(ss, {
+        jenis: 'SK',
+        jumlah: skCount,
+        tanggal: todayStr,
+        kodeKlasifikasi: kodeKlas,
+        pemohon: 'Sistem (Otomatis Harian)'
+      }));
+    }
+
+    saveSystemSettings({ lastDailyReserveDate: todayStr });
+    return { success: true, createdCount: created.length, date: todayStr, items: created };
+  } catch (e) {
+    return { success: false, message: 'Gagal membuat nomor kosong harian: ' + e.toString() };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Jalankan fungsi ini SEKALI di Apps Script Editor (atau via Admin Panel) untuk memasang trigger otomatis jam 06:00-07:00 WIB
+ */
+function setupDailyReserveTrigger() {
+  const triggers = ScriptApp.getProjectTriggers();
+  for (let i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === 'generateDailyReservedNumbers') {
+      ScriptApp.deleteTrigger(triggers[i]);
+    }
+  }
+  ScriptApp.newTrigger('generateDailyReservedNumbers')
+    .timeBased()
+    .everyDays(1)
+    .atHour(6)
+    .create();
+  return { success: true, message: 'Trigger otomatis Nomor Kosong Harian (pukul 06:00-07:00) berhasil dipasang!' };
+}
+
+function installDailyReserveTrigger() {
+  try {
+    return setupDailyReserveTrigger();
+  } catch (e) {
+    return { success: false, message: 'Gagal memasang trigger: ' + e.toString() };
+  }
+}
+
+/**
+ * Endpoint Admin Panel: Buat Nomor Kosong Manual untuk tanggal tertentu
+ */
+function createManualReservedNumbers(payload) {
+  const lock = LockService.getScriptLock();
+  try {
+    if (payload && payload.actorRole && payload.actorRole !== 'Admin' && payload.actorRole !== 'Super Admin') {
+      return { success: false, message: 'Akses ditolak: hanya Admin atau Super Admin yang dapat membuat nomor kosong.' };
+    }
+    lock.waitLock(15000);
+    const ss = ensureDatabaseReady();
+    const items = createReservedNumberSlots(ss, {
+      jenis: payload.jenis || 'SURAT',
+      jumlah: payload.jumlah || 1,
+      tanggal: payload.tanggal || Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd'),
+      kodeKlasifikasi: payload.kodeKlasifikasi || 'UM.01',
+      pemohon: payload.pemohon || 'Admin (Cadangan)'
+    });
+    return { success: true, items: items };
+  } catch (e) {
+    return { success: false, message: 'Gagal membuat nomor kosong manual: ' + e.toString() };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Endpoint Admin Panel: Klaim / Pakai Nomor Kosong ('Kosong' -> 'Aktif')
+ */
+function claimReservedNumber(payload) {
+  const lock = LockService.getScriptLock();
+  try {
+    if (payload && payload.actorRole && payload.actorRole !== 'Admin' && payload.actorRole !== 'Super Admin') {
+      return { success: false, message: 'Akses ditolak: hanya Admin atau Super Admin yang dapat menggunakan nomor kosong.' };
+    }
+    lock.waitLock(15000);
+    const ss = ensureDatabaseReady();
+    const sheet = ss.getSheetByName('Transaksi_Nomor');
+    const targetRow = findRowIndexById(sheet, payload.id);
+    if (targetRow === -1) {
+      return { success: false, message: 'Data nomor kosong tidak ditemukan.' };
+    }
+
+    const row = sheet.getRange(targetRow, 1, 1, 14).getValues()[0];
+    const currentStatus = String(row[9] || '');
+    if (currentStatus !== 'Kosong') {
+      return { success: false, message: 'Nomor ini sudah dipakai atau dibatalkan.' };
+    }
+
+    const oldNomor = String(row[1] || '');
+    const nomorUrut = Number(row[2]) || 1;
+    const jenis = String(row[3] || 'SURAT').toUpperCase();
+    const oldKode = String(row[4] != null ? row[4] : '').replace(/^'+/, '').trim() || 'UM.01';
+    const oldTanggal = row[7] instanceof Date
+      ? Utilities.formatDate(row[7], Session.getScriptTimeZone(), 'yyyy-MM-dd')
+      : String(row[7] || '');
+
+    const newKode = String(payload.kodeKlasifikasi || oldKode).replace(/^'+/, '').trim() || oldKode;
+    const newPerihal = String(payload.perihal || '').trim();
+    const newTujuan = String(payload.tujuan || '-').trim() || '-';
+    const newPemohon = String(payload.pemohon || '').trim();
+    const newTanggal = String(payload.tanggal || oldTanggal).trim() || oldTanggal;
+
+    if (!newPerihal || !newPemohon) {
+      return { success: false, message: 'Perihal dan Pembuat Surat / Pemohon wajib diisi.' };
+    }
+
+    const parts = oldNomor.split('/');
+    const yearStr = parts.length >= 5 ? parts[parts.length - 1] : (newTanggal.slice(0, 4) || String(new Date().getFullYear()));
+    const paddedNo = String(nomorUrut).padStart(3, '0');
+    const newNomor = newKode !== oldKode
+      ? `${paddedNo}/DST/UN21.6/${newKode}/${yearStr}`
+      : oldNomor;
+    const safeKode = "'" + newKode;
+
+    let fileUrl = String(row[12] || '');
+    let fileName = String(row[13] || '');
+    if (payload.archiveFile && payload.archiveFile.base64) {
+      const saved = saveArchiveFileToDrive(ss, payload.archiveFile, {
+        nomorUrut: nomorUrut,
+        jenis: jenis,
+        kodeKlasifikasi: newKode,
+        perihal: newPerihal,
+        year: yearStr
+      });
+      fileUrl = saved.url;
+      fileName = saved.name;
+    }
+
+    sheet.getRange(targetRow, 2).setValue(newNomor);
+    sheet.getRange(targetRow, 5, 1, 6).setValues([[
+      safeKode,
+      newPerihal,
+      newTujuan,
+      newTanggal,
+      newPemohon,
+      'Aktif'
+    ]]);
+    try {
+      sheet.getRange(targetRow, 13, 1, 2).setValues([[fileUrl, fileName]]);
+    } catch (writeErr) {
+      ensureSheetMinColumns(sheet, 14);
+      sheet.getRange(targetRow, 13, 1, 2).setValues([[fileUrl, fileName]]);
+    }
+
+    const logSheet = ss.getSheetByName(getLogSheetName(jenis));
+    if (logSheet) {
+      const logLastRow = logSheet.getLastRow();
+      if (logLastRow > 1) {
+        const logNomors = logSheet.getRange(2, 2, logLastRow - 1, 1).getValues();
+        for (let r = 0; r < logNomors.length; r++) {
+          if (String(logNomors[r][0]) === oldNomor) {
+            logSheet.getRange(r + 2, 2, 1, 7).setValues([[
+              newNomor,
+              safeKode,
+              newPerihal,
+              newTujuan,
+              newTanggal,
+              newPemohon,
+              'Aktif'
+            ]]);
+            break;
+          }
+        }
+      }
+    }
+
+    return {
+      success: true,
+      item: {
+        id: String(row[0]),
+        nomorLengkap: newNomor,
+        nomorUrut: nomorUrut,
+        jenis: jenis,
+        kodeKlasifikasi: newKode,
+        perihal: newPerihal,
+        tujuan: newTujuan,
+        tanggal: newTanggal,
+        pemohon: newPemohon,
+        status: 'Aktif',
+        fileUrl: fileUrl,
+        fileName: fileName
+      }
+    };
+  } catch (e) {
+    return { success: false, message: 'Gagal memakai nomor kosong: ' + e.toString() };
   } finally {
     lock.releaseLock();
   }
