@@ -13,6 +13,10 @@
 // Opsional: Isi ID Spreadsheet jika script standalone. Biarkan kosong jika Container-Bound.
 const SPREADSHEET_ID = '';
 const APP_TIMEZONE = 'Asia/Jakarta';
+const ID_HOLIDAY_CALENDAR_IDS = [
+  'id.indonesian#holiday@group.v.calendar.google.com',
+  'en.indonesian#holiday@group.v.calendar.google.com'
+];
 
 // Mengambil Spreadsheet aktif tempat script terikat
 function getDbSpreadsheet() {
@@ -118,6 +122,9 @@ function doPost(e) {
         break;
       case 'installDailyReserveTrigger':
         result = installDailyReserveTrigger();
+        break;
+      case 'checkHolidayStatus':
+        result = checkHolidayStatus(payload);
         break;
       default:
         result = { success: false, message: 'Aksi API tidak dikenali: ' + action };
@@ -1079,6 +1086,12 @@ function saveSystemSettings(settingsObj) {
     if (settingsObj.dailyReserveWeekdaysOnly !== undefined) {
       dataToSave.dailyReserveWeekdaysOnly = String(settingsObj.dailyReserveWeekdaysOnly) === 'false' ? 'false' : 'true';
     }
+    if (settingsObj.dailyReserveSkipHolidays !== undefined) {
+      dataToSave.dailyReserveSkipHolidays = String(settingsObj.dailyReserveSkipHolidays) === 'false' ? 'false' : 'true';
+    }
+    if (settingsObj.dailyReserveCustomHolidays !== undefined) {
+      dataToSave.dailyReserveCustomHolidays = String(settingsObj.dailyReserveCustomHolidays || '').trim();
+    }
     if (settingsObj.lastDailyReserveDate !== undefined) {
       dataToSave.lastDailyReserveDate = String(settingsObj.lastDailyReserveDate || '').trim();
     }
@@ -1146,6 +1159,8 @@ function readSystemSettings(ss) {
     dailyReserveSk: '1',
     dailyReserveKlasifikasi: 'UM.01',
     dailyReserveWeekdaysOnly: 'true',
+    dailyReserveSkipHolidays: 'true',
+    dailyReserveCustomHolidays: '',
     lastDailyReserveDate: ''
   };
   if (!sheet) return result;
@@ -1170,6 +1185,8 @@ function readSystemSettings(ss) {
   if ('dailyReserveSk' in map && map['dailyReserveSk'] !== '') result.dailyReserveSk = map['dailyReserveSk'];
   if ('dailyReserveKlasifikasi' in map && map['dailyReserveKlasifikasi']) result.dailyReserveKlasifikasi = map['dailyReserveKlasifikasi'].replace(/^'+/, '').trim();
   if ('dailyReserveWeekdaysOnly' in map && map['dailyReserveWeekdaysOnly'] !== '') result.dailyReserveWeekdaysOnly = map['dailyReserveWeekdaysOnly'];
+  if ('dailyReserveSkipHolidays' in map && map['dailyReserveSkipHolidays'] !== '') result.dailyReserveSkipHolidays = map['dailyReserveSkipHolidays'];
+  if ('dailyReserveCustomHolidays' in map) result.dailyReserveCustomHolidays = map['dailyReserveCustomHolidays'];
   if ('lastDailyReserveDate' in map) result.lastDailyReserveDate = map['lastDailyReserveDate'];
 
   if (map['logoDataUrl']) {
@@ -1845,7 +1862,143 @@ function createReservedNumberSlots(ss, opts) {
 }
 
 /**
- * Fungsi terjadwal harian (Senin - Jumat) untuk membuat Nomor Kosong otomatis (SURAT & SK saja)
+ * Mem-parse daftar tanggal libur / cuti bersama dari Pengaturan Admin.
+ * Format tiap baris: YYYY-MM-DD atau YYYY-MM-DD | Keterangan
+ */
+function parseCustomHolidayMap(rawText) {
+  const map = {};
+  const text = String(rawText || '').trim();
+  if (!text) return map;
+
+  const lines = text.split(/[\r\n,;]+/);
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line) continue;
+    const match = line.match(/^(\d{4}-\d{2}-\d{2})(?:\s*[|\-:]\s*(.*))?$/);
+    if (match) {
+      const dateStr = match[1];
+      const note = (match[2] || '').trim();
+      map[dateStr] = note || 'Cuti Bersama / Libur Instansi';
+    }
+  }
+  return map;
+}
+
+/**
+ * Mengecek apakah tanggal tertentu (YYYY-MM-DD WIB) merupakan hari libur:
+ * 1. Daftar Cuti Bersama / Libur Instansi (cepat, tanpa RPC eksternal)
+ * 2. Kalender Nasional Indonesia via Google CalendarApp (mengabaikan observance/peringatan non-libur)
+ */
+function getIndonesiaHolidayForDate(dateStr, settings) {
+  const customRaw = (settings && settings.dailyReserveCustomHolidays) || '';
+  const customMap = parseCustomHolidayMap(customRaw);
+  if (customMap[dateStr]) {
+    return {
+      isHoliday: true,
+      source: 'Cuti Bersama / Daftar Admin',
+      name: customMap[dateStr],
+      calendarAccessible: true
+    };
+  }
+
+  try {
+    let cal = null;
+    for (let i = 0; i < ID_HOLIDAY_CALENDAR_IDS.length; i++) {
+      const candidate = CalendarApp.getCalendarById(ID_HOLIDAY_CALENDAR_IDS[i]);
+      if (candidate) {
+        cal = candidate;
+        break;
+      }
+    }
+
+    if (!cal) {
+      return {
+        isHoliday: false,
+        source: '',
+        name: '',
+        calendarAccessible: false,
+        calendarError: 'Kalender Hari Libur Indonesia tidak ditemukan atau belum di-subscribe pada akun Google.'
+      };
+    }
+
+    const startWib = new Date(dateStr + 'T00:00:00+07:00');
+    const endWib = new Date(dateStr + 'T23:59:59+07:00');
+    const events = cal.getEvents(startWib, endWib);
+
+    for (let j = 0; j < events.length; j++) {
+      const ev = events[j];
+      const desc = String(ev.getDescription() || '').toLowerCase();
+      if (desc.indexOf('observance') !== -1 || desc.indexOf('peringatan') !== -1) {
+        continue;
+      }
+
+      if (ev.isAllDayEvent()) {
+        const evStartStr = Utilities.formatDate(ev.getAllDayStartDate(), APP_TIMEZONE, 'yyyy-MM-dd');
+        const evEndStr = Utilities.formatDate(ev.getAllDayEndDate(), APP_TIMEZONE, 'yyyy-MM-dd');
+        const inRange = (evStartStr === evEndStr)
+          ? (evStartStr === dateStr)
+          : (evStartStr <= dateStr && dateStr < evEndStr);
+        if (!inRange) continue;
+      }
+
+      return {
+        isHoliday: true,
+        source: 'Kalender Nasional Indonesia',
+        name: String(ev.getTitle() || '').trim() || 'Hari Libur Nasional',
+        calendarAccessible: true
+      };
+    }
+
+    return {
+      isHoliday: false,
+      source: '',
+      name: '',
+      calendarAccessible: true
+    };
+  } catch (err) {
+    return {
+      isHoliday: false,
+      source: '',
+      name: '',
+      calendarAccessible: false,
+      calendarError: err.toString()
+    };
+  }
+}
+
+/**
+ * Endpoint Admin Panel: Uji status hari libur (Kalender Nasional + Daftar Cuti Bersama) untuk tanggal tertentu
+ */
+function checkHolidayStatus(payload) {
+  try {
+    const ss = ensureDatabaseReady();
+    const settings = readSystemSettings(ss);
+    const dateStr = (payload && payload.dateStr && /^\d{4}-\d{2}-\d{2}$/.test(String(payload.dateStr).trim()))
+      ? String(payload.dateStr).trim()
+      : Utilities.formatDate(new Date(), APP_TIMEZONE, 'yyyy-MM-dd');
+
+    const effectiveSettings = Object.assign({}, settings);
+    if (payload && payload.customHolidays !== undefined) {
+      effectiveSettings.dailyReserveCustomHolidays = String(payload.customHolidays || '');
+    }
+
+    const midday = new Date(dateStr + 'T12:00:00+07:00');
+    const dayOfWeek = Number(Utilities.formatDate(midday, APP_TIMEZONE, 'u'));
+    const isWeekend = (dayOfWeek === 6 || dayOfWeek === 7);
+    const holidayInfo = getIndonesiaHolidayForDate(dateStr, effectiveSettings);
+
+    return Object.assign({
+      success: true,
+      dateStr: dateStr,
+      isWeekend: isWeekend
+    }, holidayInfo);
+  } catch (e) {
+    return { success: false, message: 'Gagal memeriksa status tanggal libur: ' + e.toString() };
+  }
+}
+
+/**
+ * Fungsi terjadwal harian (Senin - Jumat, lewati tanggal merah) untuk membuat Nomor Kosong otomatis (SURAT & SK saja)
  */
 function generateDailyReservedNumbers() {
   const lock = LockService.getScriptLock();
@@ -1862,6 +2015,19 @@ function generateDailyReservedNumbers() {
     }
 
     const todayStr = Utilities.formatDate(now, APP_TIMEZONE, 'yyyy-MM-dd');
+    const skipHolidays = settings.dailyReserveSkipHolidays !== 'false';
+    if (skipHolidays) {
+      const holidayInfo = getIndonesiaHolidayForDate(todayStr, settings);
+      if (holidayInfo.isHoliday) {
+        return {
+          success: true,
+          skipped: true,
+          reason: 'Hari libur (' + holidayInfo.source + '): ' + holidayInfo.name,
+          date: todayStr
+        };
+      }
+    }
+
     if (settings.lastDailyReserveDate === todayStr) {
       return { success: true, skipped: true, reason: 'Nomor kosong hari ini sudah dibuat' };
     }

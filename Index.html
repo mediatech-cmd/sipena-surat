@@ -1081,12 +1081,49 @@
                                 </div>
                             </div>
 
-                            <label
-                                class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-[#F8F9FE] px-4 py-2.5 rounded-2xl">
-                                <input type="checkbox" id="settingDailyReserveWeekdaysOnly" checked
-                                    class="w-4 h-4 rounded accent-[#6656A6]" />
-                                <span class="text-xs font-bold text-ink">Hanya Hari Kerja (Senin &ndash; Jumat)</span>
-                            </label>
+                            <div class="flex flex-col sm:flex-row sm:flex-wrap gap-2.5">
+                                <label
+                                    class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-[#F8F9FE] px-4 py-2.5 rounded-2xl">
+                                    <input type="checkbox" id="settingDailyReserveWeekdaysOnly" checked
+                                        class="w-4 h-4 rounded accent-[#6656A6]" />
+                                    <span class="text-xs font-bold text-ink">Hanya Hari Kerja (Senin &ndash; Jumat)</span>
+                                </label>
+                                <label
+                                    class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-[#F8F9FE] px-4 py-2.5 rounded-2xl">
+                                    <input type="checkbox" id="settingDailyReserveSkipHolidays" checked
+                                        class="w-4 h-4 rounded accent-[#F37A54]" />
+                                    <span class="text-xs font-bold text-ink">Lewati Tanggal Merah (Kalender Nasional Indonesia) &amp; Cuti Bersama</span>
+                                </label>
+                            </div>
+
+                            <!-- Daftar Cuti Bersama / Libur Instansi Tambahan -->
+                            <div class="p-4 rounded-2xl bg-[#F8F9FE] border border-[#EFEDF8] space-y-3">
+                                <div>
+                                    <label for="settingDailyReserveCustomHolidays" class="block text-xs font-bold text-ink">
+                                        Daftar Cuti Bersama / Libur Instansi Tambahan (Opsional)
+                                    </label>
+                                    <p class="text-[11px] text-muted mt-0.5">
+                                        Hari libur nasional otomatis terdeteksi dari Google Calendar Indonesia. Tambahkan tanggal cuti bersama atau libur khusus instansi di sini.
+                                    </p>
+                                </div>
+
+                                <div class="flex flex-col sm:flex-row gap-2">
+                                    <input type="date" id="quickAddHolidayDate"
+                                        class="px-3.5 py-2 rounded-xl bg-white border border-[#E1DDF2] text-xs font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-[#F37A54]" />
+                                    <input type="text" id="quickAddHolidayNote"
+                                        placeholder="Keterangan (opsional, misal: Cuti Bersama Idul Fitri)"
+                                        class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-[#E1DDF2] text-xs text-ink focus:outline-none focus:ring-2 focus:ring-[#F37A54]" />
+                                    <button type="button" onclick="handleQuickAddCustomHoliday()"
+                                        class="px-4 py-2 rounded-xl bg-[#1E1D24] text-white text-xs font-bold hover:bg-[#F37A54] transition-colors inline-flex items-center justify-center gap-1.5 shrink-0">
+                                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                        <span>Tambah</span>
+                                    </button>
+                                </div>
+
+                                <textarea id="settingDailyReserveCustomHolidays" rows="4"
+                                    placeholder="1 tanggal per baris (format YYYY-MM-DD | Keterangan)&#10;Contoh:&#10;2027-03-10 | Cuti Bersama Nyepi&#10;2027-04-02 | Cuti Bersama Idul Fitri"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E1DDF2] text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-[#F37A54]"></textarea>
+                            </div>
 
                             <p id="dailyReserveLastRunInfo" class="text-xs text-muted"></p>
 
@@ -1102,7 +1139,15 @@
                                     <i data-lucide="zap" class="w-4 h-4"></i>
                                     <span>Aktifkan Trigger Harian (06:00 WIB)</span>
                                 </button>
+                                <button type="button" id="btnTestHolidayCheck"
+                                    onclick="handleTestHolidayCheck()"
+                                    class="px-5 py-3 rounded-full bg-[#E6F6F2] text-[#1D7A63] text-xs sm:text-sm font-bold hover:bg-[#1D7A63] hover:text-white transition-colors inline-flex items-center gap-2">
+                                    <i data-lucide="calendar-search" class="w-4 h-4"></i>
+                                    <span>Uji Kalender Libur</span>
+                                </button>
                             </div>
+
+                            <div id="holidayTestStatus" class="hidden p-3 rounded-2xl text-xs"></div>
                         </form>
                     </div>
                 </div>
@@ -2022,6 +2067,8 @@
                 dailyReserveSk: '1',
                 dailyReserveKlasifikasi: 'UM.01',
                 dailyReserveWeekdaysOnly: 'true',
+                dailyReserveSkipHolidays: 'true',
+                dailyReserveCustomHolidays: '',
                 lastDailyReserveDate: ''
             },
             klasifikasi: [],
@@ -2132,6 +2179,9 @@
                             break;
                         case 'deleteOperatorById':
                             runner.deleteOperatorById(payload.id);
+                            break;
+                        case 'checkHolidayStatus':
+                            runner.checkHolidayStatus(payload);
                             break;
                         case 'claimReservedNumber':
                             runner.claimReservedNumber(payload);
@@ -2377,6 +2427,10 @@
             if (drKlasEl) drKlasEl.value = appState.settings.dailyReserveKlasifikasi || 'UM.01';
             const drWeekdayEl = document.getElementById('settingDailyReserveWeekdaysOnly');
             if (drWeekdayEl) drWeekdayEl.checked = appState.settings.dailyReserveWeekdaysOnly !== 'false';
+            const drSkipHolEl = document.getElementById('settingDailyReserveSkipHolidays');
+            if (drSkipHolEl) drSkipHolEl.checked = appState.settings.dailyReserveSkipHolidays !== 'false';
+            const drCustomHolEl = document.getElementById('settingDailyReserveCustomHolidays');
+            if (drCustomHolEl) drCustomHolEl.value = appState.settings.dailyReserveCustomHolidays || '';
             const drLastInfo = document.getElementById('dailyReserveLastRunInfo');
             if (drLastInfo) {
                 drLastInfo.innerText = appState.settings.lastDailyReserveDate
@@ -5515,12 +5569,16 @@
             const dailyReserveSk = String(isNaN(rawSk) ? 1 : Math.max(0, Math.min(20, rawSk)));
             const dailyReserveKlasifikasi = (document.getElementById('settingDailyReserveKlasifikasi').value || 'UM.01').trim() || 'UM.01';
             const dailyReserveWeekdaysOnly = document.getElementById('settingDailyReserveWeekdaysOnly').checked ? 'true' : 'false';
+            const dailyReserveSkipHolidays = document.getElementById('settingDailyReserveSkipHolidays').checked ? 'true' : 'false';
+            const dailyReserveCustomHolidays = (document.getElementById('settingDailyReserveCustomHolidays').value || '').trim();
 
             const payload = {
                 dailyReserveSurat,
                 dailyReserveSk,
                 dailyReserveKlasifikasi,
-                dailyReserveWeekdaysOnly
+                dailyReserveWeekdaysOnly,
+                dailyReserveSkipHolidays,
+                dailyReserveCustomHolidays
             };
 
             if (IS_PREVIEW) {
@@ -5554,6 +5612,110 @@
                     btn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>Simpan Pengaturan Nomor Kosong</span>`;
                     lucide.createIcons();
                     showToast('Error: ' + (err.message || err), 'error');
+                });
+        }
+
+        function handleQuickAddCustomHoliday() {
+            const dateInput = document.getElementById('quickAddHolidayDate');
+            const noteInput = document.getElementById('quickAddHolidayNote');
+            const textarea = document.getElementById('settingDailyReserveCustomHolidays');
+            if (!dateInput || !textarea) return;
+
+            const dateStr = (dateInput.value || '').trim();
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+                showToast('Pilih tanggal libur/cuti bersama terlebih dahulu.', 'error');
+                dateInput.focus();
+                return;
+            }
+
+            const existingLines = textarea.value
+                .split(/\r?\n/)
+                .map((l) => l.trim())
+                .filter(Boolean);
+            const alreadyExists = existingLines.some((l) => l.startsWith(dateStr));
+            if (alreadyExists) {
+                showToast(`Tanggal ${dateStr} sudah ada dalam daftar.`, 'info');
+                return;
+            }
+
+            const note = noteInput ? noteInput.value.trim() : '';
+            const newLine = note ? `${dateStr} | ${note}` : dateStr;
+            existingLines.push(newLine);
+            existingLines.sort();
+            textarea.value = existingLines.join('\n');
+
+            dateInput.value = '';
+            if (noteInput) noteInput.value = '';
+            showToast(`Ditambahkan: ${newLine}. Klik "Simpan Pengaturan Nomor Kosong" untuk menyimpan.`, 'success');
+        }
+
+        function handleTestHolidayCheck() {
+            const dateInput = document.getElementById('quickAddHolidayDate');
+            const textarea = document.getElementById('settingDailyReserveCustomHolidays');
+            const statusBox = document.getElementById('holidayTestStatus');
+            const btn = document.getElementById('btnTestHolidayCheck');
+
+            const dateStr = (dateInput && dateInput.value && /^\d{4}-\d{2}-\d{2}$/.test(dateInput.value.trim()))
+                ? dateInput.value.trim()
+                : getTodayWibDateStr();
+            const customHolidays = textarea ? textarea.value : '';
+
+            if (IS_PREVIEW) {
+                if (statusBox) {
+                    statusBox.className = 'p-3 rounded-2xl text-xs bg-[#FDF4F0] text-[#F37A54] border border-[#F37A54]/30';
+                    statusBox.innerText = 'Mode Preview Offline: Pengujian Kalender Nasional Indonesia hanya berjalan setelah terhubung dengan backend Google Apps Script.';
+                    statusBox.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span>Memeriksa...</span>';
+            }
+
+            callBackend('checkHolidayStatus', { dateStr, customHolidays })
+                .then((res) => {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = `<i data-lucide="calendar-search" class="w-4 h-4"></i><span>Uji Kalender Libur</span>`;
+                        lucide.createIcons();
+                    }
+                    if (!statusBox) return;
+
+                    if (!res || !res.success) {
+                        statusBox.className = 'p-3 rounded-2xl text-xs bg-[#FDECE7] text-[#D9383A] border border-[#D9383A]/20';
+                        statusBox.innerText = (res && res.message) ? res.message : 'Gagal memeriksa status hari libur.';
+                        statusBox.classList.remove('hidden');
+                        return;
+                    }
+
+                    if (res.isHoliday) {
+                        statusBox.className = 'p-3 rounded-2xl text-xs bg-[#FDF4F0] text-[#F37A54] border border-[#F37A54]/30';
+                        statusBox.innerHTML = `<strong>${escapeHtml(res.dateStr)} = HARI LIBUR (Dilewati)</strong><br/>Sumber: <b>${escapeHtml(res.source)}</b> &mdash; ${escapeHtml(res.name)}`;
+                        showToast(`Tanggal ${res.dateStr} terdeteksi hari libur: ${res.name}`, 'info');
+                    } else if (res.calendarAccessible === false) {
+                        statusBox.className = 'p-3 rounded-2xl text-xs bg-[#FFF8E6] text-[#9A6700] border border-[#F0C36D]/60';
+                        statusBox.innerHTML = `<strong>Daftar Cuti Bersama aktif, namun Google Calendar belum dapat diakses.</strong><br/>Jalankan fungsi <code>checkHolidayStatus</code> atau <code>setupDailyReserveTrigger</code> 1x di Apps Script Editor lalu klik <b>Allow</b> untuk memberi izin CalendarApp.<br/><span class="opacity-80">Detail: ${escapeHtml(res.calendarError || '')}</span>`;
+                        showToast('Izin Google Calendar perlu diotorisasi di Apps Script Editor.', 'info');
+                    } else if (res.isWeekend) {
+                        statusBox.className = 'p-3 rounded-2xl text-xs bg-[#EFEBF9] text-[#6656A6] border border-[#6656A6]/20';
+                        statusBox.innerHTML = `<strong>${escapeHtml(res.dateStr)} = Akhir Pekan (Sabtu/Minggu)</strong><br/>Kalender Nasional Indonesia terhubung &amp; aktif. Akan dilewati jika opsi "Hanya Hari Kerja" dicentang.`;
+                        showToast('Kalender Nasional Indonesia terhubung!', 'success');
+                    } else {
+                        statusBox.className = 'p-3 rounded-2xl text-xs bg-[#E6F6F2] text-[#1D7A63] border border-[#1D7A63]/20';
+                        statusBox.innerHTML = `<strong>${escapeHtml(res.dateStr)} = Hari Kerja Normal</strong><br/>Kalender Nasional Indonesia terhubung &amp; aktif. Slot nomor kosong akan dibuat sesuai kuota.`;
+                        showToast('Kalender Nasional Indonesia terhubung!', 'success');
+                    }
+                    statusBox.classList.remove('hidden');
+                })
+                .catch((err) => {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = `<i data-lucide="calendar-search" class="w-4 h-4"></i><span>Uji Kalender Libur</span>`;
+                        lucide.createIcons();
+                    }
+                    showToast('Error uji kalender libur: ' + (err.message || err), 'error');
                 });
         }
 
