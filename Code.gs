@@ -145,7 +145,7 @@ function doPost(e) {
 function ensureDatabaseReady(ssOpt) {
   const ss = ssOpt || getDbSpreadsheet();
   const cache = CacheService.getScriptCache();
-  if (cache && cache.get('SIPENA_DB_READY_V5') === '1') {
+  if (cache && cache.get('SIPENA_DB_READY_V6') === '1') {
     return ss;
   }
   if (
@@ -160,7 +160,7 @@ function ensureDatabaseReady(ssOpt) {
     migrateUsersAndOperatorsOnce(ss);
   }
   if (cache) {
-    try { cache.put('SIPENA_DB_READY_V5', '1', 21600); } catch (e) {}
+    try { cache.put('SIPENA_DB_READY_V6', '1', 21600); } catch (e) {}
   }
   return ss;
 }
@@ -248,12 +248,13 @@ function setupDatabase() {
       'Timestamp',
       'Peran',
       'File_Arsip_Url',
-      'File_Arsip_Name'
+      'File_Arsip_Name',
+      'Detail_Sertifikat'
     ]);
-    sheetTransaksi.getRange('A1:N1').setFontWeight('bold').setBackground('#EFEDF8');
-    sheetTransaksi.getRange('A:N').setNumberFormat('@');
+    sheetTransaksi.getRange('A1:O1').setFontWeight('bold').setBackground('#EFEDF8');
+    sheetTransaksi.getRange('A:O').setNumberFormat('@');
   } else {
-    ensureSheetMinColumns(sheetTransaksi, 14);
+    ensureSheetMinColumns(sheetTransaksi, 15);
     if (sheetTransaksi.getLastRow() >= 1) {
       if (!String(sheetTransaksi.getRange('L1').getValue()).trim()) {
         sheetTransaksi.getRange('L1').setValue('Peran').setFontWeight('bold').setBackground('#EFEDF8');
@@ -264,8 +265,11 @@ function setupDatabase() {
       if (!String(sheetTransaksi.getRange('N1').getValue()).trim()) {
         sheetTransaksi.getRange('N1').setValue('File_Arsip_Name').setFontWeight('bold').setBackground('#EFEDF8');
       }
+      if (!String(sheetTransaksi.getRange('O1').getValue()).trim()) {
+        sheetTransaksi.getRange('O1').setValue('Detail_Sertifikat').setFontWeight('bold').setBackground('#EFEDF8');
+      }
     }
-    sheetTransaksi.getRange('A:N').setNumberFormat('@');
+    sheetTransaksi.getRange('A:O').setNumberFormat('@');
   }
 
   // 3B. Sheet Log_Surat, Log_SK & Log_Sertifikat (Tab terpisah otomatis per jenis)
@@ -344,7 +348,7 @@ function setupDatabase() {
 
   // Tandai database siap di cache selama 6 jam
   try {
-    CacheService.getScriptCache().put('SIPENA_DB_READY_V5', '1', 21600);
+    CacheService.getScriptCache().put('SIPENA_DB_READY_V6', '1', 21600);
   } catch (e) {}
 
   return 'Setup Database Berhasil!';
@@ -724,6 +728,12 @@ function generateNomorDokumen(payload) {
     const logRows = [];
     const createdRecords = [];
 
+    const isAsprak = jenis === 'SERTIFIKAT' && String(payload.certTemplate || '').toUpperCase() === 'ASPRAK';
+    const asprakMatkul = isAsprak ? String(payload.mataKuliah || payload.perihal || '').trim() : '';
+    const asprakJpClean = isAsprak ? String(payload.jp || '').replace(/\s*jp\s*$/i, '').trim() : '';
+    const asprakMateriFormatted = isAsprak ? formatMateriPraktikum(payload.materiPraktikum || '') : '';
+    const peranFinal = isAsprak ? (peran || 'Asisten Praktikum') : peran;
+
     for (let k = 0; k < jumlah; k++) {
       const currentUrut = startUrut + k;
       const paddedNo = String(currentUrut).padStart(3, '0');
@@ -733,7 +743,11 @@ function generateNomorDokumen(payload) {
       const fileNameItem = (k === 0 && uploadedArchive) ? uploadedArchive.name : '';
 
       let tujuanItem = String(payload.tujuan || '').trim();
-      let perihalItem = String(payload.perihal || '').trim();
+      let perihalItem = isAsprak
+        ? (asprakMatkul ? ('Asisten Praktikum - ' + asprakMatkul) : String(payload.perihal || '').trim())
+        : String(payload.perihal || '').trim();
+      let nimItem = isAsprak ? String(payload.nim || '').trim() : '';
+
       if (rawTujuanList.length > 0) {
         const rawLine = rawTujuanList.length === 1
           ? String(rawTujuanList[0] || '').trim()
@@ -741,13 +755,42 @@ function generateNomorDokumen(payload) {
         if (rawLine) {
           const pipeIdx = rawLine.indexOf('|');
           if (pipeIdx !== -1) {
-            const customTujuan = rawLine.slice(0, pipeIdx).trim();
-            const customPerihal = rawLine.slice(pipeIdx + 1).trim();
-            if (customTujuan) tujuanItem = customTujuan;
-            if (customPerihal) perihalItem = customPerihal;
+            const leftPart = rawLine.slice(0, pipeIdx).trim();
+            const rightPart = rawLine.slice(pipeIdx + 1).trim();
+            if (isAsprak) {
+              if (leftPart) tujuanItem = leftPart;
+              if (rightPart) nimItem = rightPart;
+            } else {
+              if (leftPart) tujuanItem = leftPart;
+              if (rightPart) perihalItem = rightPart;
+            }
           } else {
             tujuanItem = rawLine;
           }
+        }
+      }
+
+      let certDetailObj = null;
+      let detailJson = '';
+      if (jenis === 'SERTIFIKAT') {
+        if (isAsprak) {
+          certDetailObj = {
+            template: 'ASPRAK',
+            nim: nimItem,
+            mataKuliah: asprakMatkul,
+            jp: asprakJpClean,
+            materi: asprakMateriFormatted
+          };
+          detailJson = JSON.stringify(certDetailObj);
+        } else {
+          certDetailObj = {
+            template: 'PENGHARGAAN',
+            nim: '',
+            mataKuliah: '',
+            jp: '',
+            materi: ''
+          };
+          detailJson = JSON.stringify({ template: 'PENGHARGAAN' });
         }
       }
 
@@ -763,9 +806,10 @@ function generateNomorDokumen(payload) {
         payload.pemohon,
         'Aktif',
         timestamp,
-        peran,
+        peranFinal,
         fileUrlItem,
-        fileNameItem
+        fileNameItem,
+        detailJson
       ]);
 
       logRows.push([
@@ -779,7 +823,7 @@ function generateNomorDokumen(payload) {
         'Aktif'
       ]);
 
-      createdRecords.push({
+      const recOut = {
         id: idTransaksi,
         nomorLengkap: nomorLengkap,
         nomorUrut: currentUrut,
@@ -790,18 +834,23 @@ function generateNomorDokumen(payload) {
         tanggal: payload.tanggal,
         pemohon: payload.pemohon,
         status: 'Aktif',
-        peran: peran,
+        peran: peranFinal,
         fileUrl: fileUrlItem,
         fileName: fileNameItem
-      });
+      };
+      if (certDetailObj) {
+        recOut.certTemplate = certDetailObj.template;
+        recOut.certDetail = certDetailObj;
+      }
+      createdRecords.push(recOut);
     }
 
     // Batch Write ke Master Transaksi (1 panggilan RPC; fallback expand kolom hanya bila gagal)
     try {
-      sheet.getRange(lastRow + 1, 1, masterRows.length, 14).setValues(masterRows);
+      sheet.getRange(lastRow + 1, 1, masterRows.length, 15).setValues(masterRows);
     } catch (writeErr) {
-      ensureSheetMinColumns(sheet, 14);
-      sheet.getRange(lastRow + 1, 1, masterRows.length, 14).setValues(masterRows);
+      ensureSheetMinColumns(sheet, 15);
+      sheet.getRange(lastRow + 1, 1, masterRows.length, 15).setValues(masterRows);
     }
 
     // Batch Write ke Tab Terpisah (Log_Surat, Log_SK, atau Log_Sertifikat)
@@ -949,7 +998,7 @@ function updateTransaksiNomor(payload) {
       return { success: false, message: 'Data dokumen tidak ditemukan.' };
     }
 
-    const row = sheet.getRange(targetRow, 1, 1, 14).getValues()[0];
+    const row = sheet.getRange(targetRow, 1, 1, 15).getValues()[0];
     const oldNomor = String(row[1]);
     const oldUrut = Number(row[2]) || 0;
     const oldJenis = String(row[3]);
@@ -958,6 +1007,9 @@ function updateTransaksiNomor(payload) {
     const oldPeran = String(row[11] != null ? row[11] : '').trim();
     const oldFileUrl = String(row[12] != null ? row[12] : '').trim();
     const oldFileName = String(row[13] != null ? row[13] : '').trim();
+    const oldDetailRaw = String(row[14] != null ? row[14] : '').trim();
+    let updatedDetailRaw = oldDetailRaw;
+    let updatedCertDetail = null;
 
     const cleanKode = String(payload.kodeKlasifikasi || '').replace(/^'+/, '').trim();
     const safeKode = "'" + cleanKode;
@@ -972,6 +1024,34 @@ function updateTransaksiNomor(payload) {
     const cleanTanggal = String(payload.tanggal || '').trim();
     const cleanPemohon = String(payload.pemohon || '').trim();
     const updatedPeran = payload.peran !== undefined ? String(payload.peran || '').trim() : oldPeran;
+
+    if (oldJenis === 'SERTIFIKAT') {
+      const existingDetail = parseCertDetailJson(oldDetailRaw);
+      const hasDetailUpdate = payload.certDetail ||
+        payload.nim !== undefined ||
+        payload.mataKuliah !== undefined ||
+        payload.jp !== undefined ||
+        payload.materiPraktikum !== undefined;
+      if (hasDetailUpdate) {
+        const src = payload.certDetail || {};
+        const tpl = String(src.template || payload.certTemplate || existingDetail.template || 'PENGHARGAAN').toUpperCase();
+        if (tpl === 'ASPRAK') {
+          updatedCertDetail = {
+            template: 'ASPRAK',
+            nim: String(src.nim !== undefined ? src.nim : (payload.nim !== undefined ? payload.nim : existingDetail.nim)).trim(),
+            mataKuliah: String(src.mataKuliah !== undefined ? src.mataKuliah : (payload.mataKuliah !== undefined ? payload.mataKuliah : existingDetail.mataKuliah)).trim(),
+            jp: String(src.jp !== undefined ? src.jp : (payload.jp !== undefined ? payload.jp : existingDetail.jp)).replace(/\s*jp\s*$/i, '').trim(),
+            materi: formatMateriPraktikum(src.materi !== undefined ? src.materi : (payload.materiPraktikum !== undefined ? payload.materiPraktikum : existingDetail.materi))
+          };
+          updatedDetailRaw = JSON.stringify(updatedCertDetail);
+        } else {
+          updatedCertDetail = { template: 'PENGHARGAAN', nim: '', mataKuliah: '', jp: '', materi: '' };
+          updatedDetailRaw = JSON.stringify({ template: 'PENGHARGAAN' });
+        }
+      } else {
+        updatedCertDetail = existingDetail;
+      }
+    }
 
     // 1x batch write ke Transaksi_Nomor
     const updatedRow = [
@@ -988,13 +1068,14 @@ function updateTransaksiNomor(payload) {
       oldTimestamp,
       updatedPeran,
       oldFileUrl,
-      oldFileName
+      oldFileName,
+      updatedDetailRaw
     ];
     try {
-      sheet.getRange(targetRow, 1, 1, 14).setValues([updatedRow]);
+      sheet.getRange(targetRow, 1, 1, 15).setValues([updatedRow]);
     } catch (writeErr) {
-      ensureSheetMinColumns(sheet, 14);
-      sheet.getRange(targetRow, 1, 1, 14).setValues([updatedRow]);
+      ensureSheetMinColumns(sheet, 15);
+      sheet.getRange(targetRow, 1, 1, 15).setValues([updatedRow]);
     }
 
     // Update juga di tab rekap per jenis jika ada (1x batch write)
@@ -1020,23 +1101,29 @@ function updateTransaksiNomor(payload) {
       }
     }
 
+    const updatedRec = {
+      id: String(payload.id),
+      nomorLengkap: updatedNomorLengkap,
+      nomorUrut: oldUrut,
+      jenis: oldJenis,
+      kodeKlasifikasi: cleanKode,
+      perihal: cleanPerihal,
+      tujuan: cleanTujuan,
+      tanggal: cleanTanggal,
+      pemohon: cleanPemohon,
+      status: oldStatus,
+      peran: updatedPeran,
+      fileUrl: oldFileUrl,
+      fileName: oldFileName
+    };
+    if (updatedCertDetail) {
+      updatedRec.certTemplate = updatedCertDetail.template;
+      updatedRec.certDetail = updatedCertDetail;
+    }
+
     return {
       success: true,
-      record: {
-        id: String(payload.id),
-        nomorLengkap: updatedNomorLengkap,
-        nomorUrut: oldUrut,
-        jenis: oldJenis,
-        kodeKlasifikasi: cleanKode,
-        perihal: cleanPerihal,
-        tujuan: cleanTujuan,
-        tanggal: cleanTanggal,
-        pemohon: cleanPemohon,
-        status: oldStatus,
-        peran: updatedPeran,
-        fileUrl: oldFileUrl,
-        fileName: oldFileName
-      }
+      record: updatedRec
     };
   } catch (e) {
     return { success: false, message: e.toString() };
@@ -1065,6 +1152,9 @@ function saveSystemSettings(settingsObj) {
 
     if (settingsObj.certTemplateSlideId !== undefined) {
       dataToSave.certTemplateSlideId = extractGoogleDriveId(settingsObj.certTemplateSlideId);
+    }
+    if (settingsObj.certTemplateAsprakSlideId !== undefined) {
+      dataToSave.certTemplateAsprakSlideId = extractGoogleDriveId(settingsObj.certTemplateAsprakSlideId);
     }
     if (settingsObj.certOutputFolderId !== undefined) {
       dataToSave.certOutputFolderId = extractGoogleDriveId(settingsObj.certOutputFolderId);
@@ -1153,6 +1243,7 @@ function readSystemSettings(ss) {
     appSubtitle: 'Sistem Penomoran Administrasi',
     logoDataUrl: '',
     certTemplateSlideId: '',
+    certTemplateAsprakSlideId: '',
     certOutputFolderId: '',
     docArchiveFolderId: '',
     dailyReserveSurat: '1',
@@ -1179,6 +1270,7 @@ function readSystemSettings(ss) {
       : map['appSubtitle'];
   }
   if ('certTemplateSlideId' in map) result.certTemplateSlideId = map['certTemplateSlideId'];
+  if ('certTemplateAsprakSlideId' in map) result.certTemplateAsprakSlideId = map['certTemplateAsprakSlideId'];
   if ('certOutputFolderId' in map) result.certOutputFolderId = map['certOutputFolderId'];
   if ('docArchiveFolderId' in map) result.docArchiveFolderId = map['docArchiveFolderId'];
   if ('dailyReserveSurat' in map && map['dailyReserveSurat'] !== '') result.dailyReserveSurat = map['dailyReserveSurat'];
@@ -1245,11 +1337,12 @@ function readTransaksiList(ss) {
       tgl = Utilities.formatDate(tgl, APP_TIMEZONE, 'yyyy-MM-dd');
     }
     const cleanKode = String(data[i][4] != null ? data[i][4] : '').replace(/^'+/, '').trim();
-    list.push({
+    const jenisStr = String(data[i][3]);
+    const itemObj = {
       id: String(data[i][0]),
       nomorLengkap: String(data[i][1]),
       nomorUrut: Number(data[i][2]),
-      jenis: String(data[i][3]),
+      jenis: jenisStr,
       kodeKlasifikasi: cleanKode,
       perihal: String(data[i][5]),
       tujuan: String(data[i][6]),
@@ -1259,7 +1352,13 @@ function readTransaksiList(ss) {
       peran: String(data[i][11] != null ? data[i][11] : '').trim(),
       fileUrl: String(data[i][12] != null ? data[i][12] : '').trim(),
       fileName: String(data[i][13] != null ? data[i][13] : '').trim()
-    });
+    };
+    if (jenisStr === 'SERTIFIKAT') {
+      const certDetail = parseCertDetailJson(data[i][14]);
+      itemObj.certTemplate = certDetail.template;
+      itemObj.certDetail = certDetail;
+    }
+    list.push(itemObj);
   }
   return list;
 }
@@ -1813,6 +1912,7 @@ function createReservedNumberSlots(ss, opts) {
       timestamp,
       '',
       '',
+      '',
       ''
     ]);
 
@@ -1847,10 +1947,10 @@ function createReservedNumberSlots(ss, opts) {
 
   const targetStartRow = masterSheet.getLastRow() + 1;
   try {
-    masterSheet.getRange(targetStartRow, 1, masterRows.length, 14).setValues(masterRows);
+    masterSheet.getRange(targetStartRow, 1, masterRows.length, 15).setValues(masterRows);
   } catch (writeErr) {
-    ensureSheetMinColumns(masterSheet, 14);
-    masterSheet.getRange(targetStartRow, 1, masterRows.length, 14).setValues(masterRows);
+    ensureSheetMinColumns(masterSheet, 15);
+    masterSheet.getRange(targetStartRow, 1, masterRows.length, 15).setValues(masterRows);
   }
 
   if (logSheet) {
@@ -2263,7 +2363,46 @@ function extractGoogleDriveId(input) {
 }
 
 /**
- * Memformat tanggal YYYY-MM-DD ke format Indonesia: "6 Desember 2026"
+ * Mem-parse metadata JSON Detail_Sertifikat (kolom O) dengan aman.
+ */
+function parseCertDetailJson(raw) {
+  const fallback = { template: 'PENGHARGAAN', nim: '', mataKuliah: '', jp: '', materi: '' };
+  if (raw == null || raw === '') return fallback;
+  try {
+    const obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (!obj || typeof obj !== 'object') return fallback;
+    const tpl = String(obj.template || 'PENGHARGAAN').toUpperCase() === 'ASPRAK' ? 'ASPRAK' : 'PENGHARGAAN';
+    return {
+      template: tpl,
+      nim: String(obj.nim || '').trim(),
+      mataKuliah: String(obj.mataKuliah || '').trim(),
+      jp: String(obj.jp || '').replace(/\s*jp\s*$/i, '').trim(),
+      materi: String(obj.materi || '').trim()
+    };
+  } catch (e) {
+    return fallback;
+  }
+}
+
+/**
+ * Memformat daftar materi praktikum per baris; otomatis memberi nomor urut jika belum bernomor.
+ */
+function formatMateriPraktikum(rawText) {
+  const lines = String(rawText || '')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (lines.length === 0) return '';
+  return lines.map((line, idx) => {
+    if (/^\d+[\.\)]\s*/.test(line)) {
+      return line;
+    }
+    return `${idx + 1}. ${line}`;
+  }).join('\n');
+}
+
+/**
+ * Memformat tanggal YYYY-MM-DD ke format Indonesia: "03 November 2026"
  */
 function formatTanggalIndonesia(dateStr) {
   if (!dateStr) return '';
@@ -2276,14 +2415,15 @@ function formatTanggalIndonesia(dateStr) {
   if (match) {
     const year = match[1];
     const monthIdx = parseInt(match[2], 10) - 1;
-    const day = parseInt(match[3], 10);
+    const day = String(parseInt(match[3], 10)).padStart(2, '0');
     if (monthIdx >= 0 && monthIdx < 12) {
       return `${day} ${bulan[monthIdx]} ${year}`;
     }
   }
   const d = new Date(str);
   if (!isNaN(d.getTime())) {
-    return `${d.getDate()} ${bulan[d.getMonth()]} ${d.getFullYear()}`;
+    const dayPad = String(d.getDate()).padStart(2, '0');
+    return `${dayPad} ${bulan[d.getMonth()]} ${d.getFullYear()}`;
   }
   return str;
 }
@@ -2354,14 +2494,6 @@ function generateCertificatePdf(payload) {
     ensureDatabaseReady();
     const ss = getDbSpreadsheet();
     const settings = readSystemSettings(ss);
-    const templateId = extractGoogleDriveId(settings.certTemplateSlideId);
-
-    if (!templateId) {
-      return {
-        success: false,
-        message: 'Template Google Slides sertifikat belum diatur. Silakan atur di Admin Panel -> Logo & Pengaturan.'
-      };
-    }
 
     const rawIds = Array.isArray(payload && payload.recordIds)
       ? payload.recordIds
@@ -2383,6 +2515,35 @@ function generateCertificatePdf(payload) {
 
     if (records.length === 0) {
       return { success: false, message: 'Data sertifikat aktif tidak ditemukan.' };
+    }
+
+    const templateSet = {};
+    records.forEach((rec) => {
+      const tpl = ((rec.certDetail && rec.certDetail.template) || rec.certTemplate || 'PENGHARGAAN').toUpperCase() === 'ASPRAK'
+        ? 'ASPRAK'
+        : 'PENGHARGAAN';
+      templateSet[tpl] = true;
+    });
+    const templates = Object.keys(templateSet);
+    if (templates.length > 1) {
+      return {
+        success: false,
+        message: 'Tidak dapat menggabungkan Sertifikat Penghargaan dan Asisten Praktikum dalam 1 PDF karena orientasi template berbeda.'
+      };
+    }
+
+    const isAsprak = templates[0] === 'ASPRAK';
+    const templateId = isAsprak
+      ? extractGoogleDriveId(settings.certTemplateAsprakSlideId)
+      : extractGoogleDriveId(settings.certTemplateSlideId);
+
+    if (!templateId) {
+      return {
+        success: false,
+        message: isAsprak
+          ? 'Template Google Slides Asisten Praktikum (Portrait) belum diatur. Silakan atur di Pengaturan -> Template Sertifikat.'
+          : 'Template Google Slides Sertifikat Penghargaan (Landscape) belum diatur. Silakan atur di Pengaturan -> Template Sertifikat.'
+      };
     }
 
     const templateFile = DriveApp.getFileById(templateId);
@@ -2408,6 +2569,12 @@ function generateCertificatePdf(payload) {
       const namaPenerima = String(rec.tujuan || '').trim();
       const peran = String(rec.peran || '').trim();
       const nomor = String(rec.nomorLengkap || '').trim();
+      const detail = rec.certDetail || parseCertDetailJson('');
+      const matkul = String(detail.mataKuliah || namaKegiatan.replace(/^Asisten Praktikum\s*-\s*/i, '')).trim();
+      const jpVal = String(detail.jp || '').trim();
+      const totalJpText = jpVal ? (jpVal + ' JP') : '';
+      const nimVal = String(detail.nim || '').trim();
+      const materiVal = String(detail.materi || '').trim();
 
       slide.replaceAllText('{{NOMOR}}', nomor, false);
       slide.replaceAllText('{{KEGIATAN}}', namaKegiatan, false);
@@ -2416,7 +2583,14 @@ function generateCertificatePdf(payload) {
       slide.replaceAllText('{{PENERIMA}}', namaPenerima, false);
       slide.replaceAllText('{{NAMA_PENERIMA}}', namaPenerima, false);
       slide.replaceAllText('{{NAMA}}', namaPenerima, false);
-      slide.replaceAllText('{{PERAN}}', peran, false);
+      slide.replaceAllText('{{PERAN}}', peran || (isAsprak ? 'Asisten Praktikum' : ''), false);
+      slide.replaceAllText('{{NIM}}', nimVal, false);
+      slide.replaceAllText('{{MATA_KULIAH}}', matkul, false);
+      slide.replaceAllText('{{MATKUL}}', matkul, false);
+      slide.replaceAllText('{{JP}}', jpVal, false);
+      slide.replaceAllText('{{TOTAL_JP}}', totalJpText, false);
+      slide.replaceAllText('{{MATERI_PRAKTIKUM}}', materiVal, false);
+      slide.replaceAllText('{{MATERI}}', materiVal, false);
     }
 
     pres.saveAndClose();

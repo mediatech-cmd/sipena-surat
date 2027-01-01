@@ -974,52 +974,76 @@
                             </div>
                         </div>
 
-                        <div class="p-4 rounded-2xl bg-[#FDF4F0] border border-[#F37A54]/20 space-y-2">
+                        <div class="p-4 rounded-2xl bg-[#FDF4F0] border border-[#F37A54]/20 space-y-3">
                             <p class="text-xs font-bold text-ink">Placeholder yang Didukung di Desain Google Slides
                                 (klik untuk salin):</p>
-                            <div class="flex flex-wrap gap-2">
-                                <button type="button" onclick="copyText('{{NOMOR}}')"
-                                    class="px-2.5 py-1 rounded-full bg-white text-[#6656A6] text-[11px] font-mono font-bold border border-[#E1DDF2] hover:bg-[#EFEBF9] transition">
-                                    {{NOMOR}}
-                                </button>
-                                <button type="button" onclick="copyText('{{KEGIATAN}}')"
-                                    class="px-2.5 py-1 rounded-full bg-white text-[#6656A6] text-[11px] font-mono font-bold border border-[#E1DDF2] hover:bg-[#EFEBF9] transition">
-                                    {{KEGIATAN}}
-                                </button>
-                                <button type="button" onclick="copyText('{{TANGGAL}}')"
-                                    class="px-2.5 py-1 rounded-full bg-white text-[#6656A6] text-[11px] font-mono font-bold border border-[#E1DDF2] hover:bg-[#EFEBF9] transition">
-                                    {{TANGGAL}}
-                                </button>
-                                <button type="button" onclick="copyText('{{PENERIMA}}')"
-                                    class="px-2.5 py-1 rounded-full bg-white text-[#6656A6] text-[11px] font-mono font-bold border border-[#E1DDF2] hover:bg-[#EFEBF9] transition">
-                                    {{PENERIMA}}
-                                </button>
-                                <button type="button" onclick="copyText('{{PERAN}}')"
-                                    class="px-2.5 py-1 rounded-full bg-white text-[#F37A54] text-[11px] font-mono font-bold border border-[#F37A54]/30 hover:bg-[#FDECE7] transition">
-                                    {{PERAN}} (opsional)
-                                </button>
+                            <div class="space-y-1.5">
+                                <p class="text-[11px] font-bold text-muted">Template 1 &mdash; Sertifikat Penghargaan (Landscape):</p>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button type="button" onclick="copyText('{{NOMOR}}')"
+                                        class="px-2.5 py-1 rounded-full bg-white text-[#6656A6] text-[11px] font-mono font-bold border border-[#E1DDF2] hover:bg-[#EFEBF9] transition">{{NOMOR}}</button>
+                                    <button type="button" onclick="copyText('{{PENERIMA}}')"
+                                        class="px-2.5 py-1 rounded-full bg-white text-[#6656A6] text-[11px] font-mono font-bold border border-[#E1DDF2] hover:bg-[#EFEBF9] transition">{{PENERIMA}}</button>
+                                    <button type="button" onclick="copyText('{{PERAN}}')"
+                                        class="px-2.5 py-1 rounded-full bg-white text-[#F37A54] text-[11px] font-mono font-bold border border-[#F37A54]/30 hover:bg-[#FDECE7] transition">{{PERAN}}</button>
+                                    <button type="button" onclick="copyText('{{KEGIATAN}}')"
+                                        class="px-2.5 py-1 rounded-full bg-white text-[#6656A6] text-[11px] font-mono font-bold border border-[#E1DDF2] hover:bg-[#EFEBF9] transition">{{KEGIATAN}}</button>
+                                    <button type="button" onclick="copyText('{{TANGGAL}}')"
+                                        class="px-2.5 py-1 rounded-full bg-white text-[#6656A6] text-[11px] font-mono font-bold border border-[#E1DDF2] hover:bg-[#EFEBF9] transition">{{TANGGAL}}</button>
+                                </div>
+                            </div>
+                            <div class="space-y-1.5">
+                                <p class="text-[11px] font-bold text-muted">Template 2 &mdash; Asisten Praktikum (Portrait):</p>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button type="button" onclick="copyText('{{NOMOR}}')"
+                                        class="px-2.5 py-1 rounded-full bg-white text-[#1D7A63] text-[11px] font-mono font-bold border border-[#1D7A63]/30 hover:bg-[#E6F6F2] transition">{{NOMOR}}</button>
+                                    <button type="button" onclick="copyText('{{NAMA}}')"
+                                        class="px-2.5 py-1 rounded-full bg-white text-[#1D7A63] text-[11px] font-mono font-bold border border-[#1D7A63]/30 hover:bg-[#E6F6F2] transition">{{NAMA}}</button>
+                                    <button type="button" onclick="copyText('{{NIM}}')"
+                                        class="px-2.5 py-1 rounded-full bg-white text-[#1D7A63] text-[11px] font-mono font-bold border border-[#1D7A63]/30 hover:bg-[#E6F6F2] transition">{{NIM}}</button>
+                                    <button type="button" onclick="copyText('{{MATA_KULIAH}}')"
+                                        class="px-2.5 py-1 rounded-full bg-white text-[#1D7A63] text-[11px] font-mono font-bold border border-[#1D7A63]/30 hover:bg-[#E6F6F2] transition">{{MATA_KULIAH}}</button>
+                                    <button type="button" onclick="copyText('{{JP}}')"
+                                        class="px-2.5 py-1 rounded-full bg-white text-[#1D7A63] text-[11px] font-mono font-bold border border-[#1D7A63]/30 hover:bg-[#E6F6F2] transition">{{JP}}</button>
+                                    <button type="button" onclick="copyText('{{MATERI_PRAKTIKUM}}')"
+                                        class="px-2.5 py-1 rounded-full bg-white text-[#1D7A63] text-[11px] font-mono font-bold border border-[#1D7A63]/30 hover:bg-[#E6F6F2] transition">{{MATERI_PRAKTIKUM}}</button>
+                                </div>
                             </div>
                             <p class="text-[11px] text-muted">
-                                Pastikan file Google Slides dapat diakses oleh akun Google pemilik Apps Script (minimal
+                                Pastikan kedua file Google Slides dapat diakses oleh akun Google pemilik Apps Script (minimal
                                 Viewer/Editor).
                             </p>
                         </div>
 
                         <form onsubmit="handleSaveCertTemplateSettings(event)" class="space-y-4">
                             <div>
-                                <label class="block text-xs font-bold text-ink mb-1.5">URL atau ID Google Slides
-                                    Template *</label>
+                                <label class="block text-xs font-bold text-ink mb-1.5">Template 1: Sertifikat Penghargaan (Landscape)</label>
                                 <div class="flex flex-col sm:flex-row gap-2.5">
                                     <input type="text" id="settingCertTemplateSlideId"
                                         placeholder="https://docs.google.com/presentation/d/1AbC.../edit atau ID Slides"
                                         class="flex-1 px-4 py-3 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#F37A54]" />
-                                    <button type="button" id="btnTestTemplate" onclick="handleTestCertificateTemplate()"
+                                    <button type="button" id="btnTestTemplate" onclick="handleTestCertificateTemplate('PENGHARGAAN')"
                                         class="px-5 py-3 rounded-2xl bg-[#EFEBF9] text-[#6656A6] text-xs font-bold hover:bg-[#6656A6] hover:text-white transition-colors inline-flex items-center justify-center gap-2 shrink-0">
                                         <i data-lucide="flask-conical" class="w-4 h-4"></i>
                                         <span>Uji Template</span>
                                     </button>
                                 </div>
                                 <div id="templateTestStatus" class="hidden mt-2.5 p-3 rounded-2xl text-xs"></div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-ink mb-1.5">Template 2: Sertifikat Asisten Praktikum (Portrait)</label>
+                                <div class="flex flex-col sm:flex-row gap-2.5">
+                                    <input type="text" id="settingCertTemplateAsprakSlideId"
+                                        placeholder="https://docs.google.com/presentation/d/1XyZ.../edit atau ID Slides"
+                                        class="flex-1 px-4 py-3 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#1D7A63]" />
+                                    <button type="button" id="btnTestTemplateAsprak" onclick="handleTestCertificateTemplate('ASPRAK')"
+                                        class="px-5 py-3 rounded-2xl bg-[#E6F6F2] text-[#1D7A63] text-xs font-bold hover:bg-[#1D7A63] hover:text-white transition-colors inline-flex items-center justify-center gap-2 shrink-0">
+                                        <i data-lucide="flask-conical" class="w-4 h-4"></i>
+                                        <span>Uji Template</span>
+                                    </button>
+                                </div>
+                                <div id="templateAsprakTestStatus" class="hidden mt-2.5 p-3 rounded-2xl text-xs"></div>
                             </div>
 
                             <div>
@@ -1183,6 +1207,24 @@
             <!-- Form Input -->
             <form id="formTakeNumber" onsubmit="handleSubmitTakeNumber(event)" class="space-y-4 mt-5">
                 <input type="hidden" id="docTypeInput" value="SURAT" />
+                <input type="hidden" id="certTemplateInput" value="PENGHARGAAN" />
+
+                <!-- Pilihan Jenis Template Sertifikat (khusus SERTIFIKAT) -->
+                <div id="certTemplateSelectorWrapper" class="hidden space-y-1.5">
+                    <label class="block text-xs font-bold text-ink">Jenis Template Sertifikat *</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="btnCertTplPenghargaan" onclick="setCertTemplateType('PENGHARGAAN')"
+                            class="px-3.5 py-2.5 rounded-2xl text-xs font-bold border-2 border-[#F37A54] bg-[#FDF4F0] text-[#F37A54] transition-all flex items-center justify-center gap-1.5">
+                            <i data-lucide="award" class="w-4 h-4 shrink-0"></i>
+                            <span>Penghargaan (Landscape)</span>
+                        </button>
+                        <button type="button" id="btnCertTplAsprak" onclick="setCertTemplateType('ASPRAK')"
+                            class="px-3.5 py-2.5 rounded-2xl text-xs font-bold border-2 border-transparent bg-[#F8F9FE] text-muted hover:text-ink transition-all flex items-center justify-center gap-1.5">
+                            <i data-lucide="flask-conical" class="w-4 h-4 shrink-0"></i>
+                            <span>Asisten Praktikum (Portrait)</span>
+                        </button>
+                    </div>
+                </div>
 
                 <!-- Pencarian Cepat Kode Klasifikasi (Ketik min. 2 karakter) -->
                 <div id="klasifikasiFieldWrapper" class="relative">
@@ -1277,6 +1319,31 @@
                         (Opsional)</label>
                     <input type="text" id="inputPeran" placeholder="Contoh: Peserta / Narasumber / Moderator / Panitia"
                         class="w-full px-4 py-3 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#F37A54]" />
+                </div>
+
+                <!-- Khusus Sertifikat Asisten Praktikum: NIM, JP, Materi Praktikum -->
+                <div id="asprakFieldsWrapper" class="hidden space-y-3.5 p-4 rounded-2xl bg-[#F2FBF8] border border-[#1D7A63]/20">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div id="asprakNimSingleWrapper">
+                            <label for="inputAsprakNim" class="block text-xs font-bold text-ink mb-1.5">NIM Mahasiswa *</label>
+                            <input type="text" id="inputAsprakNim" placeholder="Contoh: D1D023112"
+                                class="w-full px-4 py-2.5 rounded-2xl bg-white text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-[#1D7A63]" />
+                        </div>
+                        <div>
+                            <label for="inputAsprakJp" class="block text-xs font-bold text-ink mb-1.5">Total Jam (JP) *</label>
+                            <input type="text" id="inputAsprakJp" placeholder="Contoh: 54"
+                                class="w-full px-4 py-2.5 rounded-2xl bg-white text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-[#1D7A63]" />
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="inputAsprakMateri" class="block text-xs font-bold text-ink">Materi Praktikum *</label>
+                            <span class="text-[10px] text-[#1D7A63] font-semibold">1 materi per baris (otomatis bernomor)</span>
+                        </div>
+                        <textarea id="inputAsprakMateri" rows="4"
+                            placeholder="Mikroskop dan Pengamatan Sel&#10;Jaringan Batang Dikotil dan Monokotil&#10;Fotosintesis Tanaman Hydrilla"
+                            class="w-full px-4 py-2.5 rounded-2xl bg-white text-xs text-ink focus:outline-none focus:ring-2 focus:ring-[#1D7A63]"></textarea>
+                    </div>
                 </div>
 
                 <!-- Khusus Pengambilan Massal (> 1): Daftar Tujuan Per Baris (Surat, SK, & Sertifikat) -->
@@ -1617,6 +1684,33 @@
                     <label class="block text-xs font-bold text-ink mb-1.5">Peran / Predikat di Sertifikat</label>
                     <input type="text" id="editInputDocPeran" placeholder="Contoh: Peserta / Narasumber / Panitia"
                         class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F9FE] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#F37A54]" />
+                </div>
+
+                <!-- Khusus Edit Sertifikat Asisten Praktikum -->
+                <div id="editAsprakFieldsWrapper" class="hidden space-y-3 p-3.5 rounded-2xl bg-[#F2FBF8] border border-[#1D7A63]/20">
+                    <p class="text-[11px] font-bold text-[#1D7A63]">Detail Asisten Praktikum</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-ink mb-1">NIM Mahasiswa</label>
+                            <input type="text" id="editInputDocNim" placeholder="Contoh: D1D023112"
+                                class="w-full px-3.5 py-2 rounded-xl bg-white text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#1D7A63]" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-ink mb-1">Total Jam (JP)</label>
+                            <input type="text" id="editInputDocJp" placeholder="Contoh: 54"
+                                class="w-full px-3.5 py-2 rounded-xl bg-white text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#1D7A63]" />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-ink mb-1">Nama Mata Kuliah</label>
+                        <input type="text" id="editInputDocMataKuliah" placeholder="Contoh: Biologi"
+                            class="w-full px-3.5 py-2 rounded-xl bg-white text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#1D7A63]" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-ink mb-1">Materi Praktikum (1 baris per materi)</label>
+                        <textarea id="editInputDocMateri" rows="4"
+                            class="w-full px-3.5 py-2 rounded-xl bg-white text-xs text-ink focus:outline-none focus:ring-2 focus:ring-[#1D7A63]"></textarea>
+                    </div>
                 </div>
 
                 <div>
@@ -2061,6 +2155,7 @@
                 appSubtitle: 'Sistem Penomoran Administrasi',
                 logoDataUrl: '',
                 certTemplateSlideId: '',
+                certTemplateAsprakSlideId: '',
                 certOutputFolderId: '',
                 docArchiveFolderId: '',
                 dailyReserveSurat: '1',
@@ -2416,6 +2511,8 @@
 
             const slideInput = document.getElementById('settingCertTemplateSlideId');
             if (slideInput) slideInput.value = appState.settings.certTemplateSlideId || '';
+            const slideAsprakInput = document.getElementById('settingCertTemplateAsprakSlideId');
+            if (slideAsprakInput) slideAsprakInput.value = appState.settings.certTemplateAsprakSlideId || '';
             const folderInput = document.getElementById('settingCertOutputFolderId');
             if (folderInput) folderInput.value = appState.settings.certOutputFolderId || '';
 
@@ -3477,10 +3574,18 @@
             clearTakeArchiveFile();
 
             const peranWrapper = document.getElementById('peranFieldWrapper');
+            const certTplSelector = document.getElementById('certTemplateSelectorWrapper');
+            const asprakWrapper = document.getElementById('asprakFieldsWrapper');
             const bulkWrapper = document.getElementById('bulkTujuanWrapper');
             const bulkLabel = document.getElementById('bulkTujuanLabel');
             const bulkTextarea = document.getElementById('inputTujuanBulk');
             document.getElementById('inputPeran').value = '';
+            const nimEl = document.getElementById('inputAsprakNim');
+            const jpEl = document.getElementById('inputAsprakJp');
+            const materiEl = document.getElementById('inputAsprakMateri');
+            if (nimEl) nimEl.value = '';
+            if (jpEl) jpEl.value = '';
+            if (materiEl) materiEl.value = '';
             if (bulkTextarea) bulkTextarea.value = '';
             updateBulkTujuanCount();
 
@@ -3491,6 +3596,8 @@
                 document.getElementById('inputTujuan').placeholder = 'Contoh: Dekan Fakultas / Pimpinan Unit';
                 if (bulkLabel) bulkLabel.innerText = 'Daftar Tujuan Surat per Nomor (1 Tujuan per Baris)';
                 if (bulkTextarea) bulkTextarea.placeholder = 'Opsional jika tiap nomor tujuannya berbeda. Contoh:\nDekan Fakultas Pertanian\nDekan Fakultas Teknik\n(Opsional perihal beda: Tujuan | Perihal Khusus)';
+                if (certTplSelector) certTplSelector.classList.add('hidden');
+                if (asprakWrapper) asprakWrapper.classList.add('hidden');
                 peranWrapper.classList.add('hidden');
                 bulkWrapper.classList.add('hidden');
             } else if (isSk) {
@@ -3500,16 +3607,13 @@
                 document.getElementById('inputTujuan').placeholder = 'Contoh: Tim Pelaksana / Program Studi';
                 if (bulkLabel) bulkLabel.innerText = 'Daftar Penerima / Unit SK per Nomor (1 per Baris)';
                 if (bulkTextarea) bulkTextarea.placeholder = 'Opsional jika tiap nomor SK penerimanya berbeda. Contoh:\nTim Pelaksana Akademik\nProgram Studi Agribisnis\n(Opsional perihal beda: Tujuan | Perihal Khusus)';
+                if (certTplSelector) certTplSelector.classList.add('hidden');
+                if (asprakWrapper) asprakWrapper.classList.add('hidden');
                 peranWrapper.classList.add('hidden');
                 bulkWrapper.classList.add('hidden');
             } else {
-                document.getElementById('labelPerihal').innerText = 'Nama Kegiatan / Judul Sertifikat *';
-                document.getElementById('inputPerihal').placeholder = 'Contoh: Seminar Nasional Transformasi Digital';
-                document.getElementById('labelTujuan').innerText = 'Nama Penerima / Kategori *';
-                document.getElementById('inputTujuan').placeholder = 'Contoh: Budi Santoso / Peserta';
-                if (bulkLabel) bulkLabel.innerText = 'Daftar Nama Penerima Sertifikat (1 Nama per Baris)';
-                if (bulkTextarea) bulkTextarea.placeholder = 'Opsional untuk cetak massal. Contoh:\nBudi Santoso, S.Kom.\nSiti Rahmawati, M.T.\n(Jika kosong, semua memakai isi kolom Penerima di atas)';
-                peranWrapper.classList.remove('hidden');
+                if (certTplSelector) certTplSelector.classList.remove('hidden');
+                setCertTemplateType('PENGHARGAAN');
                 bulkWrapper.classList.add('hidden');
             }
 
@@ -3518,6 +3622,56 @@
             updateLiveNumberPreview();
 
             document.getElementById('takeNumberModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function setCertTemplateType(type) {
+            const isAsprak = String(type || '').toUpperCase() === 'ASPRAK';
+            const tplInput = document.getElementById('certTemplateInput');
+            if (tplInput) tplInput.value = isAsprak ? 'ASPRAK' : 'PENGHARGAAN';
+
+            const btnP = document.getElementById('btnCertTplPenghargaan');
+            const btnA = document.getElementById('btnCertTplAsprak');
+            if (btnP && btnA) {
+                if (isAsprak) {
+                    btnP.className = 'px-3.5 py-2.5 rounded-2xl text-xs font-bold border-2 border-transparent bg-[#F8F9FE] text-muted hover:text-ink transition-all flex items-center justify-center gap-1.5';
+                    btnA.className = 'px-3.5 py-2.5 rounded-2xl text-xs font-bold border-2 border-[#1D7A63] bg-[#E6F6F2] text-[#1D7A63] transition-all flex items-center justify-center gap-1.5';
+                } else {
+                    btnP.className = 'px-3.5 py-2.5 rounded-2xl text-xs font-bold border-2 border-[#F37A54] bg-[#FDF4F0] text-[#F37A54] transition-all flex items-center justify-center gap-1.5';
+                    btnA.className = 'px-3.5 py-2.5 rounded-2xl text-xs font-bold border-2 border-transparent bg-[#F8F9FE] text-muted hover:text-ink transition-all flex items-center justify-center gap-1.5';
+                }
+            }
+
+            const peranWrapper = document.getElementById('peranFieldWrapper');
+            const asprakWrapper = document.getElementById('asprakFieldsWrapper');
+            const bulkLabel = document.getElementById('bulkTujuanLabel');
+            const bulkTextarea = document.getElementById('inputTujuanBulk');
+            const bulkHint = document.getElementById('bulkTujuanHint');
+            const peranInput = document.getElementById('inputPeran');
+
+            if (isAsprak) {
+                document.getElementById('labelPerihal').innerText = 'Nama Mata Kuliah *';
+                document.getElementById('inputPerihal').placeholder = 'Contoh: Biologi';
+                document.getElementById('labelTujuan').innerText = 'Nama Mahasiswa (Asisten) *';
+                document.getElementById('inputTujuan').placeholder = 'Contoh: Muhamar Khadafi';
+                if (peranInput && !peranInput.value.trim()) peranInput.value = 'Asisten Praktikum';
+                if (bulkLabel) bulkLabel.innerText = 'Daftar Asisten Praktikum (Format: Nama Mahasiswa | NIM)';
+                if (bulkTextarea) bulkTextarea.placeholder = '1 baris = 1 sertifikat asisten. Contoh:\nMuhamar Khadafi | D1D023112\nSiti Rahmawati | D1D023115';
+                if (bulkHint) bulkHint.innerText = 'Mata Kuliah, JP, dan Materi Praktikum otomatis dipakai untuk semua baris.';
+                if (peranWrapper) peranWrapper.classList.add('hidden');
+                if (asprakWrapper) asprakWrapper.classList.remove('hidden');
+            } else {
+                document.getElementById('labelPerihal').innerText = 'Nama Kegiatan / Judul Sertifikat *';
+                document.getElementById('inputPerihal').placeholder = 'Contoh: Seminar Nasional Transformasi Digital';
+                document.getElementById('labelTujuan').innerText = 'Nama Penerima / Kategori *';
+                document.getElementById('inputTujuan').placeholder = 'Contoh: Budi Santoso / Peserta';
+                if (peranInput && peranInput.value === 'Asisten Praktikum') peranInput.value = '';
+                if (bulkLabel) bulkLabel.innerText = 'Daftar Nama Penerima Sertifikat (1 Nama per Baris)';
+                if (bulkTextarea) bulkTextarea.placeholder = 'Opsional untuk cetak massal. Contoh:\nBudi Santoso, S.Kom.\nSiti Rahmawati, M.T.\n(Jika kosong, semua memakai isi kolom Penerima di atas)';
+                if (bulkHint) bulkHint.innerText = 'Baris ke-1 untuk nomor ke-1, dst. Jika kosong, semua memakai Tujuan & Perihal utama di atas.';
+                if (peranWrapper) peranWrapper.classList.remove('hidden');
+                if (asprakWrapper) asprakWrapper.classList.add('hidden');
+            }
             lucide.createIcons();
         }
 
@@ -3530,6 +3684,10 @@
                 pemohonEl.value = (appState.currentUser && appState.currentUser.nama) || appState.adminUser || '';
             }
             clearTakeArchiveFile();
+            const certTplSelector = document.getElementById('certTemplateSelectorWrapper');
+            const asprakWrapper = document.getElementById('asprakFieldsWrapper');
+            if (certTplSelector) certTplSelector.classList.add('hidden');
+            if (asprakWrapper) asprakWrapper.classList.add('hidden');
             document.getElementById('peranFieldWrapper').classList.add('hidden');
             document.getElementById('bulkTujuanWrapper').classList.add('hidden');
         }
@@ -3606,21 +3764,65 @@
             btn.innerHTML = `<span>Memproses Nomor...</span>`;
 
             const jenis = document.getElementById('docTypeInput').value;
+            const certTemplate = (jenis === 'SERTIFIKAT')
+                ? ((document.getElementById('certTemplateInput') || {}).value || 'PENGHARGAAN').toUpperCase()
+                : '';
+            const isAsprak = jenis === 'SERTIFIKAT' && certTemplate === 'ASPRAK';
             const jumlah = Math.min(500, Math.max(1, parseInt(document.getElementById('inputJumlahNomor').value, 10) || 1));
             const rawBulkLines = (document.getElementById('inputTujuanBulk').value || '')
                 .split(/\r?\n/)
                 .map(s => s.trim())
                 .filter(Boolean);
 
+            const asprakNim = isAsprak ? ((document.getElementById('inputAsprakNim') || {}).value || '').trim() : '';
+            const asprakJp = isAsprak ? ((document.getElementById('inputAsprakJp') || {}).value || '').trim() : '';
+            const asprakMateri = isAsprak ? ((document.getElementById('inputAsprakMateri') || {}).value || '').trim() : '';
+
+            if (isAsprak) {
+                if (!asprakJp) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Generate & Ambil Nomor</span>`;
+                    lucide.createIcons();
+                    showToast('Total Jam (JP) wajib diisi untuk Sertifikat Asisten Praktikum.', 'error');
+                    const jpEl = document.getElementById('inputAsprakJp');
+                    if (jpEl) jpEl.focus();
+                    return;
+                }
+                if (!asprakMateri) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Generate & Ambil Nomor</span>`;
+                    lucide.createIcons();
+                    showToast('Materi Praktikum wajib diisi untuk Sertifikat Asisten Praktikum.', 'error');
+                    const matEl = document.getElementById('inputAsprakMateri');
+                    if (matEl) matEl.focus();
+                    return;
+                }
+                if (jumlah === 1 && !asprakNim) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Generate & Ambil Nomor</span>`;
+                    lucide.createIcons();
+                    showToast('NIM Mahasiswa wajib diisi untuk Sertifikat Asisten Praktikum.', 'error');
+                    const nimEl = document.getElementById('inputAsprakNim');
+                    if (nimEl) nimEl.focus();
+                    return;
+                }
+            }
+
+            const rawPerihal = document.getElementById('inputPerihal').value.trim();
             const payload = {
                 jenis: jenis,
                 kodeKlasifikasi: selectedKode,
                 jumlah: jumlah,
-                perihal: document.getElementById('inputPerihal').value.trim(),
+                perihal: isAsprak ? ('Asisten Praktikum - ' + rawPerihal) : rawPerihal,
                 tujuan: document.getElementById('inputTujuan').value.trim(),
                 tanggal: document.getElementById('inputTanggalDoc').value,
                 pemohon: document.getElementById('inputPemohon').value.trim(),
-                peran: jenis === 'SERTIFIKAT' ? document.getElementById('inputPeran').value.trim() : '',
+                peran: isAsprak ? 'Asisten Praktikum' : (jenis === 'SERTIFIKAT' ? document.getElementById('inputPeran').value.trim() : ''),
+                certTemplate: certTemplate,
+                mataKuliah: isAsprak ? rawPerihal : '',
+                nim: asprakNim,
+                jp: asprakJp,
+                materiPraktikum: asprakMateri,
                 tujuanList: (jumlah > 1 && rawBulkLines.length > 0) ? rawBulkLines : [],
                 penerimaList: (jenis === 'SERTIFIKAT' && jumlah > 1 && rawBulkLines.length > 0) ? rawBulkLines : [],
                 archiveFile: (jumlah === 1 && appState.pendingTakeArchive) ? appState.pendingTakeArchive : null
@@ -3637,6 +3839,7 @@
                         const nomorLengkap = buildFormattedNumber(payload.jenis, seq, payload.kodeKlasifikasi);
                         let tujuanItem = payload.tujuan;
                         let perihalItem = payload.perihal;
+                        let nimItem = payload.nim;
                         if (payload.tujuanList.length > 0) {
                             const rawLine = payload.tujuanList.length === 1
                                 ? payload.tujuanList[0]
@@ -3644,10 +3847,15 @@
                             if (rawLine) {
                                 const pipeIdx = rawLine.indexOf('|');
                                 if (pipeIdx !== -1) {
-                                    const customTujuan = rawLine.slice(0, pipeIdx).trim();
-                                    const customPerihal = rawLine.slice(pipeIdx + 1).trim();
-                                    if (customTujuan) tujuanItem = customTujuan;
-                                    if (customPerihal) perihalItem = customPerihal;
+                                    const leftPart = rawLine.slice(0, pipeIdx).trim();
+                                    const rightPart = rawLine.slice(pipeIdx + 1).trim();
+                                    if (isAsprak) {
+                                        if (leftPart) tujuanItem = leftPart;
+                                        if (rightPart) nimItem = rightPart;
+                                    } else {
+                                        if (leftPart) tujuanItem = leftPart;
+                                        if (rightPart) perihalItem = rightPart;
+                                    }
                                 } else {
                                     tujuanItem = rawLine;
                                 }
@@ -3668,6 +3876,12 @@
                             fileUrl: '',
                             fileName: (k === 0 && payload.archiveFile) ? payload.archiveFile.fileName : ''
                         };
+                        if (payload.jenis === 'SERTIFIKAT') {
+                            newRecord.certTemplate = isAsprak ? 'ASPRAK' : 'PENGHARGAAN';
+                            newRecord.certDetail = isAsprak
+                                ? { template: 'ASPRAK', nim: nimItem, mataKuliah: payload.mataKuliah, jp: payload.jp, materi: payload.materiPraktikum }
+                                : { template: 'PENGHARGAAN', nim: '', mataKuliah: '', jp: '', materi: '' };
+                        }
                         appState.transaksi.push(newRecord);
                         createdRecords.push(newRecord);
                     }
@@ -4633,18 +4847,35 @@
             }
 
             const editPeranWrapper = document.getElementById('editPeranFieldWrapper');
+            const editAsprakWrapper = document.getElementById('editAsprakFieldsWrapper');
+            const isDocAsprak = doc.jenis === 'SERTIFIKAT' &&
+                String((doc.certDetail && doc.certDetail.template) || doc.certTemplate || '').toUpperCase() === 'ASPRAK';
+
             if (doc.jenis === 'SURAT') {
                 document.getElementById('editDocLabelPerihal').innerText = 'Perihal Surat *';
                 document.getElementById('editDocLabelTujuan').innerText = 'Tujuan Surat *';
                 if (editPeranWrapper) editPeranWrapper.classList.add('hidden');
+                if (editAsprakWrapper) editAsprakWrapper.classList.add('hidden');
             } else if (doc.jenis === 'SK') {
                 document.getElementById('editDocLabelPerihal').innerText = 'Tentang / Perihal SK *';
                 document.getElementById('editDocLabelTujuan').innerText = 'Ditetapkan Untuk / Unit Terkait *';
                 if (editPeranWrapper) editPeranWrapper.classList.add('hidden');
+                if (editAsprakWrapper) editAsprakWrapper.classList.add('hidden');
+            } else if (isDocAsprak) {
+                const detail = doc.certDetail || {};
+                document.getElementById('editDocLabelPerihal').innerText = 'Perihal / Judul Arsip *';
+                document.getElementById('editDocLabelTujuan').innerText = 'Nama Mahasiswa (Asisten) *';
+                if (editPeranWrapper) editPeranWrapper.classList.add('hidden');
+                if (editAsprakWrapper) editAsprakWrapper.classList.remove('hidden');
+                document.getElementById('editInputDocNim').value = detail.nim || '';
+                document.getElementById('editInputDocJp').value = detail.jp || '';
+                document.getElementById('editInputDocMataKuliah').value = detail.mataKuliah || '';
+                document.getElementById('editInputDocMateri').value = detail.materi || '';
             } else {
                 document.getElementById('editDocLabelPerihal').innerText = 'Nama Kegiatan / Judul Sertifikat *';
                 document.getElementById('editDocLabelTujuan').innerText = 'Penerima / Kategori Peserta *';
                 if (editPeranWrapper) editPeranWrapper.classList.remove('hidden');
+                if (editAsprakWrapper) editAsprakWrapper.classList.add('hidden');
             }
 
             document.getElementById('editInputDocPerihal').value = doc.perihal;
@@ -4686,6 +4917,9 @@
                 return;
             }
 
+            const isDocAsprak = currentEditingDoc.jenis === 'SERTIFIKAT' &&
+                String((currentEditingDoc.certDetail && currentEditingDoc.certDetail.template) || currentEditingDoc.certTemplate || '').toUpperCase() === 'ASPRAK';
+
             const payload = {
                 id: document.getElementById('editDocId').value,
                 kodeKlasifikasi: selectedKode,
@@ -4693,10 +4927,22 @@
                 tujuan: document.getElementById('editInputDocTujuan').value.trim(),
                 tanggal: document.getElementById('editInputDocTanggal').value,
                 pemohon: document.getElementById('editInputDocPemohon').value.trim(),
-                peran: currentEditingDoc.jenis === 'SERTIFIKAT'
-                    ? document.getElementById('editInputDocPeran').value.trim()
-                    : ''
+                peran: isDocAsprak
+                    ? 'Asisten Praktikum'
+                    : (currentEditingDoc.jenis === 'SERTIFIKAT'
+                        ? document.getElementById('editInputDocPeran').value.trim()
+                        : '')
             };
+            if (isDocAsprak) {
+                payload.certTemplate = 'ASPRAK';
+                payload.certDetail = {
+                    template: 'ASPRAK',
+                    nim: document.getElementById('editInputDocNim').value.trim(),
+                    jp: document.getElementById('editInputDocJp').value.trim(),
+                    mataKuliah: document.getElementById('editInputDocMataKuliah').value.trim(),
+                    materi: document.getElementById('editInputDocMateri').value.trim()
+                };
+            }
 
             if (IS_PREVIEW) {
                 const idx = appState.transaksi.findIndex(t => String(t.id) === String(payload.id));
@@ -4711,6 +4957,10 @@
                     appState.transaksi[idx].tanggal = payload.tanggal;
                     appState.transaksi[idx].pemohon = payload.pemohon;
                     appState.transaksi[idx].peran = payload.peran;
+                    if (isDocAsprak) {
+                        appState.transaksi[idx].certTemplate = 'ASPRAK';
+                        appState.transaksi[idx].certDetail = payload.certDetail;
+                    }
                 }
                 persistPreviewState();
                 renderAllUI();
@@ -5136,6 +5386,9 @@
                             <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${meta.badgeClass}">
                                 ${escapeHtml(item.jenis)}
                             </span>
+                            ${isSertifikat && ((item.certDetail && item.certDetail.template === 'ASPRAK') || item.certTemplate === 'ASPRAK')
+                                ? `<p class="text-[10px] font-semibold text-[#1D7A63] mt-1">Asisten Praktikum</p>`
+                                : ''}
                         </td>
                         <td class="py-3.5 px-3 text-xs text-ink max-w-xs">
                             <p class="truncate" title="${escapeHtml(item.perihal)}">${escapeHtml(item.perihal)}</p>
@@ -5386,13 +5639,14 @@
         }
 
         // --- 11B. ADMIN & PUBLIC FEATURE: GOOGLE SLIDES CERTIFICATE TEMPLATE & PDF ---
-        function handleTestCertificateTemplate() {
-            const slideInput = document.getElementById('settingCertTemplateSlideId').value.trim();
-            const statusBox = document.getElementById('templateTestStatus');
-            const btn = document.getElementById('btnTestTemplate');
+        function handleTestCertificateTemplate(templateKind = 'PENGHARGAAN') {
+            const isAsprak = String(templateKind || '').toUpperCase() === 'ASPRAK';
+            const slideInput = document.getElementById(isAsprak ? 'settingCertTemplateAsprakSlideId' : 'settingCertTemplateSlideId').value.trim();
+            const statusBox = document.getElementById(isAsprak ? 'templateAsprakTestStatus' : 'templateTestStatus');
+            const btn = document.getElementById(isAsprak ? 'btnTestTemplateAsprak' : 'btnTestTemplate');
 
             if (!slideInput) {
-                showToast('Masukkan URL atau ID Google Slides terlebih dahulu.', 'error');
+                showToast(`Masukkan URL atau ID Google Slides template ${isAsprak ? 'Asisten Praktikum' : 'Penghargaan'} terlebih dahulu.`, 'error');
                 return;
             }
 
@@ -5417,9 +5671,9 @@
                             ? res.foundPlaceholders.join(', ')
                             : 'Belum ada placeholder {{...}} terdeteksi di slide 1';
                         statusBox.className = 'mt-2.5 p-3 rounded-2xl text-xs bg-[#E6F6F2] text-[#1D7A63] border border-[#1D7A63]/20';
-                        statusBox.innerHTML = `<strong>Terhubung!</strong> Judul: <b>${res.title}</b> (${res.slideCount} slide).<br/>Placeholder terdeteksi: <span class="font-mono">${tags}</span>`;
+                        statusBox.innerHTML = `<strong>Terhubung!</strong> Judul: <b>${escapeHtml(res.title)}</b> (${res.slideCount} slide).<br/>Placeholder terdeteksi: <span class="font-mono">${escapeHtml(tags)}</span>`;
                         statusBox.classList.remove('hidden');
-                        showToast('Template Google Slides valid dan dapat diakses!', 'success');
+                        showToast(`Template ${isAsprak ? 'Asisten Praktikum' : 'Penghargaan'} valid dan dapat diakses!`, 'success');
                     } else {
                         statusBox.className = 'mt-2.5 p-3 rounded-2xl text-xs bg-[#FDECE7] text-[#D9383A] border border-[#D9383A]/20';
                         statusBox.innerText = res ? res.message : 'Gagal mengakses template.';
@@ -5438,13 +5692,17 @@
         function handleSaveCertTemplateSettings(e) {
             e.preventDefault();
             const slideIdOrUrl = document.getElementById('settingCertTemplateSlideId').value.trim();
+            const asprakSlideIdOrUrl = (document.getElementById('settingCertTemplateAsprakSlideId') || {}).value
+                ? document.getElementById('settingCertTemplateAsprakSlideId').value.trim()
+                : '';
             const folderIdOrUrl = document.getElementById('settingCertOutputFolderId').value.trim();
 
             if (IS_PREVIEW) {
                 appState.settings.certTemplateSlideId = slideIdOrUrl;
+                appState.settings.certTemplateAsprakSlideId = asprakSlideIdOrUrl;
                 appState.settings.certOutputFolderId = folderIdOrUrl;
                 persistPreviewState();
-                showToast('Pengaturan template sertifikat disimpan (Mode Preview).', 'success');
+                showToast('Pengaturan kedua template sertifikat disimpan (Mode Preview).', 'success');
                 return;
             }
 
@@ -5454,6 +5712,7 @@
 
             callBackend('saveSystemSettings', {
                 certTemplateSlideId: slideIdOrUrl,
+                certTemplateAsprakSlideId: asprakSlideIdOrUrl,
                 certOutputFolderId: folderIdOrUrl
             })
                 .then((res) => {
@@ -5465,11 +5724,12 @@
                             appState.settings = { ...appState.settings, ...res.settings };
                         } else {
                             appState.settings.certTemplateSlideId = slideIdOrUrl;
+                            appState.settings.certTemplateAsprakSlideId = asprakSlideIdOrUrl;
                             appState.settings.certOutputFolderId = folderIdOrUrl;
                         }
                         saveLiveCache();
                         applyBrandingAndLogo();
-                        showToast('Pengaturan template Google Slides tersimpan!', 'success');
+                        showToast('Pengaturan kedua template Google Slides tersimpan!', 'success');
                     } else {
                         showToast(res ? res.message : 'Gagal menyimpan template.', 'error');
                     }
